@@ -14,15 +14,15 @@ const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
 
 export const ALLOWED_MODELS = [
   {
-    id: 'llama-3.3-70b-versatile',
-    name: 'Groq · Llama 3.3 70B',
+    id: 'openai/gpt-oss-120b',
+    name: 'Groq · GPT OSS 120B',
     description: 'Ultra-fast, smart general-purpose model powered by Groq.',
     supportsImages: false,
     provider: 'groq'
   },
   {
-    id: 'llama-3.1-8b-instant',
-    name: 'Groq · Llama 3.1 8B (Turbo)',
+    id: 'openai/gpt-oss-20b',
+    name: 'Groq · GPT OSS 20B (Turbo)',
     description: 'Instant, ultra-fast replies powered by Groq.',
     supportsImages: false,
     provider: 'groq'
@@ -308,7 +308,7 @@ export function createApp() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + groqKey.trim() },
           body: JSON.stringify({
-            model: 'llama-3.1-8b-instant',
+            model: 'openai/gpt-oss-20b',
             temperature: 0.7,
             max_tokens: 140,
             messages: [
