@@ -78,7 +78,8 @@ export function validateChatPayload(body) {
     images = [],
     model = DEFAULT_MODEL,
     temperature = 0.7,
-    systemInstruction = ''
+    systemInstruction = '',
+    webSearch = false
   } = body;
 
   const hasText = typeof message === 'string' && message.trim().length > 0;
@@ -184,6 +185,7 @@ export function validateChatPayload(body) {
     valid: true,
     data: {
       model: selectedModel,
+      webSearch: Boolean(webSearch),
       temperature: safeTemperature,
       systemInstruction: systemInstruction.trim()
         ? `${DEFAULT_SYSTEM_INSTRUCTION}\n\nUser custom instructions:\n${systemInstruction.trim()}`
@@ -302,7 +304,8 @@ export function createApp() {
       return res.status(400).json({ error: validation.error });
     }
 
-    const { model, temperature, systemInstruction, contents } = validation.data;
+    const { model, temperature, systemInstruction, contents, webSearch } = validation.data;
+    const genConfig = webSearch ? { systemInstruction, temperature, tools: [{ googleSearch: {} }] } : { systemInstruction, temperature };
 
     const ai = new GoogleGenAI({ apiKey });
 
@@ -326,12 +329,21 @@ export function createApp() {
     };
 
     try {
-      const tryModels=[...new Set([model,"gemini-flash-latest","gemini-3.5-flash-lite","gemini-3.8-flash","gemini-4-hydrogen"])];let responseStream,lastErr;for(const m of tryModels){try{responseStream=await ai.models.generateContentStream({model:m,contents,config:{systemInstruction,temperature}});break;}catch(e){lastErr=e;if(e?.status!==503&&e?.status!==404)throw e;}}if(!responseStream)throw lastErr;
+      const tryModels=[...new Set([model,"gemini-flash-latest","gemini-3.5-flash-lite","gemini-3.8-flash","gemini-4-hydrogen"])];let responseStream,lastErr;for(const m of tryModels){try{responseStream=await ai.models.generateContentStream({model:m,contents,config: genConfig});break;}catch(e){lastErr=e;if(e?.status!==503&&e?.status!==404)throw e;}}if(!responseStream)throw lastErr;
 
       let fullText = '';
+      const sourcesMap = new Map();
       for await (const chunk of responseStream) {
         if (abortController.signal.aborted) {
           break;
+        }
+        const gChunks = chunk?.candidates?.[0]?.groundingMetadata?.groundingChunks;
+        if (Array.isArray(gChunks)) {
+          for (const gc of gChunks) {
+            if (gc?.web?.uri && !sourcesMap.has(gc.web.uri)) {
+              sourcesMap.set(gc.web.uri, { title: gc.web.title || gc.web.uri, uri: gc.web.uri });
+            }
+          }
         }
         const textChunk = chunk?.text;
         if (textChunk) {
@@ -347,6 +359,7 @@ export function createApp() {
             error: 'Gemini returned an empty response. Please try rephrasing your prompt.'
           });
         } else {
+          if (sourcesMap.size > 0) sendEvent({ type: 'sources', sources: [...sourcesMap.values()].slice(0, 6) });
           sendEvent({ type: 'done' });
         }
       }

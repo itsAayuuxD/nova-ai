@@ -1306,3 +1306,36 @@ html[data-theme='dark'] .icon-moon {
   0% { opacity: 0; transform: translate(28%, -48%) scale(0.75); }
   100% { opacity: 0.7; transform: translate(12%, -30%) scale(1.05); }
 }
+
+/* Live Web Search Toggle & Sources */
+.tool-btn.web-active {
+  color: #4f8cff;
+  background: rgba(79, 140, 255, 0.16);
+}
+.sources-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.source-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+  border: 1px solid var(--border-subtle);
+  text-decoration: none;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.source-chip:hover {
+  border-color: var(--accent-blue);
+  color: var(--text-primary);
+}
