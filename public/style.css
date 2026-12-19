@@ -1651,3 +1651,10 @@ html[data-theme='dark'] .starter-pill:active {
   font-size: 0.8rem;
   color: var(--text-muted);
 }
+
+.gen-img-card img {
+  width: 100%;
+  height: auto;
+  transform: scale(1.13);
+  transform-origin: center top;
+}
