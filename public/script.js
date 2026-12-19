@@ -30,8 +30,7 @@ const state = {
   isStreaming: false,
   abortController: null,
   recognition: null,
-  isRecording: false,
-  webSearch: localStorage.getItem('nova_web_search') === 'true'
+  isRecording: false
 };
 
 // DOM Elements
@@ -62,7 +61,6 @@ const els = {
   dropOverlay: document.getElementById('dropOverlay'),
   voiceBtn: document.getElementById('voiceBtn'),
   voiceStatus: document.getElementById('voiceStatus'),
-  webSearchBtn: document.getElementById('webSearchBtn'),
   settingsModal: document.getElementById('settingsModal'),
   openSettingsBtn: document.getElementById('openSettingsBtn'),
   openSettingsSidebarBtn: document.getElementById('openSettingsSidebarBtn'),
@@ -673,8 +671,7 @@ async function sendMessage(e) {
         history: historyPayload,
         model: state.settings.model,
         temperature: state.settings.temperature,
-        systemInstruction: state.settings.systemInstruction,
-        webSearch: state.webSearch
+        systemInstruction: state.settings.systemInstruction
       })
     });
 
@@ -715,19 +712,6 @@ async function sendMessage(e) {
           assistantMsg.text = accumulatedText;
           contentDiv.innerHTML = renderMarkdown(accumulatedText);
           scrollToBottom();
-        } else if (payload.type === 'sources' && Array.isArray(payload.sources) && payload.sources.length) {
-          const sRow = document.createElement('div');
-          sRow.className = 'sources-row';
-          for (const src of payload.sources) {
-            const a = document.createElement('a');
-            a.className = 'source-chip';
-            a.href = src.uri;
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            a.textContent = src.title;
-            sRow.appendChild(a);
-          }
-          bubble.appendChild(sRow);
         } else if (payload.type === 'error') {
           throw new Error(payload.error || 'Failed to generate response.');
         }
@@ -1102,16 +1086,4 @@ if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").c
     s.classList.add('hide');
     setTimeout(() => s.remove(), 550);
   }, 1700);
-})();
-
-(function initWebSearchToggle() {
-  const btn = document.getElementById('webSearchBtn');
-  if (!btn) return;
-  const sync = () => btn.classList.toggle('web-active', Boolean(state.webSearch));
-  sync();
-  btn.addEventListener('click', () => {
-    state.webSearch = !state.webSearch;
-    localStorage.setItem('nova_web_search', String(state.webSearch));
-    sync();
-  });
 })();
