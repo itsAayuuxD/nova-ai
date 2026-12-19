@@ -1079,11 +1079,83 @@ loadServerInfo();
 
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(() => {}); }
 
-(function() {
-  const s = document.getElementById('novaSplash');
-  if (!s) return;
+
+(function novaSupernovaIntro() {
+  const splash = document.getElementById('novaSplash');
+  const canvas = document.getElementById('novaCanvas');
+  if (!splash || !canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w = 0, h = 0, cx = 0, cy = 0;
+  function resize() {
+    w = canvas.width = window.innerWidth * dpr;
+    h = canvas.height = window.innerHeight * dpr;
+    cx = w / 2; cy = h / 2;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const colors = ['#9b7cff', '#45c2ff', '#ff5eb3', '#ffffff'];
+  const particles = Array.from({ length: 110 }, (_, i) => {
+    const angle = Math.random() * Math.PI * 2;
+    const dist = (140 + Math.random() * 420) * dpr;
+    return {
+      angle, dist,
+      speed: (3.2 + Math.random() * 6.5) * dpr,
+      size: (1 + Math.random() * 2.4) * dpr,
+      color: colors[i % colors.length],
+      burstSpeed: (4 + Math.random() * 14) * dpr,
+      alpha: 0.4 + Math.random() * 0.6
+    };
+  });
+
+  const start = performance.now();
+  let bursted = false;
+  let rafId = 0;
+
+  function frame(now) {
+    const t = now - start;
+    ctx.fillStyle = 'rgba(3, 4, 10, 0.26)';
+    ctx.fillRect(0, 0, w, h);
+
+    if (t > 560 && !bursted) {
+      bursted = true;
+      for (const p of particles) {
+        p.angle = Math.random() * Math.PI * 2;
+        p.dist = 8 * dpr;
+      }
+    }
+
+    for (const p of particles) {
+      if (!bursted) {
+        p.dist = Math.max(4 * dpr, p.dist - p.speed * 2.1);
+      } else {
+        p.dist += p.burstSpeed;
+        p.burstSpeed *= 0.965;
+        p.alpha *= 0.982;
+      }
+      const x = cx + Math.cos(p.angle) * p.dist;
+      const y = cy + Math.sin(p.angle) * p.dist;
+      ctx.beginPath();
+      ctx.arc(x, y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    if (t < 2650) {
+      rafId = requestAnimationFrame(frame);
+    }
+  }
+  rafId = requestAnimationFrame(frame);
+
   setTimeout(() => {
-    s.classList.add('hide');
-    setTimeout(() => s.remove(), 550);
-  }, 1700);
+    splash.classList.add('hide');
+    setTimeout(() => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+      splash.remove();
+    }, 700);
+  }, 2450);
 })();
