@@ -300,7 +300,31 @@ export function createApp() {
     const prompt = String(req.query.prompt || '').trim().slice(0, 500);
     if (!prompt) return res.status(400).send('Missing prompt');
     const seed = Number(req.query.seed) || Math.floor(Math.random() * 1000000);
-    const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=768&height=768&nologo=true&seed=' + seed;
+    let enhancedPrompt = prompt;
+    const groqKey = process.env.GROQ_API_KEY;
+    if (groqKey && groqKey.trim()) {
+      try {
+        const bRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + groqKey.trim() },
+          body: JSON.stringify({
+            model: 'llama-3.1-8b-instant',
+            temperature: 0.7,
+            max_tokens: 140,
+            messages: [
+              { role: 'system', content: 'Rewrite the user image idea into a single rich, vivid image generation prompt (max 50 words). Respect whatever style they want (realistic, funky, anime, 3D, cyberpunk, etc.). Include lighting, composition, colors, and quality details. Output ONLY the prompt text, no quotes or extra words.' },
+              { role: 'user', content: prompt }
+            ]
+          })
+        });
+        if (bRes.ok) {
+          const bJson = await bRes.json();
+          const out = bJson?.choices?.[0]?.message?.content?.trim();
+          if (out) enhancedPrompt = out;
+        }
+      } catch {}
+    }
+    const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(enhancedPrompt) + '?width=768&height=768&nologo=true&seed=' + seed;
     try {
       const upstream = await fetch(url, { redirect: 'follow' });
       if (!upstream.ok) {
