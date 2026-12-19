@@ -14,6 +14,20 @@ const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
 
 export const ALLOWED_MODELS = [
   {
+    id: 'llama-3.3-70b-versatile',
+    name: 'Groq · Llama 3.3 70B',
+    description: 'Ultra-fast, smart general-purpose model powered by Groq.',
+    supportsImages: false,
+    provider: 'groq'
+  },
+  {
+    id: 'llama-3.1-8b-instant',
+    name: 'Groq · Llama 3.1 8B (Turbo)',
+    description: 'Instant, ultra-fast replies powered by Groq.',
+    supportsImages: false,
+    provider: 'groq'
+  },
+  {
     id: 'gemini-4-hydrogen',
     name: 'Gemini 4 Hydrogen',
     description: 'Fast, dependable general-purpose model for coding, writing, and multimodal tasks.',
@@ -304,6 +318,7 @@ export function createApp() {
 
     const { model, temperature, systemInstruction, contents } = validation.data;
 
+    // Groq handled below if selected
     const ai = new GoogleGenAI({ apiKey });
 
     // Set up Server-Sent Events (SSE) for progressive streaming
@@ -324,6 +339,65 @@ export function createApp() {
         res.write(`data: ${JSON.stringify(payload)}\n\n`);
       }
     };
+
+
+    const isGroqModel = ALLOWED_MODELS.find((m) => m.id === model)?.provider === 'groq';
+    if (isGroqModel) {
+      const groqKey = process.env.GROQ_API_KEY;
+      if (!groqKey || !groqKey.trim()) {
+        sendEvent({ type: 'error', error: 'GROQ_API_KEY is not configured on the server. Add it in Render Environment settings.' });
+        return res.end();
+      }
+      try {
+        const messages = [{ role: 'system', content: systemInstruction }];
+        for (const item of contents) {
+          const text = (item.parts || []).filter((p) => typeof p.text === 'string').map((p) => p.text).join('\n').trim();
+          if (text) messages.push({ role: item.role === 'model' ? 'assistant' : 'user', content: text });
+        }
+        const gRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + groqKey.trim() },
+          body: JSON.stringify({ model, messages, temperature, stream: true }),
+          signal: abortController.signal
+        });
+        if (!gRes.ok) {
+          const errText = await gRes.text();
+          console.error('[NOVA Groq Error]', gRes.status, errText);
+          sendEvent({ type: 'error', error: gRes.status === 429 ? 'Groq rate limit reached. Wait a moment and try again.' : 'Groq API error (' + gRes.status + '). Check your GROQ_API_KEY in Render.' });
+          return res.end();
+        }
+        const reader = gRes.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = '', fullText = '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done || abortController.signal.aborted) break;
+          buf += decoder.decode(value, { stream: true });
+          const lines = buf.split('\n');
+          buf = lines.pop() || '';
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith('data:')) continue;
+            const data = trimmed.slice(5).trim();
+            if (data === '[DONE]') continue;
+            try {
+              const delta = JSON.parse(data)?.choices?.[0]?.delta?.content;
+              if (delta) { fullText += delta; sendEvent({ type: 'chunk', text: delta }); }
+            } catch {}
+          }
+        }
+        if (!abortController.signal.aborted) {
+          sendEvent(fullText ? { type: 'done' } : { type: 'error', error: 'Groq returned an empty response.' });
+        }
+        return res.end();
+      } catch (err) {
+        if (!abortController.signal.aborted) {
+          console.error('[NOVA Groq Error]', err);
+          sendEvent({ type: 'error', error: 'Failed to reach Groq. Please try again.' });
+        }
+        return res.end();
+      }
+    }
 
     try {
       const tryModels=[...new Set([model,"gemini-flash-latest","gemini-3.5-flash-lite","gemini-3.8-flash","gemini-4-hydrogen"])];let responseStream,lastErr;for(const m of tryModels){try{responseStream=await ai.models.generateContentStream({model:m,contents,config:{systemInstruction,temperature}});break;}catch(e){lastErr=e;if(e?.status!==503&&e?.status!==404)throw e;}}if(!responseStream)throw lastErr;
