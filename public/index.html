@@ -18,20 +18,32 @@
 </head>
 <body>
   <div id="novaSplash" class="nova-splash" aria-hidden="true">
-    <div class="splash-glow"></div>
-    <svg class="splash-logo" viewBox="0 0 64 64" fill="none">
-      <defs>
-        <linearGradient id="splashGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#6D5DF6"/>
-          <stop offset="50%" stop-color="#4F8CFF"/>
-          <stop offset="100%" stop-color="#EC6EAD"/>
-        </linearGradient>
-      </defs>
-      <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#splashGrad)" fill-opacity="0.14" stroke="url(#splashGrad)" stroke-width="2"/>
-      <path d="M32 13L36.5 27.5L51 32L36.5 36.5L32 51L27.5 36.5L13 32L27.5 27.5L32 13Z" fill="url(#splashGrad)"/>
-    </svg>
-    <div class="splash-title">NOVA AI</div>
-    <div class="splash-sub">by Aayuxd</div>
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+    <div class="splash-center">
+      <div class="splash-mark">
+        <svg class="splash-svg" viewBox="0 0 88 88" fill="none">
+          <defs>
+            <linearGradient id="spGrad" x1="10" y1="10" x2="78" y2="78" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8B7BFF"/>
+              <stop offset="50%" stop-color="#5BA0FF"/>
+              <stop offset="100%" stop-color="#F07AB8"/>
+            </linearGradient>
+            <clipPath id="spClip"><rect x="10" y="10" width="68" height="68" rx="20"/></clipPath>
+          </defs>
+          <rect x="10" y="10" width="68" height="68" rx="20" fill="rgba(255,255,255,0.035)"/>
+          <rect class="sp-ring" x="10" y="10" width="68" height="68" rx="20" stroke="url(#spGrad)" stroke-width="1.6" pathLength="100"/>
+          <g clip-path="url(#spClip)">
+            <rect class="sp-sheen" x="-40" y="-10" width="28" height="110" fill="rgba(255,255,255,0.16)" transform="rotate(24 44 44)"/>
+          </g>
+          <path class="sp-star" d="M44 23L48.6 39.4L65 44L48.6 48.6L44 65L39.4 48.6L23 44L39.4 39.4L44 23Z" fill="url(#spGrad)"/>
+        </svg>
+      </div>
+      <div class="splash-wordmark">NOVA</div>
+      <div class="splash-byline">BY AAYUXD</div>
+      <div class="splash-bar"><span class="splash-bar-fill"></span></div>
+    </div>
   </div>
   <div class="app-shell">
     <!-- Mobile Sidebar Backdrop -->

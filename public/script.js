@@ -1085,5 +1085,5 @@ if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").c
   setTimeout(() => {
     s.classList.add('hide');
     setTimeout(() => s.remove(), 550);
-  }, 1350);
+  }, 1700);
 })();
