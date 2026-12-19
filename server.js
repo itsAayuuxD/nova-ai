@@ -296,6 +296,27 @@ export function createApp() {
     });
   });
 
+  app.get('/api/image', async (req, res) => {
+    const prompt = String(req.query.prompt || '').trim().slice(0, 500);
+    if (!prompt) return res.status(400).send('Missing prompt');
+    const seed = Number(req.query.seed) || Math.floor(Math.random() * 1000000);
+    const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=768&height=768&nologo=true&seed=' + seed;
+    try {
+      const upstream = await fetch(url, { redirect: 'follow' });
+      if (!upstream.ok) {
+        console.error('[NOVA Image Error]', upstream.status);
+        return res.status(upstream.status).send('Image service error');
+      }
+      res.setHeader('Content-Type', upstream.headers.get('content-type') || 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      res.send(buf);
+    } catch (err) {
+      console.error('[NOVA Image Error]', err);
+      res.status(502).send('Failed to fetch image');
+    }
+  });
+
   app.get('/api/models', (_req, res) => {
     res.json({
       defaultModel: DEFAULT_MODEL,

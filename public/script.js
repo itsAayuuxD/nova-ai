@@ -637,7 +637,7 @@ async function handleImageGeneration(promptText, rawUserText) {
   loader.innerHTML = '<span>Generating image...</span>';
 
   const seed = Math.floor(Math.random() * 1000000);
-  const imgUrl = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(promptText) + '?width=768&height=768&nologo=true&seed=' + seed;
+  const imgUrl = '/api/image?prompt=' + encodeURIComponent(promptText) + '&seed=' + seed;
   const img = document.createElement('img');
   img.alt = promptText;
   img.onload = () => {
