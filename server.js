@@ -1,0 +1,387 @@
+import 'dotenv/config';
+import express from 'express';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { GoogleGenAI } from '@google/genai';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const PORT = Number(process.env.PORT) || 3000;
+const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+
+export const ALLOWED_MODELS = [
+  {
+    id: 'gemini-4-hydrogen',
+    name: 'Gemini 4 Hydrogen',
+    description: 'Fast, dependable general-purpose model for coding, writing, and multimodal tasks.',
+    supportsImages: true
+  },
+  {
+    id: 'gemini-4-carbon',
+    name: 'Gemini 4 Carbon',
+    description: 'Flagship reasoning model for complex analysis, math, and software architecture.',
+    supportsImages: true
+  },
+  {
+    id: 'gemini-4-neon',
+    name: 'Gemini 4 Neon',
+    description: 'Frontier reasoning model for deep research and multi-step problem solving.',
+    supportsImages: true
+  },
+  {
+    id: 'gemini-3.8-flash',
+    name: 'Gemini 3.8 Flash',
+    description: 'High-speed conversational model optimized for low latency.',
+    supportsImages: true
+  },
+  {
+    id: 'gemini-3.5-flash-lite',
+    name: 'Gemini 3.5 Flash-Lite',
+    description: 'Ultra-fast, lightweight model for quick questions and high-volume tasks.',
+    supportsImages: true
+  }
+];
+
+const ALLOWED_IMAGE_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/gif'
+]);
+
+const MAX_MESSAGE_LENGTH = 16000;
+const MAX_HISTORY_TURNS = 40;
+const MAX_SYSTEM_PROMPT_LENGTH = 2000;
+const MAX_IMAGE_BASE64_BYTES = 5 * 1024 * 1024; // ~5MB decoded limit
+
+const DEFAULT_SYSTEM_INSTRUCTION = `You are NOVA AI by Aayuxd, an independent, thoughtful, and capable AI assistant created by Aayuxd and powered by Google Gemini.
+- Be clear, accurate, direct, and well-structured.
+- Format code in fenced Markdown blocks with language identifiers (e.g., \`\`\`javascript).
+- Use clear mathematical notation and step-by-step reasoning for math and science questions.
+- Maintain context across the conversation and ask clarifying questions only when essential details are missing.
+- Never claim to have capabilities or external actions you cannot perform in this chat interface.`;
+
+/**
+ * Validates and normalizes incoming /api/chat request payloads.
+ */
+export function validateChatPayload(body) {
+  if (!body || typeof body !== 'object') {
+    return { valid: false, error: 'Request body must be a JSON object.' };
+  }
+
+  const {
+    message,
+    history = [],
+    images = [],
+    model = DEFAULT_MODEL,
+    temperature = 0.7,
+    systemInstruction = ''
+  } = body;
+
+  const hasText = typeof message === 'string' && message.trim().length > 0;
+  const hasImages = Array.isArray(images) && images.length > 0;
+
+  if (!hasText && !hasImages) {
+    return { valid: false, error: 'Please enter a message or attach an image.' };
+  }
+
+  if (typeof message === 'string' && message.length > MAX_MESSAGE_LENGTH) {
+    return {
+      valid: false,
+      error: `Message exceeds maximum length of ${MAX_MESSAGE_LENGTH.toLocaleString()} characters.`
+    };
+  }
+
+  const allowedIds = new Set(ALLOWED_MODELS.map((m) => m.id));
+  const selectedModel = typeof model === 'string' && allowedIds.has(model) ? model : DEFAULT_MODEL;
+
+  const parsedTemp = Number(temperature);
+  const safeTemperature =
+    Number.isFinite(parsedTemp) && parsedTemp >= 0 && parsedTemp <= 2 ? parsedTemp : 0.7;
+
+  if (typeof systemInstruction !== 'string' || systemInstruction.length > MAX_SYSTEM_PROMPT_LENGTH) {
+    return {
+      valid: false,
+      error: `Custom instructions must be under ${MAX_SYSTEM_PROMPT_LENGTH} characters.`
+    };
+  }
+
+  if (!Array.isArray(history)) {
+    return { valid: false, error: 'Conversation history must be an array.' };
+  }
+
+  const sanitizedHistory = [];
+  const recentHistory = history.slice(-MAX_HISTORY_TURNS);
+
+  for (const turn of recentHistory) {
+    if (!turn || (turn.role !== 'user' && turn.role !== 'model')) {
+      continue;
+    }
+    const text = typeof turn.text === 'string' ? turn.text.slice(0, MAX_MESSAGE_LENGTH) : '';
+    const parts = [];
+    if (text.trim()) {
+      parts.push({ text });
+    }
+    if (Array.isArray(turn.images)) {
+      for (const img of turn.images.slice(0, 3)) {
+        if (
+          img &&
+          typeof img.mimeType === 'string' &&
+          ALLOWED_IMAGE_MIME_TYPES.has(img.mimeType) &&
+          typeof img.data === 'string' &&
+          img.data.length > 0 &&
+          Buffer.byteLength(img.data, 'base64') <= MAX_IMAGE_BASE64_BYTES
+        ) {
+          parts.push({
+            inlineData: {
+              mimeType: img.mimeType,
+              data: img.data
+            }
+          });
+        }
+      }
+    }
+    if (parts.length > 0) {
+      sanitizedHistory.push({ role: turn.role, parts });
+    }
+  }
+
+  const currentParts = [];
+  if (hasImages) {
+    if (images.length > 4) {
+      return { valid: false, error: 'You can attach up to 4 images per message.' };
+    }
+    for (const img of images) {
+      if (!img || typeof img.mimeType !== 'string' || !ALLOWED_IMAGE_MIME_TYPES.has(img.mimeType)) {
+        return {
+          valid: false,
+          error: 'Unsupported image format. Please use PNG, JPEG, WebP, or GIF.'
+        };
+      }
+      if (typeof img.data !== 'string' || !img.data.trim()) {
+        return { valid: false, error: 'Invalid image data.' };
+      }
+      if (Buffer.byteLength(img.data, 'base64') > MAX_IMAGE_BASE64_BYTES) {
+        return { valid: false, error: 'Each image must be 5 MB or smaller.' };
+      }
+      currentParts.push({
+        inlineData: {
+          mimeType: img.mimeType,
+          data: img.data
+        }
+      });
+    }
+  }
+
+  if (hasText) {
+    currentParts.push({ text: message.trim() });
+  }
+
+  return {
+    valid: true,
+    data: {
+      model: selectedModel,
+      temperature: safeTemperature,
+      systemInstruction: systemInstruction.trim()
+        ? `${DEFAULT_SYSTEM_INSTRUCTION}\n\nUser custom instructions:\n${systemInstruction.trim()}`
+        : DEFAULT_SYSTEM_INSTRUCTION,
+      contents: [...sanitizedHistory, { role: 'user', parts: currentParts }]
+    }
+  };
+}
+
+/**
+ * Maps Gemini API / network errors to clean, user-friendly HTTP status + messages.
+ */
+export function mapGeminiError(err) {
+  const rawMessage = err?.message || String(err || 'Unknown error');
+  const status = err?.status || err?.code;
+
+  if (status === 401 || status === 403 || /API_KEY_INVALID|API key not valid|permission/i.test(rawMessage)) {
+    return {
+      statusCode: 401,
+      message: 'Your Gemini API key appears invalid or lacks permission. Check GEMINI_API_KEY in your .env file.'
+    };
+  }
+  if (status === 503 || status === 429 || /RESOURCE_EXHAUSTED|rate limit|quota/i.test(rawMessage)) {
+    return {
+      statusCode: 429,
+      message: 'Gemini API rate limit or quota reached. Please wait a moment and try again.'
+    };
+  }
+  if (status === 400 || /INVALID_ARGUMENT/i.test(rawMessage)) {
+    return {
+      statusCode: 400,
+      message: 'The request could not be processed by Gemini. Try shortening your message or switching models.'
+    };
+  }
+  if (status === 404 || /NOT_FOUND/i.test(rawMessage)) {
+    return {
+      statusCode: 404,
+      message: 'The selected Gemini model is currently unavailable. Please choose another model in Settings.'
+    };
+  }
+  return {
+    statusCode: 500,
+    message: 'NOVA encountered a server error while reaching Gemini. Please try again.'
+  };
+}
+
+export function createApp() {
+  const app = express();
+
+  app.set('trust proxy', 1);
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+          imgSrc: ["'self'", 'data:', 'blob:'],
+          connectSrc: ["'self'"]
+        }
+      }
+    })
+  );
+
+  app.use(express.json({ limit: '12mb' }));
+  app.use(express.static(path.join(__dirname, 'public')));
+
+  const windowMs = Number(process.env.RATE_LIMIT_WINDOW_MS) || 60 * 1000;
+  const maxRequests = Number(process.env.RATE_LIMIT_MAX_REQUESTS) || 30;
+
+  const chatLimiter = rateLimit({
+    windowMs,
+    max: maxRequests,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: (_req, res) => {
+      res.status(429).json({
+        error: 'Too many requests. Please wait a moment before sending another message.'
+      });
+    }
+  });
+
+  app.get('/api/health', (_req, res) => {
+    const apiKeyConfigured = Boolean(
+      process.env.GEMINI_API_KEY &&
+        process.env.GEMINI_API_KEY !== 'your_gemini_api_key_here' &&
+        process.env.GEMINI_API_KEY.trim().length > 0
+    );
+    res.json({
+      status: 'ok',
+      service: 'NOVA AI',
+      apiKeyConfigured,
+      defaultModel: DEFAULT_MODEL
+    });
+  });
+
+  app.get('/api/models', (_req, res) => {
+    res.json({
+      defaultModel: DEFAULT_MODEL,
+      models: ALLOWED_MODELS
+    });
+  });
+
+  app.post('/api/chat', chatLimiter, async (req, res) => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey || apiKey === 'your_gemini_api_key_here' || !apiKey.trim()) {
+      return res.status(503).json({
+        error: 'GEMINI_API_KEY is not configured on the server. Add your key to .env and restart NOVA.'
+      });
+    }
+
+    const validation = validateChatPayload(req.body);
+    if (!validation.valid) {
+      return res.status(400).json({ error: validation.error });
+    }
+
+    const { model, temperature, systemInstruction, contents } = validation.data;
+
+    const ai = new GoogleGenAI({ apiKey });
+
+    // Set up Server-Sent Events (SSE) for progressive streaming
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+
+    const abortController = new AbortController();
+    req.on('close', () => {
+      if (!res.writableEnded) {
+        abortController.abort();
+      }
+    });
+
+    const sendEvent = (payload) => {
+      if (!res.writableEnded) {
+        res.write(`data: ${JSON.stringify(payload)}\n\n`);
+      }
+    };
+
+    try {
+      const tryModels=[...new Set([model,"gemini-flash-latest","gemini-3.5-flash-lite","gemini-3.8-flash","gemini-4-hydrogen"])];let responseStream,lastErr;for(const m of tryModels){try{responseStream=await ai.models.generateContentStream({model:m,contents,config:{systemInstruction,temperature}});break;}catch(e){lastErr=e;if(e?.status!==503&&e?.status!==404)throw e;}}if(!responseStream)throw lastErr;
+
+      let fullText = '';
+      for await (const chunk of responseStream) {
+        if (abortController.signal.aborted) {
+          break;
+        }
+        const textChunk = chunk?.text;
+        if (textChunk) {
+          fullText += textChunk;
+          sendEvent({ type: 'chunk', text: textChunk });
+        }
+      }
+
+      if (!abortController.signal.aborted) {
+        if (!fullText) {
+          sendEvent({
+            type: 'error',
+            error: 'Gemini returned an empty response. Please try rephrasing your prompt.'
+          });
+        } else {
+          sendEvent({ type: 'done' });
+        }
+      }
+      res.end();
+    } catch (err) {
+      if (abortController.signal.aborted) {
+        res.end();
+        return;
+      }
+      console.error('[NOVA AI Error]', err);
+      const mapped = mapGeminiError(err);
+      sendEvent({ type: 'error', error: mapped.message, statusCode: mapped.statusCode });
+      res.end();
+    }
+  });
+
+  // Fallback to index.html for root
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  });
+
+  return app;
+}
+
+const isMainModule =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
+
+if (isMainModule) {
+  const app = createApp();
+  app.listen(PORT, () => {
+    console.log(`\n  NOVA AI is running at http://localhost:${PORT}`);
+    if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === 'your_gemini_api_key_here') {
+      console.warn('  Warning: GEMINI_API_KEY is not set. Add it to .env to enable AI responses.\n');
+    } else {
+      console.log(`  Default model: ${DEFAULT_MODEL}\n`);
+    }
+  });
+}

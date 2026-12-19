@@ -1,0 +1,32 @@
+{
+  "name": "nova-ai",
+  "version": "1.0.0",
+  "description": "NOVA AI — An independent, modern AI assistant powered by the Google Gemini API and @google/genai SDK.",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node tests/validate.mjs"
+  },
+  "keywords": [
+    "ai",
+    "assistant",
+    "gemini",
+    "google-genai",
+    "express",
+    "chatbot",
+    "streaming"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0"
+  }
+}
