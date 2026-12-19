@@ -17,6 +17,22 @@
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
+  <div id="novaSplash" class="nova-splash" aria-hidden="true">
+    <div class="splash-glow"></div>
+    <svg class="splash-logo" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="splashGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#6D5DF6"/>
+          <stop offset="50%" stop-color="#4F8CFF"/>
+          <stop offset="100%" stop-color="#EC6EAD"/>
+        </linearGradient>
+      </defs>
+      <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#splashGrad)" fill-opacity="0.14" stroke="url(#splashGrad)" stroke-width="2"/>
+      <path d="M32 13L36.5 27.5L51 32L36.5 36.5L32 51L27.5 36.5L13 32L27.5 27.5L32 13Z" fill="url(#splashGrad)"/>
+    </svg>
+    <div class="splash-title">NOVA AI</div>
+    <div class="splash-sub">by Aayuxd</div>
+  </div>
   <div class="app-shell">
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>

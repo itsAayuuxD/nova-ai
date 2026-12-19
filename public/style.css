@@ -1157,3 +1157,70 @@ html[data-theme='dark'] .icon-moon {
     opacity: 1;
   }
 }
+
+/* Animated Launch Splash Screen */
+.nova-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #0d0f17;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.nova-splash.hide {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+.splash-glow {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(109,93,246,0.35), rgba(236,110,173,0.12) 55%, transparent 75%);
+  animation: splashPulse 1.4s ease-out forwards;
+}
+.splash-logo {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  animation: splashPop 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.splash-title {
+  position: relative;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  background: linear-gradient(135deg, #6d5df6 0%, #4f8cff 52%, #ec6ead 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0;
+  animation: splashText 0.6s ease 0.25s forwards;
+}
+.splash-sub {
+  position: relative;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: #9aa3c2;
+  opacity: 0;
+  animation: splashText 0.6s ease 0.4s forwards;
+}
+@keyframes splashPop {
+  0% { opacity: 0; transform: scale(0.45) rotate(-25deg); }
+  65% { opacity: 1; transform: scale(1.08) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes splashPulse {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: scale(1.25); opacity: 0.6; }
+}
+@keyframes splashText {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}

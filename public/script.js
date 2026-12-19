@@ -1078,3 +1078,12 @@ bindEvents();
 loadServerInfo();
 
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(() => {}); }
+
+(function() {
+  const s = document.getElementById('novaSplash');
+  if (!s) return;
+  setTimeout(() => {
+    s.classList.add('hide');
+    setTimeout(() => s.remove(), 550);
+  }, 1350);
+})();
