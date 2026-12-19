@@ -1604,3 +1604,50 @@ html[data-theme='dark'] .starter-pill:active {
   border-color: rgba(124, 92, 255, 0.55);
   background: rgba(124, 92, 255, 0.12);
 }
+
+/* Generated Image Card */
+.gen-img-card {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #0b0d17;
+  max-width: 340px;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gen-img-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.gen-img-card img.loaded {
+  opacity: 1;
+}
+.gen-img-loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  background: linear-gradient(110deg, #0d101c 30%, #171c33 50%, #0d101c 70%);
+  background-size: 200% 100%;
+  animation: genShimmer 1.3s linear infinite;
+}
+@keyframes genShimmer {
+  to { background-position: -200% 0; }
+}
+.gen-img-caption {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}

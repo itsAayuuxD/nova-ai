@@ -598,6 +598,82 @@ function setStreamingUI(streaming) {
   updateSendButtonState();
 }
 
+
+function extractImagePrompt(text) {
+  const t = (text || '').trim();
+  if (/^\/img\s+/i.test(t)) return t.replace(/^\/img\s+/i, '').trim();
+  const m = t.match(/^(?:please\s+)?(?:can you\s+|could you\s+)?(?:generate|create|make|draw|paint|render)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|photo|art|illustration|drawing|wallpaper)\s+(?:of\s+)?(.+)$/i);
+  return m && m[1] ? m[1].trim() : null;
+}
+
+async function handleImageGeneration(promptText, rawUserText) {
+  let conv = getActiveConversation();
+  if (!conv) conv = createConversation(deriveTitle(rawUserText, false));
+  else if (conv.messages.length === 0) conv.title = deriveTitle(rawUserText, false);
+
+  const userMsg = { id: generateId(), role: 'user', text: rawUserText, images: [] };
+  conv.messages.push(userMsg);
+  conv.updatedAt = Date.now();
+  saveConversations();
+  renderHistory();
+
+  els.messageInput.value = '';
+  els.messageInput.style.height = 'auto';
+  updateSendButtonState();
+  els.welcomeScreen.classList.add('hidden');
+  els.messagesList.classList.remove('hidden');
+  appendMessageElement(userMsg);
+
+  const row = document.createElement('div');
+  row.className = 'message-row model';
+  row.appendChild(createNovaAvatar());
+  const bubble = document.createElement('div');
+  bubble.className = 'message-bubble';
+
+  const card = document.createElement('div');
+  card.className = 'gen-img-card';
+  const loader = document.createElement('div');
+  loader.className = 'gen-img-loader';
+  loader.innerHTML = '<span>Generating image...</span>';
+
+  const seed = Math.floor(Math.random() * 1000000);
+  const imgUrl = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(promptText) + '?width=768&height=768&nologo=true&seed=' + seed;
+  const img = document.createElement('img');
+  img.alt = promptText;
+  img.onload = () => {
+    img.classList.add('loaded');
+    loader.remove();
+    scrollToBottom();
+  };
+  img.onerror = () => {
+    loader.innerHTML = '<span style="color:#ff6b86;padding:12px;text-align:center;">Image service is busy right now. Try again in a moment.</span>';
+  };
+  img.src = imgUrl;
+
+  card.append(loader, img);
+  bubble.appendChild(card);
+
+  const cap = document.createElement('div');
+  cap.className = 'gen-img-caption';
+  cap.textContent = 'Prompt: ' + promptText;
+  bubble.appendChild(cap);
+
+  const actions = document.createElement('div');
+  actions.className = 'message-actions';
+  const openBtn = document.createElement('a');
+  openBtn.className = 'msg-action-btn';
+  openBtn.href = imgUrl;
+  openBtn.target = '_blank';
+  openBtn.rel = 'noopener noreferrer';
+  openBtn.textContent = 'Open / Save image';
+  actions.appendChild(openBtn);
+  bubble.appendChild(actions);
+
+  row.appendChild(bubble);
+  els.messagesList.appendChild(row);
+  scrollToBottom();
+}
+
 async function sendMessage(e) {
   if (e) e.preventDefault();
   if (state.isStreaming) return;
@@ -605,6 +681,11 @@ async function sendMessage(e) {
   const text = els.messageInput.value.trim();
   const images = [...state.pendingImages];
   if (!text && images.length === 0) return;
+  const imgPrompt = images.length === 0 ? extractImagePrompt(text) : null;
+  if (imgPrompt) {
+    handleImageGeneration(imgPrompt, text);
+    return;
+  }
 
   let conv = getActiveConversation();
   if (!conv) {
