@@ -265,6 +265,7 @@ export function createApp() {
   );
 
   app.use(express.json({ limit: '12mb' }));
+  app.use('/katex', express.static(path.join(__dirname, 'node_modules/katex/dist')));
   app.use(express.static(path.join(__dirname, 'public')));
 
   const windowMs = Number(process.env.RATE_LIMIT_WINDOW_MS) || 60 * 1000;
