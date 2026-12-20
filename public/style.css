@@ -1818,3 +1818,32 @@ html[data-theme='dark'] .starter-pill:active {
   -webkit-overflow-scrolling: touch;
   white-space: nowrap;
 }
+
+/* SMART CONTROLS */
+.nova-regen-btn { opacity: 0.9; }
+.nova-toast {
+  position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(12px);
+  background: rgba(20, 22, 34, 0.94); color: #f3f4f6;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  padding: 8px 16px; border-radius: 999px; font-size: 13px;
+  opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 9999;
+}
+.nova-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.nova-export-modal {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+  display: flex; align-items: center; justify-content: center; z-index: 9998; padding: 16px;
+}
+.nova-export-modal.hidden { display: none; }
+.nova-export-card {
+  width: 100%; max-width: 280px; background: #101320; color: #f3f4f6;
+  border: 1px solid rgba(139, 92, 246, 0.32); border-radius: 16px;
+  padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.nova-export-title { font-weight: 600; font-size: 15px; margin-bottom: 2px; text-align: center; }
+.nova-export-opt, .nova-export-cancel {
+  border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.06);
+  color: inherit; padding: 10px 12px; border-radius: 10px; font-size: 14px; cursor: pointer;
+}
+.nova-export-opt:active { transform: scale(0.98); }
+.nova-export-cancel { background: transparent; opacity: 0.75; }
