@@ -688,8 +688,13 @@ function setStreamingUI(streaming) {
 function extractImagePrompt(text) {
   const t = (text || '').trim();
   if (/^\/img\s+/i.test(t)) return t.replace(/^\/img\s+/i, '').trim();
-  const m = t.match(/^(?:please\s+)?(?:can you\s+|could you\s+)?(?:generate|create|make|draw|paint|render)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|photo|art|illustration|drawing|wallpaper)\s+(?:of\s+)?(.+)$/i);
-  return m && m[1] ? m[1].trim() : null;
+  // Pattern A: "generate/make/create/draw (me) (an) image/picture/photo/wallpaper (of) X"
+  let m = t.match(/^(?:please\s+)?(?:can you\s+|could you\s+)?(?:generate|create|make|draw|paint|render)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|photo|art|illustration|drawing|wallpaper)\s+(?:of\s+)?(.+)$/i);
+  if (m && m[1]) return m[1].trim();
+  // Pattern B: "make/create/generate X image/picture/photo/wallpaper ..."
+  m = t.match(/^(?:please\s+)?(?:can you\s+|could you\s+)?(?:generate|create|make|draw|paint|render)\s+(?:me\s+)?(.+?)\s+(?:image|picture|photo|art|illustration|drawing|wallpaper)(?:\s+(.*))?$/i);
+  if (m && m[1]) return (m[1] + (m[2] ? ' ' + m[2] : '')).trim();
+  return null;
 }
 
 async function handleImageGeneration(promptText, rawUserText) {

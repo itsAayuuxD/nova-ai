@@ -1811,3 +1811,10 @@ html[data-theme='dark'] .starter-pill:active {
   color: #45c2ff;
   background: rgba(69, 194, 255, 0.14);
 }
+
+.markdown-body table {
+  display: block;
+  overflow-x: auto; /* mobile-table */
+  -webkit-overflow-scrolling: touch;
+  white-space: nowrap;
+}
