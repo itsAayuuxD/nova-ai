@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nova-ai-6c4s.onrender.com/sitemap.xml
