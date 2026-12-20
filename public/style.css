@@ -1658,3 +1658,14 @@ html[data-theme='dark'] .starter-pill:active {
   transform: scale(1.13);
   transform-origin: center top;
 }
+
+/* Syntax Highlighting & Math Polish */
+.code-block pre code.hljs {
+  background: transparent;
+  padding: 0;
+}
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0;
+}

@@ -810,6 +810,7 @@ async function sendMessage(e) {
     saveConversations();
 
     bubble.appendChild(createMessageActions(accumulatedText));
+    enhanceRenderedMessage(contentDiv);
   } catch (err) {
     if (err.name === 'AbortError') {
       if (assistantMsg.text) {
@@ -1240,3 +1241,36 @@ if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").c
     }, 700);
   }, 2450);
 })();
+
+function enhanceRenderedMessage(root) {
+  if (!root) return;
+  if (window.hljs) {
+    root.querySelectorAll('.code-block pre code').forEach((el) => {
+      if (!el.dataset.highlighted) {
+        try { window.hljs.highlightElement(el); } catch {}
+      }
+    });
+  }
+  if (window.renderMathInElement) {
+    try {
+      window.renderMathInElement(root, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true }
+        ],
+        throwOnError: false
+      });
+    } catch {}
+  }
+}
+
+// Automatically enhance any new or updated assistant message
+const _novaEnhancerObserver = new MutationObserver(() => {
+  if (state.isStreaming) return;
+  document.querySelectorAll('.markdown-body').forEach((el) => enhanceRenderedMessage(el));
+});
+if (els.messagesList) {
+  _novaEnhancerObserver.observe(els.messagesList, { childList: true, subtree: true });
+}
