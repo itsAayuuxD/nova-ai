@@ -219,6 +219,7 @@ function renderMarkdown(rawText) {
     }
 
     closeLists();
+    if (/^-{3,}$/.test(trimmed)) { html.push('<hr class="md-divider" />'); continue; }
     html.push(`<p>${renderInlineMarkdown(trimmed)}</p>`);
   }
 
@@ -1274,3 +1275,34 @@ const _novaEnhancerObserver = new MutationObserver(() => {
 if (els.messagesList) {
   _novaEnhancerObserver.observe(els.messagesList, { childList: true, subtree: true });
 }
+
+// Force-render math & code on existing + new messages
+window.addEventListener('load', () => {
+  const run = () => {
+    if (state.isStreaming) return;
+    document.querySelectorAll('.markdown-body').forEach((el) => {
+      if (window.hljs) {
+        el.querySelectorAll('.code-block pre code').forEach((c) => {
+          if (!c.dataset.highlighted) { try { window.hljs.highlightElement(c); } catch {} }
+        });
+      }
+      if (window.renderMathInElement && !el.dataset.katexDone && /\$|\\\(|\\\[/.test(el.textContent || '')) {
+        try {
+          window.renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true }
+            ],
+            throwOnError: false
+          });
+          el.dataset.katexDone = '1';
+        } catch {}
+      }
+    });
+  };
+  run();
+  setInterval(run, 600);
+});
+window.novaMathInterval = true;

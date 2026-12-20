@@ -1669,3 +1669,5 @@ html[data-theme='dark'] .starter-pill:active {
   overflow-y: hidden;
   padding: 6px 0;
 }
+
+.md-divider { border: none; border-top: 1px solid var(--border-subtle); margin: 16px 0; }
