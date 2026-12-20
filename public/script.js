@@ -1276,3 +1276,23 @@ window.novaKatexReady = true;
 window.addEventListener('load', () => {
   if (typeof renderMessages === 'function') renderMessages();
 });
+
+(function initLandingPage() {
+  const el = document.getElementById('novaLanding');
+  const btn = document.getElementById('launchNovaBtn');
+  if (!el || !btn) return;
+  const forceHome = new URLSearchParams(window.location.search).get('home') === '1';
+  const seen = localStorage.getItem('nova_seen_landing') === '1';
+  if (forceHome || !seen) {
+    el.classList.remove('hidden');
+  }
+  btn.addEventListener('click', () => {
+    localStorage.setItem('nova_seen_landing', '1');
+    el.classList.add('leaving');
+    setTimeout(() => {
+      el.classList.add('hidden');
+      el.classList.remove('leaving');
+      if (forceHome) history.replaceState({}, '', '/');
+    }, 450);
+  });
+})();
