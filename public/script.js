@@ -121,7 +121,20 @@ function renderMarkdown(rawText) {
     return id;
   });
 
-  const lines = withPlaceholders.split('\n');
+  // Extract math blocks before HTML escaping so KaTeX renders cleanly
+  const katexBlocks = [];
+  const stashMath = (expr, displayMode) => {
+    const id = '@@KATEX_' + katexBlocks.length + '@@';
+    katexBlocks.push({ expr: expr.trim(), displayMode });
+    return id;
+  };
+  let preMath = withPlaceholders
+    .replace(/\$\$([\s\S]+?)\$\$/g, (_m, e) => stashMath(e, true))
+    .replace(/\\\[([\s\S]+?)\\\]/g, (_m, e) => stashMath(e, true))
+    .replace(/\\\((.+?)\\\)/g, (_m, e) => stashMath(e, false))
+    .replace(/\$([^$\n]+?)\$/g, (_m, e) => stashMath(e, false));
+
+  const lines = preMath.split('\n');
   const html = [];
   let inUl = false;
   let inOl = false;
@@ -241,6 +254,21 @@ function renderMarkdown(rawText) {
       </div>
     `;
     result = result.replace(`@@CODE_BLOCK_${index}@@`, blockHtml);
+  });
+
+  // Restore KaTeX rendered equations
+  katexBlocks.forEach((m, index) => {
+    let rendered = escapeHtml(m.expr);
+    if (window.katex && window.katex.renderToString) {
+      try {
+        rendered = window.katex.renderToString(m.expr, {
+          displayMode: m.displayMode,
+          throwOnError: false,
+          strict: false
+        });
+      } catch {}
+    }
+    result = result.replace('@@KATEX_' + index + '@@', rendered);
   });
 
   return result;
@@ -811,7 +839,6 @@ async function sendMessage(e) {
     saveConversations();
 
     bubble.appendChild(createMessageActions(accumulatedText));
-    enhanceRenderedMessage(contentDiv);
   } catch (err) {
     if (err.name === 'AbortError') {
       if (assistantMsg.text) {
@@ -1243,66 +1270,9 @@ if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").c
   }, 2450);
 })();
 
-function enhanceRenderedMessage(root) {
-  if (!root) return;
-  if (window.hljs) {
-    root.querySelectorAll('.code-block pre code').forEach((el) => {
-      if (!el.dataset.highlighted) {
-        try { window.hljs.highlightElement(el); } catch {}
-      }
-    });
-  }
-  if (window.renderMathInElement) {
-    try {
-      window.renderMathInElement(root, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '$', right: '$', display: false },
-          { left: '\\(', right: '\\)', display: false },
-          { left: '\\[', right: '\\]', display: true }
-        ],
-        throwOnError: false
-      });
-    } catch {}
-  }
-}
 
-// Automatically enhance any new or updated assistant message
-const _novaEnhancerObserver = new MutationObserver(() => {
-  if (state.isStreaming) return;
-  document.querySelectorAll('.markdown-body').forEach((el) => enhanceRenderedMessage(el));
-});
-if (els.messagesList) {
-  _novaEnhancerObserver.observe(els.messagesList, { childList: true, subtree: true });
-}
 
-// Force-render math & code on existing + new messages
+window.novaKatexReady = true;
 window.addEventListener('load', () => {
-  const run = () => {
-    if (state.isStreaming) return;
-    document.querySelectorAll('.markdown-body').forEach((el) => {
-      if (window.hljs) {
-        el.querySelectorAll('.code-block pre code').forEach((c) => {
-          if (!c.dataset.highlighted) { try { window.hljs.highlightElement(c); } catch {} }
-        });
-      }
-      if (window.renderMathInElement && !el.dataset.katexDone && /\$|\\\(|\\\[/.test(el.textContent || '')) {
-        try {
-          window.renderMathInElement(el, {
-            delimiters: [
-              { left: '$$', right: '$$', display: true },
-              { left: '$', right: '$', display: false },
-              { left: '\\(', right: '\\)', display: false },
-              { left: '\\[', right: '\\]', display: true }
-            ],
-            throwOnError: false
-          });
-          el.dataset.katexDone = '1';
-        } catch {}
-      }
-    });
-  };
-  run();
-  setInterval(run, 600);
+  if (typeof renderMessages === 'function') renderMessages();
 });
-window.novaMathInterval = true;

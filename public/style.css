@@ -1671,3 +1671,6 @@ html[data-theme='dark'] .starter-pill:active {
 }
 
 .md-divider { border: none; border-top: 1px solid var(--border-subtle); margin: 16px 0; }
+
+.katex { font-size: 1.04em; color: var(--text-primary); }
+.katex-display { margin: 12px 0; overflow-x: auto; overflow-y: hidden; padding: 6px 0; }
