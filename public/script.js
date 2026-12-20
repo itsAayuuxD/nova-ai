@@ -485,6 +485,49 @@ function appendMessageElement(msg) {
   return row;
 }
 
+
+let _novaActiveSpeakBtn = null;
+function novaStopSpeaking() {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  if (_novaActiveSpeakBtn) {
+    const lbl = _novaActiveSpeakBtn.querySelector('span');
+    if (lbl) lbl.textContent = 'Listen';
+    _novaActiveSpeakBtn.classList.remove('speaking');
+    _novaActiveSpeakBtn = null;
+  }
+}
+function novaSpeakText(rawText, btn) {
+  if (!window.speechSynthesis) {
+    alert('Read aloud is not supported on this device.');
+    return;
+  }
+  const alreadyThis = _novaActiveSpeakBtn === btn;
+  novaStopSpeaking();
+  if (alreadyThis) return;
+
+  // Clean Markdown & code blocks so NOVA speaks naturally
+  const clean = String(rawText || '')
+    .replace(/```[\s\S]*?```/g, ' Code block omitted. ')
+    .replace(/\$\$[\s\S]*?\$\$/g, ' equation ')
+    .replace(/\$([^$\n]+)\$/g, '$1')
+    .replace(/[#>*_`~]/g, '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!clean) return;
+
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.rate = 1.02;
+  utter.pitch = 1.0;
+  const lbl = btn.querySelector('span');
+  if (lbl) lbl.textContent = 'Stop';
+  btn.classList.add('speaking');
+  _novaActiveSpeakBtn = btn;
+  utter.onend = () => { if (_novaActiveSpeakBtn === btn) novaStopSpeaking(); };
+  utter.onerror = () => { if (_novaActiveSpeakBtn === btn) novaStopSpeaking(); };
+  window.speechSynthesis.speak(utter);
+}
+
 function createMessageActions(rawText) {
   const actions = document.createElement('div');
   actions.className = 'message-actions';
@@ -514,6 +557,20 @@ function createMessageActions(rawText) {
   });
 
   actions.appendChild(copyBtn);
+
+  const speakBtn = document.createElement('button');
+  speakBtn.type = 'button';
+  speakBtn.className = 'msg-action-btn speak-btn';
+  speakBtn.innerHTML = `
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    </svg>
+    <span>Listen</span>
+  `;
+  speakBtn.addEventListener('click', () => novaSpeakText(rawText, speakBtn));
+  actions.appendChild(speakBtn);
   return actions;
 }
 

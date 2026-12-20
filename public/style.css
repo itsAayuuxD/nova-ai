@@ -1806,3 +1806,8 @@ html[data-theme='dark'] .starter-pill:active {
   letter-spacing: 0.08em;
   color: #5b6482;
 }
+
+.msg-action-btn.speaking {
+  color: #45c2ff;
+  background: rgba(69, 194, 255, 0.14);
+}
