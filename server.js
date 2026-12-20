@@ -217,13 +217,13 @@ export function mapGeminiError(err) {
   if (status === 401 || status === 403 || /API_KEY_INVALID|API key not valid|permission/i.test(rawMessage)) {
     return {
       statusCode: 401,
-      message: 'Your Gemini API key appears invalid or lacks permission. Check GEMINI_API_KEY in your .env file.'
+      message: 'NOVA is temporarily unable to respond. Please try again shortly.'
     };
   }
   if (status === 503 || status === 429 || /RESOURCE_EXHAUSTED|rate limit|quota/i.test(rawMessage)) {
     return {
       statusCode: 429,
-      message: 'Gemini API rate limit or quota reached. Please wait a moment and try again.'
+      message: 'NOVA is busy right now. Please try again in a few seconds.'
     };
   }
   if (status === 400 || /INVALID_ARGUMENT/i.test(rawMessage)) {
@@ -235,7 +235,7 @@ export function mapGeminiError(err) {
   if (status === 404 || /NOT_FOUND/i.test(rawMessage)) {
     return {
       statusCode: 404,
-      message: 'The selected Gemini model is currently unavailable. Please choose another model in Settings.'
+      message: 'NOVA is switching models. Please try again in a moment.'
     };
   }
   return {
@@ -387,65 +387,62 @@ export function createApp() {
 
 
     const isGroqModel = ALLOWED_MODELS.find((m) => m.id === model)?.provider === 'groq';
-    if (isGroqModel) {
-      const groqKey = process.env.GROQ_API_KEY;
-      if (!groqKey || !groqKey.trim()) {
-        sendEvent({ type: 'error', error: 'GROQ_API_KEY is not configured on the server. Add it in Render Environment settings.' });
-        return res.end();
+    if (isGroqModel && process.env.GROQ_API_KEY && process.env.GROQ_API_KEY.trim()) {
+      const groqKey = process.env.GROQ_API_KEY.trim();
+      const groqOrder = [...new Set([model, 'openai/gpt-oss-20b', 'openai/gpt-oss-120b'])];
+      const messages = [{ role: 'system', content: systemInstruction }];
+      for (const item of contents) {
+        const text = (item.parts || []).filter((p) => typeof p.text === 'string').map((p) => p.text).join('\n').trim();
+        if (text) messages.push({ role: item.role === 'model' ? 'assistant' : 'user', content: text });
       }
-      try {
-        const messages = [{ role: 'system', content: systemInstruction }];
-        for (const item of contents) {
-          const text = (item.parts || []).filter((p) => typeof p.text === 'string').map((p) => p.text).join('\n').trim();
-          if (text) messages.push({ role: item.role === 'model' ? 'assistant' : 'user', content: text });
-        }
-        const gRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + groqKey.trim() },
-          body: JSON.stringify({ model, messages, temperature, stream: true }),
-          signal: abortController.signal
-        });
-        if (!gRes.ok) {
-          const errText = await gRes.text();
-          console.error('[NOVA Groq Error]', gRes.status, errText);
-          sendEvent({ type: 'error', error: gRes.status === 429 ? 'Groq rate limit reached. Wait a moment and try again.' : 'Groq API error (' + gRes.status + '). Check your GROQ_API_KEY in Render.' });
-          return res.end();
-        }
-        const reader = gRes.body.getReader();
-        const decoder = new TextDecoder();
-        let buf = '', fullText = '';
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done || abortController.signal.aborted) break;
-          buf += decoder.decode(value, { stream: true });
-          const lines = buf.split('\n');
-          buf = lines.pop() || '';
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed.startsWith('data:')) continue;
-            const data = trimmed.slice(5).trim();
-            if (data === '[DONE]') continue;
-            try {
-              const delta = JSON.parse(data)?.choices?.[0]?.delta?.content;
-              if (delta) { fullText += delta; sendEvent({ type: 'chunk', text: delta }); }
-            } catch {}
+      for (const gm of groqOrder) {
+        if (abortController.signal.aborted) return res.end();
+        try {
+          const gRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + groqKey },
+            body: JSON.stringify({ model: gm, messages, temperature, stream: true }),
+            signal: abortController.signal
+          });
+          if (!gRes.ok) {
+            console.error('[NOVA Groq Fallback]', gm, gRes.status);
+            continue;
           }
+          const reader = gRes.body.getReader();
+          const decoder = new TextDecoder();
+          let buf = '', fullText = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done || abortController.signal.aborted) break;
+            buf += decoder.decode(value, { stream: true });
+            const lines = buf.split('\n');
+            buf = lines.pop() || '';
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith('data:')) continue;
+              const data = trimmed.slice(5).trim();
+              if (data === '[DONE]') continue;
+              try {
+                const delta = JSON.parse(data)?.choices?.[0]?.delta?.content;
+                if (delta) { fullText += delta; sendEvent({ type: 'chunk', text: delta }); }
+              } catch {}
+            }
+          }
+          if (fullText) {
+            if (!abortController.signal.aborted) sendEvent({ type: 'done' });
+            return res.end();
+          }
+        } catch (err) {
+          if (abortController.signal.aborted) return res.end();
+          console.error('[NOVA Groq Fallback]', gm, err?.message || err);
         }
-        if (!abortController.signal.aborted) {
-          sendEvent(fullText ? { type: 'done' } : { type: 'error', error: 'Groq returned an empty response.' });
-        }
-        return res.end();
-      } catch (err) {
-        if (!abortController.signal.aborted) {
-          console.error('[NOVA Groq Error]', err);
-          sendEvent({ type: 'error', error: 'Failed to reach Groq. Please try again.' });
-        }
-        return res.end();
       }
+      // All Groq models failed -> fall through silently to Gemini below
+      console.warn('[NOVA] Falling back from Groq to Gemini...');
     }
 
     try {
-      const tryModels=[...new Set([model,"gemini-flash-latest","gemini-3.5-flash-lite","gemini-3.8-flash","gemini-4-hydrogen"])];let responseStream,lastErr;for(const m of tryModels){try{responseStream=await ai.models.generateContentStream({model:m,contents,config:{systemInstruction,temperature}});break;}catch(e){lastErr=e;if(e?.status!==503&&e?.status!==404)throw e;}}if(!responseStream)throw lastErr;
+      const tryModels=[...new Set([model,"gemini-flash-latest","gemini-3.5-flash-lite","gemini-3.8-flash","gemini-4-hydrogen"])];let responseStream,lastErr;for(const m of tryModels.filter(x=>!ALLOWED_MODELS.some(am=>am.id===x&&am.provider==='groq'))){try{responseStream=await ai.models.generateContentStream({model:m,contents,config:{systemInstruction,temperature}});break;}catch(e){lastErr=e;if(e?.status!==503&&e?.status!==404)throw e;}}if(!responseStream)throw lastErr;
 
       let fullText = '';
       for await (const chunk of responseStream) {
