@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVA AI by Aayuxd — Next-Gen Personal AI</title>
+  <meta name="description" content="NOVA AI by Aayuxd — Fast, premium AI assistant with Gemini & Groq Turbo, Image Studio, Voice, Math, Code & Persona Modes." />
+  <meta name="theme-color" content="#05060b" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05060b;
+      --surface: rgba(255,255,255,0.038);
+      --border: rgba(255,255,255,0.09);
+      --text: #f6f7fb;
+      --muted: #98a1b5;
+      --v1: #7c5cff;
+      --v2: #3b82f6;
+      --v3: #ec4899;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* GPU-accelerated 60fps Aurora Background (no heavy repaints) */
+    .bg-stage {
+      position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+      background: radial-gradient(ellipse at top, #0d1024 0%, #05060b 62%);
+    }
+    .orb {
+      position: absolute; border-radius: 50%; will-change: transform; opacity: 0.42;
+      filter: blur(72px);
+    }
+    .orb-1 {
+      width: 440px; height: 440px; top: -140px; left: -90px;
+      background: radial-gradient(circle, #7c5cff, transparent 68%);
+      animation: drift1 16s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 420px; height: 420px; top: 8%; right: -120px;
+      background: radial-gradient(circle, #3b82f6, transparent 68%);
+      animation: drift2 20s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: 380px; height: 380px; bottom: -120px; left: 28%;
+      background: radial-gradient(circle, #ec4899, transparent 70%);
+      opacity: 0.24;
+      animation: drift3 22s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 { to { transform: translate3d(70px, 60px, 0) scale(1.12); } }
+    @keyframes drift2 { to { transform: translate3d(-65px, 90px, 0) scale(1.08); } }
+    @keyframes drift3 { to { transform: translate3d(-45px, -60px, 0) scale(1.14); } }
+
+    .wrap { width: min(1100px, 92%); margin: 0 auto; }
+
+    /* Sticky Glass Nav */
+    nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(5,6,11,0.72);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-in { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; letter-spacing: 0.01em; }
+    .brand-tag {
+      font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+      background: rgba(124,92,255,0.18); border: 1px solid rgba(124,92,255,0.42); color: #c4b5fd;
+    }
+    .nav-r { display: flex; align-items: center; gap: 18px; }
+    .nav-r a.link { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s; }
+    .nav-r a.link:hover { color: #fff; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 22px; border-radius: 999px; font-size: 14px; font-weight: 700;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease;
+    }
+    .btn:active { transform: scale(.96); }
+    .btn-primary {
+      background: linear-gradient(115deg, var(--v1), var(--v2), var(--v3));
+      background-size: 180% 180%;
+      color: #fff;
+      box-shadow: 0 10px 32px rgba(124,92,255,.38);
+      animation: gradShift 6s ease infinite alternate;
+    }
+    @keyframes gradShift { to { background-position: 100% 50%; } }
+    .btn-glass { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 8px 16px; font-size: 13px; }
+
+    /* Hero */
+    .hero { text-align: center; padding: 68px 0 36px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      color: #ddd6fe; background: rgba(124,92,255,.14); border: 1px solid rgba(167,139,250,.38);
+      margin-bottom: 22px;
+      animation: fadeUp .7s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .pulse-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #34d399;
+      box-shadow: 0 0 12px #34d399;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 50% { transform: scale(1.4); opacity: 0.65; } }
+
+    h1 {
+      font-size: clamp(2.4rem, 6.8vw, 4.4rem);
+      line-height: 1.06; font-weight: 800; letter-spacing: -0.035em;
+      margin-bottom: 18px;
+      animation: fadeUp .8s .08s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .shine-text {
+      background: linear-gradient(100deg, #c4b5fd 0%, #60a5fa 35%, #f472b6 70%, #c4b5fd 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: textShine 7s linear infinite;
+    }
+    @keyframes textShine { to { background-position: 220% center; } }
+
+    .hero-sub {
+      max-width: 610px; margin: 0 auto 30px; color: var(--muted);
+      font-size: clamp(1rem, 2.2vw, 1.15rem);
+      animation: fadeUp .85s .15s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    /* Animated Aurora Prompt Box */
+    .prompt-frame {
+      position: relative; max-width: 650px; margin: 0 auto 18px;
+      padding: 2px; border-radius: 22px; overflow: hidden;
+      animation: fadeUp .9s .22s cubic-bezier(.2,.8,.2,1) both;
+      box-shadow: 0 24px 70px rgba(0,0,0,.6);
+    }
+    .prompt-frame::before {
+      content: ""; position: absolute; inset: -60%;
+      background: conic-gradient(from 0deg, #7c5cff, #3b82f6, #ec4899, #7c5cff);
+      animation: spin 6s linear infinite;
+      will-change: transform;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .prompt-inner {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; gap: 10px;
+      background: #0a0c15; border-radius: 20px; padding: 9px 9px 9px 18px;
+    }
+    .prompt-input {
+      flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+      color: #fff; font-size: 15px; font-family: inherit;
+    }
+    .prompt-input::placeholder { color: #6b7280; }
+    .prompt-btn {
+      width: 42px; height: 42px; border-radius: 14px; border: none; cursor: pointer;
+      background: linear-gradient(125deg, var(--v1), var(--v2)); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: transform .16s ease;
+    }
+    .prompt-btn:active { transform: scale(.93); }
+
+    .hero-cta-row {
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px;
+      animation: fadeUp .95s .28s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate3d(0, 22px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* Smooth Infinite Marquee */
+    .marquee {
+      margin: 46px 0 18px; overflow: hidden; padding: 14px 0;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    }
+    .marquee-track {
+      display: flex; gap: 36px; width: max-content;
+      animation: scrollX 24s linear infinite;
+      will-change: transform;
+    }
+    .marquee-item { font-size: 13.5px; font-weight: 600; color: #cbd5e1; white-space: nowrap; opacity: 0.85; }
+    @keyframes scrollX { to { transform: translate3d(-50%, 0, 0); } }
+
+    /* Live Floating Preview */
+    .showcase {
+      margin: 48px auto 0; max-width: 780px; padding: 1px; border-radius: 26px;
+      background: linear-gradient(135deg, rgba(167,139,250,.5), rgba(59,130,246,.22), rgba(236,72,153,.45));
+      animation: floatY 6.5s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    @keyframes floatY { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -10px, 0); } }
+    .showcase-in { background: #090b13; border-radius: 25px; padding: 22px; }
+    .mock-top { display: flex; align-items: center; gap: 7px; margin-bottom: 16px; }
+    .mock-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.16); }
+    .mock-pill { margin-left: auto; font-size: 11.5px; padding: 3px 10px; border-radius: 999px; background: rgba(52,211,153,.14); color: #6ee7b7; border: 1px solid rgba(52,211,153,.3); }
+    .msg { padding: 12px 15px; border-radius: 16px; font-size: 14px; margin-bottom: 11px; max-width: 86%; }
+    .msg.u { margin-left: auto; background: rgba(124,92,255,.22); border: 1px solid rgba(167,139,250,.32); }
+    .msg.a { background: rgba(255,255,255,.04); border: 1px solid var(--border); color: #e5e7eb; }
+    .typing { display: inline-flex; gap: 4px; margin-left: 4px; vertical-align: middle; }
+    .typing i { width: 5px; height: 5px; border-radius: 50%; background: #a78bfa; animation: blink 1.2s infinite ease-in-out; }
+    .typing i:nth-child(2) { animation-delay: .18s; }
+    .typing i:nth-child(3) { animation-delay: .36s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .25; transform: scale(.85); } 40% { opacity: 1; transform: scale(1.1); } }
+
+    /* Sections & Scroll Reveal */
+    section { padding: 62px 0; }
+    .sec-head { text-align: center; margin-bottom: 34px; }
+    .sec-head h2 { font-size: clamp(1.65rem, 3.8vw, 2.4rem); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 8px; }
+    .sec-head p { color: var(--muted); font-size: 15px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px;
+      text-decoration: none; color: inherit; display: block;
+      transition: transform .22s cubic-bezier(.2,.8,.2,1), border-color .22s ease, background .22s ease;
+    }
+    .card:hover { transform: translate3d(0, -4px, 0); border-color: rgba(167,139,250,.55); background: rgba(255,255,255,.06); }
+    .card-ico { font-size: 26px; display: inline-block; margin-bottom: 12px; }
+    .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .card p { font-size: 14px; color: var(--muted); }
+    .card-cta { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 600; color: #a78bfa; }
+
+    .reveal {
+      opacity: 0; transform: translate3d(0, 22px, 0);
+      transition: opacity .65s ease, transform .65s cubic-bezier(.2,.8,.2,1);
+    }
+    .reveal.in { opacity: 1; transform: translate3d(0, 0, 0); }
+
+    .banner {
+      text-align: center; padding: 48px 24px; border-radius: 26px;
+      background: linear-gradient(135deg, rgba(124,92,255,.16), rgba(59,130,246,.12), rgba(236,72,153,.14));
+      border: 1px solid rgba(167,139,250,.32);
+    }
+    .banner h2 { font-size: clamp(1.6rem, 3.8vw, 2.3rem); font-weight: 800; margin-bottom: 10px; }
+    .banner p { color: var(--muted); max-width: 520px; margin: 0 auto 24px; }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 0 42px; text-align: center; color: var(--muted); font-size: 13px; }
+    footer strong { color: var(--text); }
+
+    @media (max-width: 640px) {
+      .nav-r a.link { display: none; }
+      .hero { padding-top: 46px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .orb, .marquee-track, .showcase, .prompt-frame::before, .shine-text, .btn-primary { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-stage" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <nav>
+    <div class="wrap nav-in">
+      <a class="brand" href="/website.html">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <defs><linearGradient id="ng" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#6D5DF6"/><stop offset=".5" stop-color="#4F8CFF"/><stop offset="1" stop-color="#EC6EAD"/></linearGradient></defs>
+          <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#ng)" fill-opacity=".18" stroke="url(#ng)" stroke-width="1.5"/>
+          <path d="M18 7.5L20.7 15.3L28.5 18L20.7 20.7L18 28.5L15.3 20.7L7.5 18L15.3 15.3L18 7.5Z" fill="url(#ng)"/>
+        </svg>
+        <span>NOVA AI</span>
+        <span class="brand-tag">by Aayuxd</span>
+      </a>
+      <div class="nav-r">
+        <a class="link" href="#features">Features</a>
+        <a class="link" href="#preview">Preview</a>
+        <a class="btn btn-primary btn-sm" href="/">Launch Chat →</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="hero-badge"><span class="pulse-dot"></span> Online 24/7 · Free · Dual AI Brain</div>
+      <h1>One AI. Many minds.<br /><span class="shine-text">Built to impress.</span></h1>
+      <p class="hero-sub">Instant answers, AI images, code, math, voice replies, and custom personas — crafted by Aayuxd inside a blazing-fast OLED experience.</p>
+
+      <div class="prompt-frame">
+        <form id="novaWebPromptForm" class="prompt-inner">
+          <input id="novaWebPromptInput" class="prompt-input" type="text" placeholder="Ask NOVA anything right now..." autocomplete="off" />
+          <button class="prompt-btn" type="submit" aria-label="Open in NOVA AI">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="hero-cta-row">
+        <a class="btn btn-primary" href="/">Open NOVA AI →</a>
+        <a class="btn btn-glass" href="#features">Explore Features</a>
+      </div>
+    </header>
+  </main>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="marquee-item">⚡ Gemini + Groq Turbo</span>
+      <span class="marquee-item">🎨 AI Image Studio</span>
+      <span class="marquee-item">🔊 Voice In &amp; Read Aloud</span>
+      <span class="marquee-item">∑ Local KaTeX Math</span>
+      <span class="marquee-item">💻 Highlighted Code</span>
+      <span class="marquee-item">🇮🇳 Hinglish &amp; Roast Modes</span>
+      <span class="marquee-item">↻ Regenerate &amp; Export</span>
+      <span class="marquee-item">📱 Android APK &amp; PWA</span>
+      <span class="marquee-item">⚡ Gemini + Groq Turbo</span>
+      <span class="marquee-item">🎨 AI Image Studio</span>
+      <span class="marquee-item">🔊 Voice In &amp; Read Aloud</span>
+      <span class="marquee-item">∑ Local KaTeX Math</span>
+      <span class="marquee-item">💻 Highlighted Code</span>
+      <span class="marquee-item">🇮🇳 Hinglish &amp; Roast Modes</span>
+      <span class="marquee-item">↻ Regenerate &amp; Export</span>
+      <span class="marquee-item">📱 Android APK &amp; PWA</span>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section id="preview">
+      <div class="showcase reveal">
+        <div class="showcase-in">
+          <div class="mock-top">
+            <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+            <span class="mock-pill">● Live · 24/7</span>
+          </div>
+          <div class="msg u">Yo NOVA, explain gravity in Hinglish</div>
+          <div class="msg a">Simple hai bro — jis cheez mein zyada mass hota hai, woh space-time ko bend kar deta hai. Isiliye Earth tujhe neeche kheench ke rakhti hai!</div>
+          <div class="msg u">Generate a neon futuristic supercar</div>
+          <div class="msg a">Creating your image in NOVA Studio <span class="typing"><i></i><i></i><i></i></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="sec-head reveal">
+        <h2>Everything you expect. <span class="shine-text">Faster.</span></h2>
+        <p>Smooth animations, zero bloat, built to run effortlessly on phones.</p>
+      </div>
+      <div class="grid">
+        <a class="card reveal" href="/"><span class="card-ico">⚡</span><h3>Dual AI Engine</h3><p>Google Gemini paired with Groq Turbo models and automatic fallback when traffic spikes.</p><span class="card-cta">Try now →</span></a>
+        <a class="card reveal" href="/"><span class="card-ico">🎨</span><h3>Image Generation</h3><p>Describe any scene right in chat with built-in AI prompt enhancement.</p><span class="card-cta">Create art →</span></a>
+        <a class="card reveal" href="/"><span class="card-ico">🎭</span><h3>1-Tap Personas</h3><p>Switch instantly between Normal, Study Tutor, Coder, Hinglish, and Roast mode.</p><span class="card-cta">Switch mood →</span></a>
+        <a class="card reveal" href="/"><span class="card-ico">∑</span><h3>Math &amp; Code Pro</h3><p>Crisp KaTeX equations and syntax-highlighted code with one-tap copy buttons.</p><span class="card-cta">Solve &amp; code →</span></a>
+        <a class="card reveal" href="/"><span class="card-ico">🔊</span><h3>Voice Companion</h3><p>Dictate questions hands-free and tap Listen to hear replies spoken back.</p><span class="card-cta">Talk live →</span></a>
+        <a class="card reveal" href="/"><span class="card-ico">📌</span><h3>Smart Chat Tools</h3><p>Search, pin, rename, regenerate replies, and export chats as .md or .txt anytime.</p><span class="card-cta">Open app →</span></a>
+      </div>
+    </section>
+
+    <section>
+      <div class="banner reveal">
+        <h2>Ready to meet <span class="shine-text">NOVA AI</span>?</h2>
+        <p>Jump straight into the live chat app — free, instant, no login wall.</p>
+        <a class="btn btn-primary" href="/">Launch NOVA AI Now →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><strong>NOVA AI by Aayuxd</strong> · Powered by Google Gemini &amp; Groq</p>
+    </div>
+  </footer>
+
+  <script src="/website.js" defer></script>
+</body>
+</html>
