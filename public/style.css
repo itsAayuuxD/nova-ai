@@ -1918,3 +1918,36 @@ html[data-theme='dark'] .starter-pill:active {
   background: rgba(15, 23, 42, 0.04);
   border-color: rgba(15, 23, 42, 0.12);
 }
+
+/* CLOUD AUTH */
+.nova-auth-card {
+  margin: 0 12px 10px; padding: 10px; border-radius: 12px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+}
+.nova-google-btn {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.08); color: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: transform .15s ease, background .15s ease;
+}
+.nova-google-btn:active { transform: scale(.97); }
+.nova-auth-hint { font-size: 11px; opacity: 0.65; text-align: center; margin-top: 6px; }
+.nova-auth-user { display: flex; align-items: center; gap: 9px; }
+.nova-auth-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.nova-auth-avatar.fallback {
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #7c5cff, #3b82f6); color: #fff; font-weight: 700; font-size: 13px;
+}
+.nova-auth-meta { flex: 1; min-width: 0; }
+.nova-auth-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nova-auth-sync { font-size: 11px; color: #34d399; }
+.nova-signout-btn {
+  border: 1px solid rgba(255,255,255,0.14); background: transparent; color: inherit;
+  padding: 4px 8px; border-radius: 8px; font-size: 11px; cursor: pointer; opacity: 0.8;
+}
+[data-theme="light"] .nova-auth-card {
+  background: rgba(15,23,42,0.04); border-color: rgba(15,23,42,0.12);
+}
+[data-theme="light"] .nova-google-btn {
+  background: #fff; border-color: rgba(15,23,42,0.15);
+}
