@@ -140,7 +140,8 @@
       card.querySelector('#novaGoogleSignIn').addEventListener('click', async () => {
         try {
           const provider = new firebase.auth.GoogleAuthProvider();
-          await auth.signInWithPopup(provider);
+          if (!auth) { toast("Still loading Google Sign-In, try again"); return; }
+          try { await auth.signInWithPopup(provider); } catch (pe) { if (pe?.code === "auth/popup-blocked") { await auth.signInWithRedirect(provider); } else { throw pe; } }
         } catch (err) {
           toast('Sign-in cancelled or blocked');
           console.warn(err);
@@ -167,30 +168,28 @@
     }
   }
 
+  let retries = 0;
   function initFirebase() {
-    if (!window.firebase) return;
-    if (!firebase.apps.length) {
-      firebase.initializeApp(FIREBASE_CONFIG);
+    renderAuthCard(null);
+    if (!window.firebase || !window.firebase.auth) {
+      if (retries++ < 30) setTimeout(initFirebase, 400);
+      return;
     }
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     const auth = firebase.auth();
     db = firebase.firestore();
-
     auth.onAuthStateChanged(async (user) => {
       currentUser = user || null;
       renderAuthCard(auth);
       if (currentUser) {
-        toast(`Welcome, ${currentUser.displayName?.split(' ')[0] || 'friend'}!`);
+        toast("Welcome, " + (currentUser.displayName?.split(" ")[0] || "friend") + "!");
         await pullAndMerge(currentUser);
       } else {
-        lastSyncedJson = '';
+        lastSyncedJson = "";
       }
     });
-
-    // Periodic lightweight sync check when signed in
     clearInterval(syncTimer);
-    syncTimer = setInterval(() => {
-      if (currentUser) pushToCloud();
-    }, 3000);
+    syncTimer = setInterval(() => { if (currentUser) pushToCloud(); }, 3000);
   }
 
   if (document.readyState === 'loading') {
