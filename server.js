@@ -270,6 +270,27 @@ export function createApp() {
   );
 
   app.use(express.json({ limit: '12mb' }));
+
+
+// NOVA guest daily usage limits
+const chatDailyLimiter = rateLimit({
+  windowMs: 24 * 60 * 60 * 1000,
+  max: 30,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Daily chat limit reached. Try again later.' }
+});
+
+const imageDailyLimiter = rateLimit({
+  windowMs: 24 * 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Daily image limit reached. Try again later.' }
+});
+
+app.use('/api/image', imageDailyLimiter);
+
   app.use('/katex', express.static(path.join(__dirname, 'node_modules/katex/dist')));
   app.use(express.static(path.join(__dirname, 'public')));
 
@@ -401,7 +422,7 @@ app.get('/api/image', async (req, res) => {
     });
   });
 
-  app.post('/api/chat', chatLimiter, async (req, res) => {
+  app.post('/api/chat', chatLimiter, chatDailyLimiter,  async (req, res) => {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey || apiKey === 'your_gemini_api_key_here' || !apiKey.trim()) {
       return res.status(503).json({
