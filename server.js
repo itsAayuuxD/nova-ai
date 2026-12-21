@@ -317,7 +317,12 @@ app.get("/api/image", async (req, res, next) => {
           Authorization: `Bearer ${cfTok}`,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ prompt })
+        body: JSON.stringify({
+          prompt: prompt.split(" ").length < 14
+            ? prompt + ", photorealistic, cinematic lighting, rich detailed environment, ultra sharp focus, high contrast, realistic reflections"
+            : prompt,
+          steps: 8
+        })
       }
     );
     if (!r.ok) {
