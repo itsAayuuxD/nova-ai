@@ -302,7 +302,49 @@ export function createApp() {
     });
   });
 
-  app.get('/api/image', async (req, res) => {
+  // Cloudflare Workers AI (Flux 1 Schnell) watermark-free image generation
+app.get("/api/image", async (req, res, next) => {
+  const cfAcc = process.env.CF_ACCOUNT_ID;
+  const cfTok = process.env.CF_API_TOKEN;
+  const prompt = String(req.query.prompt || "").trim().slice(0, 600);
+  if (!cfAcc || !cfTok || !prompt) return next();
+  try {
+    const r = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${cfAcc}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${cfTok}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ prompt })
+      }
+    );
+    if (!r.ok) {
+      console.warn("Cloudflare Flux fallback, status:", r.status);
+      return next();
+    }
+    const ct = r.headers.get("content-type") || "";
+    if (ct.includes("application/json")) {
+      const data = await r.json();
+      const b64 = data?.result?.image;
+      if (!b64) return next();
+      const buf = Buffer.from(b64, "base64");
+      res.setHeader("Content-Type", "image/jpeg");
+      res.setHeader("Cache-Control", "public, max-age=3600");
+      return res.send(buf);
+    }
+    const buf = Buffer.from(await r.arrayBuffer());
+    res.setHeader("Content-Type", ct.startsWith("image/") ? ct : "image/jpeg");
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    return res.send(buf);
+  } catch (err) {
+    console.warn("Cloudflare Flux error, falling back:", err?.message);
+    return next();
+  }
+});
+
+app.get('/api/image', async (req, res) => {
     const prompt = String(req.query.prompt || '').trim().slice(0, 500);
     if (!prompt) return res.status(400).send('Missing prompt');
     const seed = Number(req.query.seed) || Math.floor(Math.random() * 1000000);
