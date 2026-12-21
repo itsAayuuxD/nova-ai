@@ -2108,3 +2108,56 @@ html[data-theme='dark'] .starter-pill:active {
   .nova-pm-overlay { align-items: center; }
   .nova-pm-sheet { border-radius: 24px; }
 }
+
+/* LIVE VOICE MODE */
+.nova-live-trigger {
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, rgba(124,92,255,0.22), rgba(59,130,246,0.18)) !important;
+  border: 1px solid rgba(167,139,250,0.42) !important;
+  color: #c4b5fd !important;
+  width: 34px !important; height: 34px !important;
+}
+[data-theme="light"] .nova-live-trigger {
+  color: #5b21b6 !important;
+  background: rgba(124,92,255,0.12) !important;
+}
+.nova-live-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: radial-gradient(circle at 50% 42%, #131630 0%, #05060c 68%);
+  color: #f8fafc;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  padding: 28px 20px 44px;
+}
+.nova-live-overlay.hidden { display: none !important; }
+.nova-live-badge {
+  font-size: 13px; font-weight: 700; letter-spacing: .04em;
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+}
+.nova-live-center { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; max-width: 360px; }
+.nova-live-orb {
+  width: 170px; height: 170px; border-radius: 50%; border: none; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #93c5fd, #6366f1 48%, #ec4899 90%);
+  box-shadow: 0 0 65px rgba(99,102,241,0.55), inset 0 0 32px rgba(255,255,255,0.35);
+  transition: transform .25s ease, box-shadow .3s ease;
+  will-change: transform;
+}
+.nova-live-orb[data-state="listening"] { animation: orbListen 2s ease-in-out infinite; }
+.nova-live-orb[data-state="thinking"] { animation: orbThink 1.3s linear infinite; }
+.nova-live-orb[data-state="speaking"] {
+  animation: orbSpeak 0.65s ease-in-out infinite alternate;
+  box-shadow: 0 0 90px rgba(236,72,153,0.7), inset 0 0 40px rgba(255,255,255,0.5);
+}
+.nova-live-orb[data-state="idle"] { opacity: 0.6; }
+@keyframes orbListen { 0%,100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+@keyframes orbThink { from { transform: rotate(0deg) scale(1.04); } to { transform: rotate(360deg) scale(1.04); } }
+@keyframes orbSpeak { from { transform: scale(1); } to { transform: scale(1.16); } }
+.nova-live-status { font-size: 16px; font-weight: 700; color: #e2e8f0; }
+.nova-live-caption { font-size: 14px; color: rgba(226,232,240,0.75); min-height: 44px; line-height: 1.45; }
+.nova-live-controls { display: flex; gap: 22px; }
+.nova-live-ctrl {
+  width: 58px; height: 58px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.08); color: #fff; font-size: 22px; cursor: pointer;
+}
+.nova-live-ctrl.muted { opacity: 0.45; }
+.nova-live-ctrl.end { background: #ef4444; border-color: #f87171; font-size: 20px; font-weight: 700; }
