@@ -251,6 +251,9 @@ export function createApp() {
 
   app.use(
     helmet({
+      crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+      crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
@@ -259,7 +262,8 @@ export function createApp() {
           fontSrc: ["'self'", 'https://fonts.gstatic.com', 'https://cdn.jsdelivr.net'],
           imgSrc: ["'self'", 'data:', 'blob:', 'https://image.pollinations.ai', "https:"],
           connectSrc: ["'self'", "https://*.googleapis.com", "https://*.firebaseio.com", "https://*.firebaseapp.com", "wss://*.firebaseio.com"],
-          frameSrc: ["'self'", "https://nova-ai-aayuxd.firebaseapp.com", "https://accounts.google.com"]
+          frameSrc: ["'self'", "https://nova-ai-aayuxd.firebaseapp.com", "https://accounts.google.com"],
+          formAction: ["'self'", "https:"]
         }
       }
     })
