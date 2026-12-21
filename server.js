@@ -310,7 +310,7 @@ app.get("/api/image", async (req, res, next) => {
   if (!cfAcc || !cfTok || !prompt) return next();
   try {
     const r = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${cfAcc}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+      `https://api.cloudflare.com/client/v4/accounts/${cfAcc}/ai/run/@cf/black-forest-labs/flux-2-dev`,
       {
         method: "POST",
         headers: {
@@ -321,7 +321,7 @@ app.get("/api/image", async (req, res, next) => {
           prompt: prompt.split(" ").length < 14
             ? prompt + ", photorealistic, cinematic lighting, rich detailed environment, ultra sharp focus, high contrast, realistic reflections"
             : prompt,
-          steps: 8
+          steps: 12
         })
       }
     );
