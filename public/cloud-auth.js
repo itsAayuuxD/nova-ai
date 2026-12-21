@@ -15,6 +15,7 @@
   let db = null;
   let lastSyncedJson = '';
   let syncTimer = null;
+  let retries = 0;
 
   function toast(msg) {
     let t = document.getElementById('novaToast');
@@ -27,10 +28,9 @@
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(t._timer);
-    t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+    t._timer = setTimeout(() => t.classList.remove('show'), 3500);
   }
 
-  // Strip huge inline base64 images so cloud backup stays well under Firestore's 1MB doc limit
   function sanitizeForCloud(convs) {
     return (Array.isArray(convs) ? convs : []).slice(0, 60).map((c) => ({
       id: c.id,
@@ -53,11 +53,14 @@
     for (const c of (Array.isArray(localArr) ? localArr : [])) {
       if (!c || !c.id) continue;
       const existing = map.get(c.id);
-      if (!existing || (c.updatedAt || 0) >= (existing.updatedAt || 0)) {
-        map.set(c.id, c);
-      }
+      if (!existing || (c.updatedAt || 0) >= (existing.updatedAt || 0)) map.set(c.id, c);
     }
     return Array.from(map.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  }
+
+  function setSyncLabel(text) {
+    const el = document.getElementById('novaSyncStatus');
+    if (el) el.textContent = text;
   }
 
   async function pullAndMerge(user) {
@@ -69,7 +72,6 @@
       const localConvs = (typeof state !== 'undefined' && Array.isArray(state.conversations))
         ? state.conversations
         : JSON.parse(localStorage.getItem(CONV_KEY) || '[]');
-
       const merged = mergeConvs(localConvs, cloudConvs);
       if (typeof state !== 'undefined') {
         state.conversations = merged;
@@ -78,13 +80,11 @@
       localStorage.setItem(CONV_KEY, JSON.stringify(merged));
       if (typeof renderHistory === 'function') renderHistory();
       if (typeof renderMessages === 'function') renderMessages();
-
       const clean = sanitizeForCloud(merged);
       lastSyncedJson = JSON.stringify(clean);
       await ref.set({ conversations: clean, updatedAt: Date.now() }, { merge: true });
       setSyncLabel('Cloud synced');
     } catch (err) {
-      console.warn('Cloud pull error:', err);
       setSyncLabel('Sync paused');
     }
   }
@@ -92,33 +92,23 @@
   async function pushToCloud() {
     if (!db || !currentUser) return;
     try {
-      const raw = localStorage.getItem(CONV_KEY) || '[]';
-      const parsed = JSON.parse(raw);
-      const clean = sanitizeForCloud(parsed);
+      const clean = sanitizeForCloud(JSON.parse(localStorage.getItem(CONV_KEY) || '[]'));
       const json = JSON.stringify(clean);
       if (json === lastSyncedJson) return;
       lastSyncedJson = json;
       setSyncLabel('Syncing…');
       await db.collection('users').doc(currentUser.uid).collection('meta').doc('chats').set({
-        conversations: clean,
-        updatedAt: Date.now()
+        conversations: clean, updatedAt: Date.now()
       }, { merge: true });
       setSyncLabel('Cloud synced');
-    } catch (err) {
-      console.warn('Cloud push error:', err);
+    } catch {
       setSyncLabel('Sync retry pending');
     }
-  }
-
-  function setSyncLabel(text) {
-    const el = document.getElementById('novaSyncStatus');
-    if (el) el.textContent = text;
   }
 
   function renderAuthCard(auth) {
     const actions = document.querySelector('.sidebar-actions');
     if (!actions) return;
-
     let card = document.getElementById('novaAuthCard');
     if (!card) {
       card = document.createElement('div');
@@ -138,13 +128,19 @@
         <div class="nova-auth-hint">Sync chats across all devices</div>
       `;
       card.querySelector('#novaGoogleSignIn').addEventListener('click', async () => {
+        if (!auth) { toast('Google Sign-In still loading…'); return; }
+        const provider = new firebase.auth.GoogleAuthProvider();
         try {
-          const provider = new firebase.auth.GoogleAuthProvider();
-          if (!auth) { toast("Still loading Google Sign-In, try again"); return; }
-          try { await auth.signInWithPopup(provider); } catch (pe) { if (pe?.code === "auth/popup-blocked") { await auth.signInWithRedirect(provider); } else { throw pe; } }
+          await auth.signInWithPopup(provider);
         } catch (err) {
-          toast('Sign-in cancelled or blocked');
-          console.warn(err);
+          const code = err?.code || '';
+          if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/cancelled-popup-request') {
+            try { await auth.signInWithRedirect(provider); return; } catch (re) {
+              toast('Error: ' + (re?.code || re?.message));
+              return;
+            }
+          }
+          toast('Error: ' + (code || err?.message || 'Sign-in failed'));
         }
       });
     } else {
@@ -158,7 +154,7 @@
             <div class="nova-auth-name">${(currentUser.displayName || 'User').replace(/</g, '&lt;')}</div>
             <div class="nova-auth-sync" id="novaSyncStatus">Cloud synced</div>
           </div>
-          <button type="button" class="nova-signout-btn" id="novaSignOut" title="Sign out">Out</button>
+          <button type="button" class="nova-signout-btn" id="novaSignOut">Out</button>
         </div>
       `;
       card.querySelector('#novaSignOut').addEventListener('click', async () => {
@@ -168,7 +164,6 @@
     }
   }
 
-  let retries = 0;
   function initFirebase() {
     renderAuthCard(null);
     if (!window.firebase || !window.firebase.auth) {
@@ -178,23 +173,29 @@
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     const auth = firebase.auth();
     db = firebase.firestore();
+
+    auth.getRedirectResult().catch((err) => {
+      if (err?.code) toast('Error: ' + err.code);
+    });
+
     auth.onAuthStateChanged(async (user) => {
       currentUser = user || null;
       renderAuthCard(auth);
       if (currentUser) {
-        toast("Welcome, " + (currentUser.displayName?.split(" ")[0] || "friend") + "!");
+        toast('Welcome, ' + (currentUser.displayName?.split(' ')[0] || 'friend') + '!');
         await pullAndMerge(currentUser);
       } else {
-        lastSyncedJson = "";
+        lastSyncedJson = '';
       }
     });
+
     clearInterval(syncTimer);
     syncTimer = setInterval(() => { if (currentUser) pushToCloud(); }, 3000);
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(initFirebase, 200));
+    document.addEventListener('DOMContentLoaded', initFirebase);
   } else {
-    setTimeout(initFirebase, 200);
+    initFirebase();
   }
 })();
