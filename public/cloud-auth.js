@@ -84,7 +84,7 @@
       lastSyncedJson = JSON.stringify(clean);
       await ref.set({ conversations: clean, updatedAt: Date.now() }, { merge: true });
       setSyncLabel('Cloud synced');
-    } catch (err) {
+    } catch {
       setSyncLabel('Sync paused');
     }
   }
@@ -130,17 +130,12 @@
       card.querySelector('#novaGoogleSignIn').addEventListener('click', async () => {
         if (!auth) { toast('Google Sign-In still loading…'); return; }
         const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
         try {
-          await auth.signInWithPopup(provider);
+          toast('Opening Google Sign-In…');
+          await auth.signInWithRedirect(provider);
         } catch (err) {
-          const code = err?.code || '';
-          if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/cancelled-popup-request') {
-            try { await auth.signInWithRedirect(provider); return; } catch (re) {
-              toast('Error: ' + (re?.code || re?.message));
-              return;
-            }
-          }
-          toast('Error: ' + (code || err?.message || 'Sign-in failed'));
+          toast('Error: ' + (err?.code || err?.message || 'Sign-in failed'));
         }
       });
     } else {
