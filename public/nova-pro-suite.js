@@ -62,9 +62,17 @@
       .np-chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 2px}
       .np-chip{padding:6px 12px;border-radius:999px;border:1px solid rgba(128,140,180,.28);background:rgba(128,140,180,.08);color:inherit;font-size:12px;cursor:pointer;transition:.15s;opacity:.9}
       .np-chip:hover{opacity:1;border-color:#6366f1;background:rgba(99,102,241,.16)}
-      #npUsagePill{position:fixed;top:60px;right:12px;z-index:40;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(15,19,32,.72);color:#dbe2ff;border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);pointer-events:none;letter-spacing:.01em}
+      #npUsagePill{position:fixed;bottom:4px;left:50%;transform:translateX(-50%);z-index:45;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:600;background:rgba(15,19,32,.68);color:#cbd5ff;border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(6px);pointer-events:none;opacity:.78;white-space:nowrap}
       #npUsagePill.warn{border-color:rgba(251,191,36,.55);color:#fde68a}
-    `;
+    
+      .np-art-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(99,102,241,.16),rgba(34,211,238,.08));border:1px solid rgba(129,140,248,.38);margin:10px 0 6px;flex-wrap:wrap}
+      .np-art-card-info strong{display:block;font-size:13px;color:#eef2ff}
+      .np-art-card-info small{font-size:11px;opacity:.72}
+      .np-art-card-btns{display:flex;gap:6px}
+      .np-art-card-btns button{padding:6px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+      .np-art-card-btns .play{background:#6366f1;border-color:#6366f1}
+      pre.np-collapsed{display:none !important}
+`;
     document.head.appendChild(st);
   }
 
@@ -221,12 +229,19 @@
       codeEl.dataset.npArt = '1';
       const pre = codeEl.closest('pre');
       if (!pre || !pre.parentElement) return;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'np-preview-btn';
-      btn.textContent = isSvg ? '▶ View SVG Live' : '▶ Live Preview';
-      btn.addEventListener('click', () => openArtifact(raw, isSvg));
-      pre.parentElement.insertBefore(btn, pre);
+      const card = document.createElement('div');
+      card.className = 'np-art-card';
+      const lines = raw.split('\n').length;
+      card.innerHTML = `<div class="np-art-card-info"><strong>${isSvg ? '🎨 Interactive SVG Graphic' : '⚡ Interactive HTML App'}</strong><small>${lines} lines &middot; Ready to run</small></div><div class="np-art-card-btns"><button type="button" class="play">▶ Live Preview</button><button type="button" class="toggle">{ } Code</button></div>`;
+      card.querySelector('.play').addEventListener('click', () => openArtifact(raw, isSvg));
+      if (lines > 28) pre.classList.add('np-collapsed');
+      const tog = card.querySelector('.toggle');
+      tog.textContent = pre.classList.contains('np-collapsed') ? '{ } Code' : 'Hide';
+      tog.addEventListener('click', () => {
+        const hidden = pre.classList.toggle('np-collapsed');
+        tog.textContent = hidden ? '{ } Code' : 'Hide';
+      });
+      pre.parentElement.insertBefore(card, pre);
     });
 
     // B. Listen button + Smart Follow-up Chips on assistant replies
