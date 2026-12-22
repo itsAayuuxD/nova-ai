@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import { chatDailyLimiter, imageDailyLimiter, isDevRequest, registerDevRoutes } from './nova-limits.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
@@ -272,23 +273,8 @@ export function createApp() {
   app.use(express.json({ limit: '12mb' }));
 
 
-// NOVA guest daily usage limits
-const chatDailyLimiter = rateLimit({
-  windowMs: 24 * 60 * 60 * 1000,
-  max: 30,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  message: { error: 'Daily chat limit reached. Try again later.' }
-});
-
-const imageDailyLimiter = rateLimit({
-  windowMs: 24 * 60 * 60 * 1000,
-  max: 5,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  message: { error: 'Daily image limit reached. Try again later.' }
-});
-
+// NOVA guest daily usage limits + secure developer bypass
+registerDevRoutes(app);
 app.use('/api/image', imageDailyLimiter);
 
   app.use('/katex', express.static(path.join(__dirname, 'node_modules/katex/dist')));
@@ -298,6 +284,7 @@ app.use('/api/image', imageDailyLimiter);
   const maxRequests = Number(process.env.RATE_LIMIT_MAX_REQUESTS) || 30;
 
   const chatLimiter = rateLimit({
+    skip: isDevRequest,
     windowMs,
     max: maxRequests,
     standardHeaders: true,

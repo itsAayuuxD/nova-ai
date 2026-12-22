@@ -2161,3 +2161,7 @@ html[data-theme='dark'] .starter-pill:active {
 }
 .nova-live-ctrl.muted { opacity: 0.45; }
 .nova-live-ctrl.end { background: #ef4444; border-color: #f87171; font-size: 20px; font-weight: 700; }
+
+/* NOVA Command Center enhancement */
+.nova-command-item[hidden] { display: none !important; }
+#novaCommandTrigger:active { transform: scale(.96); }

@@ -12,6 +12,7 @@
 
   const CONV_KEY = 'nova_ai_conversations_v1';
   let currentUser = null;
+  let authInstance = null;
   let db = null;
   let lastSyncedJson = '';
   let syncTimer = null;
@@ -127,10 +128,23 @@
         </button>
         <div class="nova-auth-hint">Sync chats across all devices</div>
       `;
-      card.querySelector('#novaGoogleSignIn').addEventListener('click', async () => {
-        if (!auth) { toast('Google Sign-In still loading…'); return; }
-        const provider = new firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
+      card.querySelector("#novaGoogleSignIn").addEventListener("click", async () => {
+        try {
+          if (!window.firebase || !window.firebase.auth) {
+            toast("Missing Firebase: app=" + !!window.firebase + " auth=" + !!(window.firebase && window.firebase.auth));
+            return;
+          }
+          if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+          if (!authInstance) authInstance = firebase.auth();
+          if (!db && firebase.firestore) db = firebase.firestore();
+          const provider = new firebase.auth.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: "select_account" });
+          toast("Opening Google Sign-In…");
+          await authInstance.signInWithRedirect(provider);
+        } catch (err) {
+          toast("Error: " + (err?.code || err?.message || "Sign-in failed"));
+        }
+      });
         try {
           toast('Opening Google Sign-In…');
           await auth.signInWithRedirect(provider);
@@ -166,8 +180,14 @@
       return;
     }
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-    const auth = firebase.auth();
-    db = firebase.firestore();
+    try {
+      authInstance = firebase.auth();
+      if (firebase.firestore) db = firebase.firestore();
+    } catch (e) {
+      toast("Init error: " + (e?.message || e));
+      return;
+    }
+    const auth = authInstance;
 
     auth.getRedirectResult().catch((err) => {
       if (err?.code) toast('Error: ' + err.code);
