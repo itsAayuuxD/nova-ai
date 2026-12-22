@@ -33,7 +33,7 @@
     if (items.some((it) => it.text.toLowerCase() === text.toLowerCase())) return false;
     items.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, createdAt: Date.now() });
     saveItems(items);
-    toast('Saved to NOVA Memory');
+    toast('Saved to Aether Memory');
     return true;
   }
   function removeItem(id) {
@@ -129,9 +129,9 @@
     const ov = document.createElement('div');
     ov.id = 'novaMemOverlay';
     ov.innerHTML = `
-      <div id="novaMemSheet" role="dialog" aria-label="NOVA Memory">
+      <div id="novaMemSheet" role="dialog" aria-label="Aether Memory">
         <div class="nm-head">
-          <h3>🧠 NOVA Memory</h3>
+          <h3>🧠 Aether Memory</h3>
           <button class="nm-close" type="button" aria-label="Close">&times;</button>
         </div>
         <label class="nm-toggle">
@@ -241,7 +241,7 @@
   function init() {
     injectStyles();
     attachSettingsCard();
-    setInterval(attachSettingsCard, 1200);
+    setTimeout(() => { attachSettingsCard(); setInterval(attachSettingsCard, 2200); }, 2500);
   }
 
   window.novaMemory = { open, close, list: loadItems, add: addItem, clear: clearAll, isEnabled, setEnabled };

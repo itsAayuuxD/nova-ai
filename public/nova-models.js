@@ -2,10 +2,10 @@
   'use strict';
 
   const KEEP_MODELS = {
-    'gemini-3.8-flash': { name: 'NOVA 1.5 Flash', desc: 'Fast, smart all-round default model.' },
-    'openai/gpt-oss-120b': { name: 'NOVA Turbo Max', desc: 'Ultra-fast 120B engine for code & instant replies.' },
-    'gemini-4-carbon': { name: 'NOVA 3.0 Ultra', desc: 'Deep thinking for complex math, logic & architecture.' },
-    'openai/gpt-oss-20b': { name: 'NOVA Turbo Mini', desc: 'Lightning-fast lightweight everyday chat.' }
+    'gemini-3.8-flash': { name: 'Aether 1.5 Flash', desc: 'Fast, smart all-round default model.' },
+    'openai/gpt-oss-120b': { name: 'Aether Turbo Max', desc: 'Ultra-fast 120B engine for code & instant replies.' },
+    'gemini-4-carbon': { name: 'Aether 3.0 Ultra', desc: 'Deep thinking for complex math, logic & architecture.' },
+    'openai/gpt-oss-20b': { name: 'Aether Turbo Mini', desc: 'Lightning-fast lightweight everyday chat.' }
   };
   const DEFAULT_MODEL = 'gemini-3.8-flash';
   const FALLBACK_MODEL = 'openai/gpt-oss-120b';
@@ -47,12 +47,12 @@
       } catch { /* fall through to fallback */ }
     }
 
-    // Retry seamlessly on NOVA Turbo Max (Groq)
+    // Retry seamlessly on Aether Turbo Max (Groq)
     try {
       const retryBody = Object.assign({}, parsed, { model: FALLBACK_MODEL });
       const retryRes = await origFetch(input, Object.assign({}, init, { body: JSON.stringify(retryBody) }));
       if (retryRes.ok) {
-        toast('⚡ Auto-switched to NOVA Turbo Max');
+        toast('⚡ Auto-switched to Aether Turbo Max');
         return retryRes;
       }
     } catch {
@@ -98,7 +98,7 @@
     }
 
     document.querySelectorAll('label[for="modelSelect"]').forEach((lbl) => {
-      if (/Gemini/i.test(lbl.textContent)) lbl.textContent = 'NOVA Model';
+      if (/Gemini/i.test(lbl.textContent)) lbl.textContent = 'Aether Model';
     });
 
     if (typeof state !== 'undefined' && Array.isArray(state.models)) {

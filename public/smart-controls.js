@@ -102,21 +102,21 @@
     }
 
     const date = new Date().toISOString().slice(0, 10);
-    const title = conv.title || 'NOVA AI Chat';
+    const title = conv.title || 'Aether AI Chat';
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'chat';
 
     let content = '';
     if (format === 'md') {
-      content = `# ${title}\n_Exported from NOVA AI by Aayuxd on ${date}_\n\n`;
+      content = `# ${title}\n_Exported from Aether AI by Aayuxd on ${date}_\n\n`;
       for (const m of conv.messages) {
-        const who = m.role === 'user' ? 'You' : 'NOVA';
+        const who = m.role === 'user' ? 'You' : 'Aether';
         const imgNote = m.images?.length ? `\n\n_[${m.images.length} image(s) attached]_` : '';
         content += `## ${who}\n\n${m.text || ''}${imgNote}\n\n---\n\n`;
       }
     } else {
-      content = `${title}\nExported from NOVA AI by Aayuxd on ${date}\n${'='.repeat(40)}\n\n`;
+      content = `${title}\nExported from Aether AI by Aayuxd on ${date}\n${'='.repeat(40)}\n\n`;
       for (const m of conv.messages) {
-        const who = m.role === 'user' ? 'YOU' : 'NOVA';
+        const who = m.role === 'user' ? 'YOU' : 'Aether';
         const imgNote = m.images?.length ? `\n[${m.images.length} image(s) attached]` : '';
         content += `[${who}]\n${m.text || ''}${imgNote}\n\n`;
       }

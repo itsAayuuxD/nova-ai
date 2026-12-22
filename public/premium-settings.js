@@ -134,7 +134,7 @@
       <div class="nova-about-card">
         <div class="nova-about-logo">N</div>
         <div>
-          <div class="nova-about-title">NOVA AI by Aayuxd</div>
+          <div class="nova-about-title">Aether AI by Aayuxd</div>
           <div class="nova-st-sub">Powered by Google Gemini &amp; Groq Turbo · Firebase Cloud Sync</div>
         </div>
       </div>

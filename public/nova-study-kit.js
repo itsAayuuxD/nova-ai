@@ -83,7 +83,7 @@
       alert('Allow popups to save as PDF.');
       return;
     }
-    const safeTitle = escapeHtml(title || 'NOVA AI Document');
+    const safeTitle = escapeHtml(title || 'Aether AI Document');
     const now = new Date().toLocaleString();
     win.document.open();
     win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${safeTitle}</title>
@@ -102,9 +102,9 @@
         .ftr{margin-top:28px;font-size:11px;color:#9ca3af;text-align:center}
         @media print{body{padding:16px}@page{margin:14mm}}
       </style></head><body>
-      <div class="hdr"><h1>${safeTitle}</h1><span>NOVA AI by Aayuxd &middot; ${now}</span></div>
+      <div class="hdr"><h1>${safeTitle}</h1><span>Aether AI by Aayuxd &middot; ${now}</span></div>
       ${innerHtml}
-      <div class="ftr">Generated with NOVA AI by Aayuxd</div>
+      <div class="ftr">Generated with Aether AI by Aayuxd</div>
       <script>setTimeout(()=>window.print(),180);<\/script>
       </body></html>`);
     win.document.close();
@@ -231,7 +231,7 @@
 
     wrap.querySelector('.nsk-retry').addEventListener('click', populate);
     wrap.querySelector('.nsk-pdf').addEventListener('click', () => {
-      exportHtmlAsPdf(data.title || 'NOVA AI Quiz', quizToPrintHtml(data));
+      exportHtmlAsPdf(data.title || 'Aether AI Quiz', quizToPrintHtml(data));
     });
 
     populate();
@@ -268,7 +268,7 @@
         banner.className = 'nsk-pdf-banner';
         banner.innerHTML = '<span>📄 Your document is ready to save as PDF</span><button type="button">Download PDF</button>';
         banner.querySelector('button').addEventListener('click', () => {
-          exportHtmlAsPdf('NOVA AI Document', content.innerHTML);
+          exportHtmlAsPdf('Aether AI Document', content.innerHTML);
         });
         content.prepend(banner);
       }
@@ -282,7 +282,7 @@
         btn.textContent = '📄 PDF';
         btn.title = 'Save response as PDF';
         btn.addEventListener('click', () => {
-          exportHtmlAsPdf('NOVA AI Notes', content.innerHTML);
+          exportHtmlAsPdf('Aether AI Notes', content.innerHTML);
         });
         bar.appendChild(btn);
       }
@@ -292,7 +292,7 @@
   function init() {
     injectStyles();
     scan();
-    setInterval(scan, 1000);
+    setTimeout(() => { scan(); setInterval(scan, 1800); }, 2400);
   }
 
   window.novaStudyKit = { exportHtmlAsPdf, renderQuizCard };

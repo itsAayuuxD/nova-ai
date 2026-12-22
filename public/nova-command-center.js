@@ -39,9 +39,9 @@
     const overlay = document.createElement('div');
     overlay.id = 'novaCommandOverlay';
     overlay.innerHTML = `
-      <section class="nova-command-box" role="dialog" aria-modal="true" aria-label="NOVA Command Center">
+      <section class="nova-command-box" role="dialog" aria-modal="true" aria-label="Aether Command Center">
         <div class="nova-command-head">
-          <div><strong>✦ NOVA Command Center</strong><br><small>Quick actions for your workflow</small></div>
+          <div><strong>✦ Aether Command Center</strong><br><small>Quick actions for your workflow</small></div>
           <button id="novaCommandClose" type="button">ESC ✕</button>
         </div>
         <input id="novaCommandSearch" placeholder="Search actions..." autocomplete="off">
@@ -63,7 +63,7 @@
       const title = document.createElement('b');
       title.textContent = name;
       const detail = document.createElement('span');
-      detail.textContent = 'Start with NOVA';
+      detail.textContent = 'Start with Aether';
       button.append(title, detail);
       button.addEventListener('click', () => {
         const input = document.getElementById('messageInput');

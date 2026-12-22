@@ -11,6 +11,13 @@
     const st = document.createElement('style');
     st.id = 'novaProUiStyles';
     st.textContent = `
+      
+      /* aether-boot-perf */
+      .splash, #splash, #splashScreen, [class*="splash"] { will-change: transform, opacity; transform: translateZ(0); }
+      body.aether-booting header, body.aether-booting .topbar, body.aether-booting .top-bar, body.aether-booting #npUsagePill, body.aether-booting #nv2Fab {
+        backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+      }
+
       header, .topbar, .top-bar { backdrop-filter: blur(16px) !important; -webkit-backdrop-filter: blur(16px) !important; }
       .message-content, .msg-content { line-height: 1.62 !important; }
       .message-content pre, .msg-content pre { border: 1px solid rgba(148,163,255,.2) !important; border-radius: 14px !important; }
@@ -363,8 +370,8 @@
           model: 'openai/gpt-oss-120b',
           messages: history,
           systemInstruction: lang === 'en-IN'
-            ? 'You are NOVA Live Voice by Aayuxd. Reply naturally in 1 to 3 short spoken sentences. Match the user in warm English or Hinglish. No markdown.'
-            : 'You are NOVA Live Voice by Aayuxd. Reply naturally in 1 to 3 short spoken sentences. No markdown.'
+            ? 'You are Aether Live Voice by Aayuxd. Reply naturally in 1 to 3 short spoken sentences. Match the user in warm English or Hinglish. No markdown.'
+            : 'You are Aether Live Voice by Aayuxd. Reply naturally in 1 to 3 short spoken sentences. No markdown.'
         })
       });
       const raw = await res.text();
@@ -438,7 +445,7 @@
     ov.innerHTML = `
       <div class="nv2-ambient"></div>
       <div class="nv2-top">
-        <div class="nv2-brand"><span class="nv2-dot"></span><span>NOVA LIVE</span></div>
+        <div class="nv2-brand"><span class="nv2-dot"></span><span>AETHER LIVE</span></div>
         <div class="nv2-lang">
           <button type="button" data-lang="en-IN" class="active">Hinglish</button>
           <button type="button" data-lang="en-US">English</button>
@@ -497,13 +504,15 @@
     const fab = document.createElement('button');
     fab.id = 'nv2Fab';
     fab.type = 'button';
-    fab.title = 'NOVA Live Voice';
+    fab.title = 'Aether Live Voice';
     fab.innerHTML = SVG_WAVE;
     fab.addEventListener('click', openVoice);
     document.body.appendChild(fab);
   }
 
   function init() {
+    document.body.classList.add('aether-booting');
+    setTimeout(() => document.body.classList.remove('aether-booting'), 2400);
     injectProStyles();
     addFab();
   }

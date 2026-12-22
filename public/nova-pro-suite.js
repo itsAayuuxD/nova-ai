@@ -168,7 +168,7 @@
     ov.id = 'npArtifactOverlay';
     ov.innerHTML = `
       <div class="np-art-bar">
-        <div class="np-art-title">✨ NOVA Live Preview</div>
+        <div class="np-art-title">✨ Aether Live Preview</div>
         <div class="np-art-controls">
           <button type="button" id="npArtMob">Mobile</button>
           <button type="button" id="npArtDesk">Full</button>
@@ -285,7 +285,7 @@
         [
           { label: '✨ Explain simpler', act: () => sendQuickPrompt('Explain that more simply in short bullet points.') },
           { label: '📝 Quiz me', act: () => sendQuickPrompt('Make a 5-question interactive MCQ quiz based on your last answer.') },
-          { label: '📄 Save PDF', act: () => window.novaStudyKit ? window.novaStudyKit.exportHtmlAsPdf('NOVA AI Notes', content.innerHTML) : window.print() }
+          { label: '📄 Save PDF', act: () => window.novaStudyKit ? window.novaStudyKit.exportHtmlAsPdf('Aether AI Notes', content.innerHTML) : window.print() }
         ].forEach((c) => {
           const b = document.createElement('button');
           b.type = 'button';
@@ -303,7 +303,7 @@
     injectStyles();
     renderUsagePill();
     scan();
-    setInterval(scan, 1100);
+    setTimeout(() => { scan(); setInterval(scan, 1800); }, 2200);
   }
 
   window.novaPro = { openArtifact, stopSpeech, getUsage };

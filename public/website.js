@@ -66,7 +66,7 @@
     hinglish: { q: 'Bro exam tomorrow, motivate me!', a: 'Relax kar bhai — phone side mein rakh, top 3 chapters pakad, aur 45-min timer laga. Tu easily fod dega, tension bilkul nahi!', mono: false },
     code: { q: 'Write a clean JS debounce helper', a: 'const debounce = (fn, ms = 250) => {\n  let t;\n  return (...args) => {\n    clearTimeout(t);\n    t = setTimeout(() => fn(...args), ms);\n  };\n};', mono: true },
     math: { q: 'Solve x² - 5x + 6 = 0', a: 'Factor the quadratic:\n(x - 2)(x - 3) = 0\n\nTherefore: x = 2  or  x = 3 ✓', mono: true },
-    image: { q: 'Generate a neon futuristic supercar at night', a: '✨ Prompt enhanced by NOVA Image Brain.\nRendering cyberpunk lighting, wet reflections, crisp composition...', mono: false }
+    image: { q: 'Generate a neon futuristic supercar at night', a: '✨ Prompt enhanced by Aether Image Brain.\nRendering cyberpunk lighting, wet reflections, crisp composition...', mono: false }
   };
 
   const userEl = document.getElementById('demoUser');
@@ -118,7 +118,7 @@
   document.getElementById('shareSiteBtn')?.addEventListener('click', async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'NOVA AI by Aayuxd', text: 'Check out NOVA AI by Aayuxd — fast, free AI on every device!', url: SITE_URL });
+        await navigator.share({ title: 'Aether AI by Aayuxd', text: 'Check out Aether AI by Aayuxd — fast, free AI on every device!', url: SITE_URL });
         return;
       } catch {}
     }
