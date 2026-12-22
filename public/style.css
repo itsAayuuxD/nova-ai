@@ -2165,3 +2165,24 @@ html[data-theme='dark'] .starter-pill:active {
 /* NOVA Command Center enhancement */
 .nova-command-item[hidden] { display: none !important; }
 #novaCommandTrigger:active { transform: scale(.96); }
+
+
+/* NOVA SPLASH PERFORMANCE FIX */
+.nova-splash .aurora {
+  filter: blur(26px);
+  will-change: transform, opacity;
+}
+.nova-splash .aurora-1,
+.nova-splash .aurora-2,
+.nova-splash .aurora-3 {
+  animation-duration: 1.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-splash *,
+  .nova-splash *::before,
+  .nova-splash *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
