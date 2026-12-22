@@ -292,7 +292,7 @@
   function init() {
     injectStyles();
     scan();
-    new MutationObserver(scan).observe(document.body, { childList: true, subtree: true, characterData: true });
+    setInterval(scan, 1000);
   }
 
   window.novaStudyKit = { exportHtmlAsPdf, renderQuizCard };

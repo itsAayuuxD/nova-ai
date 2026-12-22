@@ -241,7 +241,7 @@
   function init() {
     injectStyles();
     attachSettingsCard();
-    new MutationObserver(attachSettingsCard).observe(document.body, { childList: true, subtree: true });
+    setInterval(attachSettingsCard, 1200);
   }
 
   window.novaMemory = { open, close, list: loadItems, add: addItem, clear: clearAll, isEnabled, setEnabled };
