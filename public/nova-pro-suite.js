@@ -72,6 +72,15 @@
       .np-art-card-btns button{padding:6px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
       .np-art-card-btns .play{background:#6366f1;border-color:#6366f1}
       pre.np-collapsed{display:none !important}
+
+      .np-inline-wrap{border-radius:16px;overflow:hidden;border:1px solid rgba(129,140,248,.42);background:#070a14;margin:10px 0 6px;box-shadow:0 12px 32px rgba(0,0,0,.38)}
+      .np-inline-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:rgba(99,102,241,.16);border-bottom:1px solid rgba(255,255,255,.1);font-size:12px;color:#eef2ff}
+      .np-inline-bar strong{font-size:12px}
+      .np-inline-btns{display:flex;gap:6px}
+      .np-inline-btns button{padding:4px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:11px;font-weight:600;cursor:pointer}
+      .np-inline-btns .full{background:#6366f1;border-color:#6366f1}
+      .np-inline-frame{width:100%;height:420px;border:0;display:block;background:#05050a}
+      pre.np-collapsed{display:none !important}
 `;
     document.head.appendChild(st);
   }
@@ -217,31 +226,36 @@
 
   // ---- 6. Safe Interval Scanner (Zero Freeze Loops!) ----
   function scan() {
-    // A. Live Artifact Preview buttons on HTML / SVG blocks
+    // A. Auto-embed live playable HTML / SVG right inside the chat
     document.querySelectorAll('pre code').forEach((codeEl) => {
       if (codeEl.dataset.npArt) return;
       const cls = (codeEl.className || '').toLowerCase();
       const raw = (codeEl.textContent || '').trim();
-      if (raw.length < 25) return;
-      const isHtml = cls.includes('html') || /^<!doctype\s+html/i.test(raw) || /<div|<canvas|<script|<style/i.test(raw);
+      if (raw.length < 40) return;
+      const isHtml = cls.includes('html') || /^<!doctype\s+html/i.test(raw);
       const isSvg = cls.includes('svg') || raw.startsWith('<svg');
       if (!isHtml && !isSvg) return;
+      // Wait until streaming closes the tag so game doesn't flicker mid-code
+      const complete = isSvg ? /<\/svg>/i.test(raw) : (/<\/html>/i.test(raw) || /<\/script>/i.test(raw));
+      if (!complete) return;
       codeEl.dataset.npArt = '1';
       const pre = codeEl.closest('pre');
       if (!pre || !pre.parentElement) return;
-      const card = document.createElement('div');
-      card.className = 'np-art-card';
-      const lines = raw.split('\n').length;
-      card.innerHTML = `<div class="np-art-card-info"><strong>${isSvg ? '🎨 Interactive SVG Graphic' : '⚡ Interactive HTML App'}</strong><small>${lines} lines &middot; Ready to run</small></div><div class="np-art-card-btns"><button type="button" class="play">▶ Live Preview</button><button type="button" class="toggle">{ } Code</button></div>`;
-      card.querySelector('.play').addEventListener('click', () => openArtifact(raw, isSvg));
-      if (lines > 28) pre.classList.add('np-collapsed');
-      const tog = card.querySelector('.toggle');
-      tog.textContent = pre.classList.contains('np-collapsed') ? '{ } Code' : 'Hide';
+      const docHtml = isSvg
+        ? `<!doctype html><html><body style="margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#0b1020">${raw}</body></html>`
+        : (raw.toLowerCase().includes('<html') ? raw : `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${raw}</body></html>`);
+      const wrap = document.createElement('div');
+      wrap.className = 'np-inline-wrap';
+      wrap.innerHTML = `<div class="np-inline-bar"><strong>${isSvg ? '🎨 Live SVG' : '🎮 Live App'}</strong><div class="np-inline-btns"><button type="button" class="full">⛶ Fullscreen</button><button type="button" class="toggle">{ } Code</button></div></div><iframe class="np-inline-frame" sandbox="allow-scripts"></iframe>`;
+      wrap.querySelector('.np-inline-frame').srcdoc = docHtml;
+      wrap.querySelector('.full').addEventListener('click', () => openArtifact(raw, isSvg));
+      pre.classList.add('np-collapsed');
+      const tog = wrap.querySelector('.toggle');
       tog.addEventListener('click', () => {
         const hidden = pre.classList.toggle('np-collapsed');
         tog.textContent = hidden ? '{ } Code' : 'Hide';
       });
-      pre.parentElement.insertBefore(card, pre);
+      pre.parentElement.insertBefore(wrap, pre);
     });
 
     // B. Listen button + Smart Follow-up Chips on assistant replies
