@@ -39,7 +39,7 @@
 
     for (let i = 0; i < order.length; i++) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 14000);
+      const timer = setTimeout(() => ctrl.abort(), 28000);
       const userSig = init.signal;
       if (userSig) {
         if (userSig.aborted) { clearTimeout(timer); throw new DOMException('Aborted', 'AbortError'); }
