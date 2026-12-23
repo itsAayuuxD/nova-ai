@@ -1,380 +1,232 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aether AI by Aayuxd</title>
-  <meta name="description" content="Aether AI — An independent AI assistant powered by Google Gemini." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#07080d" />
-  <link rel="icon" type="image/svg+xml" href="/aether-logo.svg">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.min.css" />
-  <link rel="stylesheet" href="/katex/katex.min.css" />
-  <link rel="stylesheet" href="/style.css" />
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Aether AI by Aayuxd — One AI. Every Capability.</title>
+  <meta name="description" content="Aether AI by Aayuxd — an ultra-fast independent AI workspace with Live Voice, Dual-Brain Compare, Live Playable Apps, Interactive Quizzes, Web Search, Image Generation, and Cloud Sync.">
   <link rel="icon" type="image/png" sizes="192x192" href="/aether-192.png?v=2">
   <link rel="icon" type="image/png" sizes="512x512" href="/aether-512.png?v=2">
-  <link rel="apple-touch-icon" sizes="192x192" href="/aether-192.png?v=2">
-  <link rel="shortcut icon" href="/aether-192.png?v=2">
+  <link rel="apple-touch-icon" href="/aether-192.png?v=2">
+  <meta property="og:title" content="Aether AI by Aayuxd">
+  <meta property="og:description" content="Live Voice, Dual-Brain Compare, Live Sandboxes, Quizzes, Web Search & Passwordless Cloud Sync.">
+  <meta property="og:image" content="https://nova-ai-6c4s.onrender.com/aether-512.png?v=2">
+  <meta name="theme-color" content="#04060d">
+  <style>
+    :root{
+      --bg:#04060d;--surface:rgba(255,255,255,.04);--line:rgba(255,255,255,.1);
+      --text:#f8fafc;--muted:#94a3b8;--accent:#6366f1;--cyan:#22d3ee;--violet:#a855f7;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;background:radial-gradient(ellipse 90% 50% at 50% -10%,rgba(99,102,241,.22),transparent 60%),var(--bg);
+      color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;
+      line-height:1.6;overflow-x:hidden;
+    }
+    a{color:inherit;text-decoration:none}
+    .wrap{width:min(1120px,92vw);margin:0 auto}
+
+    /* Glass Navbar */
+    nav{
+      position:sticky;top:0;z-index:50;
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      background:rgba(4,6,13,.72);border-bottom:1px solid var(--line);
+    }
+    .nav-in{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+    .brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.02em}
+    .brand img{width:30px;height:30px;border-radius:8px;box-shadow:0 0 18px rgba(99,102,241,.45)}
+    .nav-links{display:flex;align-items:center;gap:18px;font-size:13px;color:var(--muted)}
+    .nav-links a:hover{color:#fff}
+    @media(max-width:640px){.nav-links a.hide-m{display:none}}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:600;
+      border:1px solid var(--line);background:var(--surface);color:#fff;
+      cursor:pointer;transition:transform .15s,border-color .2s,box-shadow .2s;
+    }
+    .btn:active{transform:scale(.96)}
+    .btn.primary{
+      background:linear-gradient(135deg,#6366f1,#0891b2);border-color:transparent;
+      box-shadow:0 10px 30px rgba(99,102,241,.38);
+    }
+    .btn.primary:hover{box-shadow:0 14px 36px rgba(56,189,248,.48);transform:translateY(-1px)}
+    .btn.sm{padding:8px 14px;font-size:12.5px}
+
+    /* Hero */
+    .hero{text-align:center;padding:64px 0 54px;position:relative}
+    .hero-logo-wrap{position:relative;display:inline-flex;margin-bottom:22px}
+    .hero-glow{
+      position:absolute;inset:-26px;border-radius:50%;filter:blur(42px);
+      background:radial-gradient(circle,rgba(34,211,238,.45),rgba(168,85,247,.32),transparent 70%);
+      opacity:.75;pointer-events:none;
+    }
+    .hero-logo{
+      position:relative;width:96px;height:96px;border-radius:24px;
+      box-shadow:0 20px 60px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.12);
+    }
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
+      border:1px solid rgba(129,140,248,.32);background:rgba(99,102,241,.12);
+      color:#c7d2fe;font-size:12px;font-weight:600;margin-bottom:18px;
+    }
+    .dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399}
+    h1{
+      margin:0 auto 16px;max-width:780px;font-size:clamp(34px,6vw,60px);
+      line-height:1.06;letter-spacing:-.03em;font-weight:800;
+    }
+    .grad{
+      background:linear-gradient(110deg,#67e8f9 0%,#a5b4fc 50%,#e879f9 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    .sub{
+      margin:0 auto 30px;max-width:600px;color:var(--muted);
+      font-size:clamp(15px,2.2vw,18px);
+    }
+    .cta-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+
+    /* Section Header */
+    section{padding:52px 0}
+    .sec-head{text-align:center;margin-bottom:34px}
+    .sec-head h2{margin:0 0 8px;font-size:clamp(24px,4vw,36px);letter-spacing:-.02em}
+    .sec-head p{margin:0;color:var(--muted);font-size:15px}
+
+    /* Bento Grid */
+    .bento{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+    .card{
+      padding:22px;border-radius:20px;background:var(--surface);border:1px solid var(--line);
+      transition:border-color .2s,transform .2s;
+    }
+    .card:hover{border-color:rgba(129,140,248,.42);transform:translateY(-2px)}
+    .card-ico{
+      width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;
+      background:rgba(99,102,241,.15);border:1px solid rgba(129,140,248,.28);font-size:19px;margin-bottom:14px;
+    }
+    .card h3{margin:0 0 6px;font-size:16.5px}
+    .card p{margin:0;color:var(--muted);font-size:13.5px}
+
+    /* Model Strip */
+    .models{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+    .m-card{padding:18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+    .m-card b{display:block;font-size:15px;margin-bottom:4px}
+    .m-card small{color:#7dd3fc;font-size:11.5px;font-weight:600}
+    .m-card p{margin:8px 0 0;color:var(--muted);font-size:13px}
+
+    /* Bottom CTA */
+    .cta-box{
+      text-align:center;padding:44px 24px;border-radius:26px;
+      border:1px solid rgba(129,140,248,.32);
+      background:linear-gradient(145deg,rgba(99,102,241,.16),rgba(8,145,178,.1),rgba(4,6,13,.9));
+    }
+    .cta-box h2{margin:0 0 10px;font-size:clamp(24px,4vw,34px)}
+    .cta-box p{margin:0 auto 24px;max-width:480px;color:var(--muted);font-size:14.5px}
+
+    footer{
+      border-top:1px solid var(--line);padding:26px 0 40px;margin-top:40px;
+      display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+      color:var(--muted);font-size:13px;
+    }
+  </style>
+<script>if(location.hash.includes('access_token=')||location.search.includes('code=')){location.replace('/chat.html'+location.search+location.hash);}</script>
 </head>
 <body>
-  <div id="novaSplash" class="nova-splash" aria-hidden="true">
-    <canvas id="novaCanvas" class="splash-canvas"></canvas>
-    <div class="splash-vignette"></div>
-    <div class="splash-core">
-      <div class="shockwave sw-1"></div>
-      <div class="shockwave sw-2"></div>
-      <div class="splash-orb"></div>
-      <div class="splash-emblem-wrap">
-        <img class="splash-emblem" src="/aether-logo.svg" alt="Aether AI Logo" width="84" height="84" style="border-radius:20px;box-shadow:0 0 38px rgba(99,102,241,.48)">
-      </div>
-      <div class="epic-word" aria-label="Aether"><span>A</span><span>E</span><span>T</span><span>H</span><span>E</span><span>R</span></div>
-      <div class="epic-tag">CREATED BY AAYUXD</div>
-    </div>
-  </div>
-  <section id="novaLanding" class="nova-landing hidden" aria-label="Welcome to Aether AI">
-    <div class="land-aurora land-a1"></div>
-    <div class="land-aurora land-a2"></div>
-    <div class="land-inner">
-      <div class="land-badge">
-        <span class="land-dot"></span>
-        <span>POWERED BY GEMINI &amp; GROQ</span>
-      </div>
-      <h1 class="land-title">Meet <span class="gradient-text">Aether AI</span><br/>by Aayuxd</h1>
-      <p class="land-desc">An independent, blazing-fast AI assistant for instant answers, textbook math, syntax-highlighted code, voice input, and AI image generation.</p>
-      <div class="land-actions">
-        <button id="launchNovaBtn" class="land-cta" type="button">
-          <span>Launch Aether</span>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12h14M13 5l7 7-7 7"/>
-          </svg>
-        </button>
-      </div>
-      <div class="land-features">
-        <div class="land-feat">
-          <strong>Turbo Speed</strong>
-          <span>Auto-switching Gemini &amp; Groq models</span>
-        </div>
-        <div class="land-feat">
-          <strong>Math &amp; Code</strong>
-          <span>Textbook KaTeX equations &amp; code blocks</span>
-        </div>
-        <div class="land-feat">
-          <strong>Create Images</strong>
-          <span>Built-in AI prompt brain &amp; image gen</span>
-        </div>
-      </div>
-      <div class="land-credit">Built &amp; deployed by Aayuxd</div>
-    </div>
-  </section>
-  <div class="app-shell">
-    <!-- Mobile Sidebar Backdrop -->
-    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
-
-    <!-- Sidebar -->
-    <aside id="sidebar" class="sidebar" aria-label="Conversation history">
-      <div class="sidebar-header">
-        <div class="brand">
-          <svg class="nova-logo" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-              <linearGradient id="novaGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#6D5DF6" />
-                <stop offset="52%" stop-color="#4F8CFF" />
-                <stop offset="100%" stop-color="#EC6EAD" />
-              </linearGradient>
-            </defs>
-            <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#novaGrad)" fill-opacity="0.14" stroke="url(#novaGrad)" stroke-width="1.5" />
-            <path d="M18 7.5L20.7 15.3L28.5 18L20.7 20.7L18 28.5L15.3 20.7L7.5 18L15.3 15.3L18 7.5Z" fill="url(#novaGrad)" />
-          </svg>
-          <div class="brand-text">
-            <span class="brand-name">Aether</span>
-            <span class="brand-tag">by Aayuxd</span>
-          </div>
-        </div>
-        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="sidebar-actions">
-        <button id="newChatBtn" class="new-chat-btn" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          <span>New conversation</span>
-        </button>
-      </div>
-
-      <div class="history-section">
-        <div class="history-label">Recent conversations</div>
-        <nav id="historyList" class="history-list" aria-label="Saved conversations"></nav>
-      </div>
-
-      <div class="sidebar-footer">
-        <button id="clearAllBtn" class="sidebar-footer-btn" type="button" title="Clear all saved conversations">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 6h18M8 6V4h8v2m-9 4v10m4-10v10m4-10v10M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14" />
-          </svg>
-          <span>Clear history</span>
-        </button>
-        <button id="openSettingsSidebarBtn" class="sidebar-footer-btn" type="button">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-          </svg>
-          <span>Settings</span>
-        </button>
-      </div>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="main-area">
-      <!-- Top Bar -->
-      <header class="topbar">
-        <div class="topbar-left">
-          <button id="openSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Open conversations">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-          <button id="modelPillBtn" class="model-pill" type="button" title="Change Gemini model">
-            <span class="status-dot" id="apiStatusDot" title="Server status"></span>
-            <span id="activeModelLabel">Gemini 4 Hydrogen</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
-        </div>
-
-        <div class="topbar-right">
-          <button id="clearChatBtn" class="ghost-btn" type="button" title="Clear current conversation">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
-              <path d="m18 9-6 6M12 9l6 6" />
-            </svg>
-            <span class="hide-xs">Clear chat</span>
-          </button>
-
-          <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Toggle light and dark theme" title="Switch theme">
-            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-            </svg>
-            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
-            </svg>
-          </button>
-
-          <button id="openSettingsBtn" class="icon-btn" type="button" aria-label="Open settings" title="Settings">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-            </svg>
-          </button>
-        </div>
-      </header>
-
-      <!-- API Key Warning Banner (shown only if server reports unconfigured key) -->
-      <div id="apiConfigBanner" class="config-banner hidden" role="alert">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 8v4M12 16h.01" />
-        </svg>
-        <span>Server API key not configured. Add <code>GEMINI_API_KEY</code> to <code>.env</code> and restart the server.</span>
-      </div>
-
-      <!-- Chat Viewport -->
-      <section id="chatViewport" class="chat-viewport" aria-live="polite">
-        <!-- Welcome Screen -->
-        <div id="welcomeScreen" class="welcome-screen">
-          <div class="welcome-emblem">
-            <svg class="nova-logo-lg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <defs>
-                <linearGradient id="novaHeroGrad" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#6D5DF6" />
-                  <stop offset="50%" stop-color="#4F8CFF" />
-                  <stop offset="100%" stop-color="#EC6EAD" />
-                </linearGradient>
-              </defs>
-              <rect x="3" y="3" width="42" height="42" rx="14" fill="url(#novaHeroGrad)" fill-opacity="0.12" stroke="url(#novaHeroGrad)" stroke-width="1.5" />
-              <path d="M24 10L27.5 20.5L38 24L27.5 27.5L24 38L20.5 27.5L10 24L20.5 20.5L24 10Z" fill="url(#novaHeroGrad)" />
-            </svg>
-          </div>
-          <h1 class="welcome-title">Hello, I’m <span class="gradient-text">Aether AI</span> by Aayuxd</h1>
-          <p class="welcome-subtitle">
-            Your independent AI assistant powered by Google Gemini. Ask a question, work through code or math, brainstorm ideas, or attach an image to analyze.
-          </p>
-          <div class="starter-list" aria-label="Example prompts">
-            <button class="starter-pill" type="button" data-prompt="Explain how async/await works under the hood in JavaScript with a concise example.">
-              Explain async/await in JavaScript
-            </button>
-            <button class="starter-pill" type="button" data-prompt="Walk me through solving the differential equation dy/dx = 2xy step by step.">
-              Solve a differential equation step by step
-            </button>
-            <button class="starter-pill" type="button" data-prompt="Help me brainstorm 5 original product names and taglines for an eco-friendly urban cycling brand.">
-              Brainstorm names for a cycling brand
-            </button>
-            <button class="starter-pill" type="button" data-prompt="Write a clean, well-commented Python function to rate-limit API calls using a token bucket.">
-              Write a token bucket rate limiter in Python
-            </button>
-          </div>
-        </div>
-
-        <!-- Messages Container -->
-        <div id="messagesList" class="messages-list hidden"></div>
-      </section>
-
-      <!-- Composer -->
-      <footer class="composer-region">
-        <div id="dropOverlay" class="drop-overlay hidden">
-          <span>Drop image to attach</span>
-        </div>
-
-        <form id="chatForm" class="composer-box" novalidate>
-          <!-- Pending Image Previews -->
-          <div id="attachmentStrip" class="attachment-strip hidden"></div>
-
-          <textarea
-            id="messageInput"
-            class="composer-textarea"
-            rows="1"
-            placeholder="Ask Aether anything..."
-            aria-label="Message Aether"
-            maxlength="16000"
-          ></textarea>
-
-          <div class="composer-toolbar">
-            <div class="composer-tools-left">
-              <input
-                id="imageInput"
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                multiple
-                hidden
-              />
-              <button id="attachBtn" class="tool-btn" type="button" title="Attach image (PNG, JPEG, WebP, GIF)" aria-label="Attach image">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="3" />
-                  <circle cx="8.5" cy="8.5" r="1.5" />
-                  <path d="m21 15-5-5L5 21" />
-                </svg>
-              </button>
-
-              <button id="voiceBtn" class="tool-btn" type="button" title="Voice input" aria-label="Voice input">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                  <path d="M12 19v3" />
-                </svg>
-              </button>
-              <span id="voiceStatus" class="voice-status hidden">Listening...</span>
-            </div>
-
-            <div class="composer-tools-right">
-              <span class="composer-hint hide-xs">Enter to send · Shift+Enter for new line</span>
-              <button id="stopBtn" class="stop-btn hidden" type="button" title="Stop generating" aria-label="Stop generating">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                  <rect x="5" y="5" width="14" height="14" rx="2.5" />
-                </svg>
-                <span>Stop</span>
-              </button>
-              <button id="sendBtn" class="send-btn" type="submit" aria-label="Send message" disabled>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 19V5M5 12l7-7 7 7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </form>
-      </footer>
-    </main>
-  </div>
-
-  <!-- Settings Modal -->
-  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="settingsTitle">Aether Settings</h2>
-        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close settings">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        <div class="field-group">
-          <label for="modelSelect">Gemini Model</label>
-          <select id="modelSelect" class="select-input"></select>
-          <p id="modelDescription" class="field-hint"></p>
-        </div>
-
-        <div class="field-group">
-          <div class="field-row">
-            <label for="temperatureRange">Creativity (Temperature)</label>
-            <span id="temperatureValue" class="value-badge">0.7</span>
-          </div>
-          <input id="temperatureRange" type="range" min="0" max="2" step="0.1" value="0.7" />
-          <p class="field-hint">Lower values give focused, deterministic answers; higher values encourage creative exploration.</p>
-        </div>
-
-        <div class="field-group">
-          <label for="systemPromptInput">Custom Instructions (Optional)</label>
-          <textarea
-            id="systemPromptInput"
-            class="text-input"
-            rows="3"
-            maxlength="2000"
-            placeholder="e.g., Always explain concepts with real-world analogies, or prefer TypeScript over JavaScript."
-          ></textarea>
-        </div>
-
-        <div class="status-box" id="serverStatusBox">
-          <span class="status-dot" id="modalStatusDot"></span>
-          <span id="modalStatusText">Checking server connection...</span>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button id="resetSettingsBtn" class="ghost-btn" type="button">Reset defaults</button>
-        <button id="saveSettingsBtn" class="primary-btn" type="button">Save settings</button>
+  <nav>
+    <div class="wrap nav-in">
+      <a class="brand" href="/website.html">
+        <img src="/aether-192.png?v=2" alt="Aether AI">
+        <span>Aether AI</span>
+      </a>
+      <div class="nav-links">
+        <a class="hide-m" href="#features">Features</a>
+        <a class="hide-m" href="#models">Models</a>
+        <a class="btn sm" href="/chat.html?sync=1">Sign In</a>
+        <a class="btn primary sm" href="/chat.html">Open App</a>
       </div>
     </div>
-  </div>
+  </nav>
 
-  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/common.min.js"></script>
-  <script src="/katex/katex.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script src="/script.js"></script>
-  <script src="/smart-controls.js" defer></script>
-  <script src="/personas.js" defer></script>
-  <script src="/chat-organizer.js" defer></script>
-  <script src="/premium-settings.js" defer></script>
-  <script src="/nova-models.js?v=3" defer></script>
-  <script src="/camera-btn.js" defer></script>
-  <script src="/plus-menu.js" defer></script>
-  <script src="/live-voice.js" defer></script>
-  <script src="/nova-command-center.js" defer></script>
-  <script src="/nova-memory.js" defer></script>
-  <script src="/nova-study-kit.js" defer></script>
-  <script src="/nova-pro-suite.js?v=4" defer></script>
-  <script src="/nova-voice-ui-pro.js?v=3" defer></script>
-  <script src="/aether-nudges.js?v=1" defer></script>
-  <script src="/aether-touch.js?v=1" defer></script>
-  <script src="/aether-dual-brain.js?v=1" defer></script>
-  <script src="/aether-enhancer.js?v=1" defer></script>
-  <script src="/aether-web-search.js?v=1" defer></script>
-  <script src="/aether-dock.js?v=1" defer></script>
-  <script src="/aether-cloud-sync.js?v=2" defer></script>
-  <script src="/aether-hub.js?v=1" defer></script>
-  <script src="/aether-welcome.js?v=1" defer></script>
+  <main class="wrap">
+    <header class="hero">
+      <div class="hero-logo-wrap">
+        <div class="hero-glow"></div>
+        <img class="hero-logo" src="/aether-512.png?v=2" alt="Aether AI Logo">
+      </div>
+      <div><span class="pill"><span class="dot"></span> Live &middot; Independent AI by Aayuxd</span></div>
+      <h1>One Intelligence.<br><span class="grad">Built to Do Everything.</span></h1>
+      <p class="sub">Chat, speak hands-free, compare two AI brains side-by-side, build playable apps right inside chat, search the live web, and sync seamlessly across every device.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="/chat.html?sync=1">Sign In &amp; Cloud Sync</a>
+        <a class="btn" href="/chat.html">Continue as Guest &rarr;</a>
+      </div>
+    </header>
+
+    <section id="features">
+      <div class="sec-head">
+        <h2>Everything Others Charge $20/mo For</h2>
+        <p>Fast, clean, and thoughtfully organized on mobile and desktop.</p>
+      </div>
+      <div class="bento">
+        <div class="card">
+          <div class="card-ico">🎙️</div>
+          <h3>Live Voice 2.5 Aurora</h3>
+          <p>Talk naturally in English or Hinglish with an animated fluid aurora orb, live waveform, and tap-to-interrupt replies.</p>
+        </div>
+        <div class="card">
+          <div class="card-ico">⚡</div>
+          <h3>Dual-Brain Compare</h3>
+          <p>Ask one prompt and race Gemini against Groq side-by-side in real time with live latency timers.</p>
+        </div>
+        <div class="card">
+          <div class="card-ico">🎮</div>
+          <h3>Live Playable Apps</h3>
+          <p>Generated HTML &amp; SVG games, calculators, and mini-apps auto-render live inside your chat — zero downloads.</p>
+        </div>
+        <div class="card">
+          <div class="card-ico">🌐</div>
+          <h3>Real-Time Web Search</h3>
+          <p>Toggle live Google Search grounding whenever you need fresh news, scores, or current facts.</p>
+        </div>
+        <div class="card">
+          <div class="card-ico">📝</div>
+          <h3>Quizzes, Hints &amp; PDFs</h3>
+          <p>Turn any topic into an interactive MCQ quiz with hints, scoring, and one-tap formatted PDF export.</p>
+        </div>
+        <div class="card">
+          <div class="card-ico">☁️</div>
+          <h3>Passwordless Cloud Sync</h3>
+          <p>No passwords to forget — one-tap email login backs up your chats, settings, and memories securely.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="models">
+      <div class="sec-head">
+        <h2>4-Model Smart Auto-Fallback</h2>
+        <p>If one model hiccups, Aether automatically hops to the next so you never hit a dead end.</p>
+      </div>
+      <div class="models">
+        <div class="m-card"><b>Aether 1.5 Flash</b><small>DEFAULT &middot; BALANCED</small><p>Fast, accurate everyday intelligence for chat, writing, and vision.</p></div>
+        <div class="m-card"><b>Aether Turbo Max</b><small>GROQ 120B &middot; ULTRA FAST</small><p>Blazing speed for coding, brainstorming, and instant fallback.</p></div>
+        <div class="m-card"><b>Aether 3.0 Ultra</b><small>DEEP REASONING</small><p>Built for complex math, architecture, and multi-step logic.</p></div>
+        <div class="m-card"><b>Aether Turbo Mini</b><small>LIGHTWEIGHT</small><p>Near-instant responses for quick lookups and prompt polishing.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="cta-box">
+        <h2>Ready to try <span class="grad">Aether AI</span>?</h2>
+        <p>Sign in with a 1-tap email link to keep your chats &amp; library backed up forever, or jump straight in as a guest.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="/chat.html?sync=1">Start with Cloud Sync</a>
+          <a class="btn" href="/chat.html">Open Chat Directly</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>&copy; 2026 Aether AI &middot; Built by <strong>Aayuxd</strong></span>
+    <span><a href="/chat.html?sync=1">Cloud Sync</a> &nbsp;&middot;&nbsp; <a href="/chat.html">Launch App</a></span>
+  </footer>
 </body>
 </html>

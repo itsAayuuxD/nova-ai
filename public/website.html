@@ -127,6 +127,7 @@
       color:var(--muted);font-size:13px;
     }
   </style>
+<script>if(location.hash.includes('access_token=')||location.search.includes('code=')){location.replace('/chat.html'+location.search+location.hash);}</script>
 </head>
 <body>
   <nav>
@@ -138,8 +139,8 @@
       <div class="nav-links">
         <a class="hide-m" href="#features">Features</a>
         <a class="hide-m" href="#models">Models</a>
-        <a class="btn sm" href="/?sync=1">Sign In</a>
-        <a class="btn primary sm" href="/">Open App</a>
+        <a class="btn sm" href="/chat.html?sync=1">Sign In</a>
+        <a class="btn primary sm" href="/chat.html">Open App</a>
       </div>
     </div>
   </nav>
@@ -154,8 +155,8 @@
       <h1>One Intelligence.<br><span class="grad">Built to Do Everything.</span></h1>
       <p class="sub">Chat, speak hands-free, compare two AI brains side-by-side, build playable apps right inside chat, search the live web, and sync seamlessly across every device.</p>
       <div class="cta-row">
-        <a class="btn primary" href="/?sync=1">Sign In &amp; Cloud Sync</a>
-        <a class="btn" href="/">Continue as Guest &rarr;</a>
+        <a class="btn primary" href="/chat.html?sync=1">Sign In &amp; Cloud Sync</a>
+        <a class="btn" href="/chat.html">Continue as Guest &rarr;</a>
       </div>
     </header>
 
@@ -216,8 +217,8 @@
         <h2>Ready to try <span class="grad">Aether AI</span>?</h2>
         <p>Sign in with a 1-tap email link to keep your chats &amp; library backed up forever, or jump straight in as a guest.</p>
         <div class="cta-row">
-          <a class="btn primary" href="/?sync=1">Start with Cloud Sync</a>
-          <a class="btn" href="/">Open Chat Directly</a>
+          <a class="btn primary" href="/chat.html?sync=1">Start with Cloud Sync</a>
+          <a class="btn" href="/chat.html">Open Chat Directly</a>
         </div>
       </div>
     </section>
@@ -225,7 +226,7 @@
 
   <footer class="wrap">
     <span>&copy; 2026 Aether AI &middot; Built by <strong>Aayuxd</strong></span>
-    <span><a href="/?sync=1">Cloud Sync</a> &nbsp;&middot;&nbsp; <a href="/">Launch App</a></span>
+    <span><a href="/chat.html?sync=1">Cloud Sync</a> &nbsp;&middot;&nbsp; <a href="/chat.html">Launch App</a></span>
   </footer>
 </body>
 </html>
