@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Aether AI — Home</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/aether-192.png?v=2" />
+  <link rel="apple-touch-icon" href="/aether-192.png?v=2" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; min-height: 100%; background: #070720; color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+    }
+    .app {
+      position: relative; min-height: 100dvh; max-width: 480px; margin: 0 auto;
+      padding: max(18px, env(safe-area-inset-top)) 18px 92px;
+      background:
+        radial-gradient(90% 42% at 50% 6%, rgba(99, 102, 241, 0.38), transparent 72%),
+        radial-gradient(70% 34% at 80% 18%, rgba(192, 132, 252, 0.24), transparent 70%),
+        linear-gradient(180deg, #0d1044 0%, #090a2b 52%, #07071e 100%);
+      overflow-x: hidden;
+    }
+    .wave {
+      position: absolute; top: 38px; left: -10%; width: 120%; height: 150px;
+      pointer-events: none; opacity: 0.72; z-index: 0;
+    }
+    .top, .headline, .composer, .cards-wrap, .hist-wrap { position: relative; z-index: 2; }
+    .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06); color: #f8fafc; display: grid; place-items: center;
+      text-decoration: none; cursor: pointer; backdrop-filter: blur(12px);
+    }
+    .ver-pill {
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 500;
+      background: rgba(99, 102, 241, 0.28); border: 1px solid rgba(167, 139, 250, 0.42);
+      color: #e0e7ff; display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+    }
+    .ver-dot { width: 7px; height: 7px; border-radius: 999px; background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    .headline { margin: 0 0 20px; font-size: 29px; font-weight: 600; line-height: 1.18; letter-spacing: -0.02em; }
+
+    /* Glass composer card */
+    .composer {
+      background: rgba(34, 38, 86, 0.48); backdrop-filter: blur(18px);
+      border: 1px solid rgba(196, 181, 253, 0.24); border-radius: 22px;
+      padding: 14px 14px 12px; margin-bottom: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
+    }
+    .comp-row { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.09); }
+    .comp-in {
+      flex: 1; background: transparent; border: 0; outline: none;
+      color: #fff; font-size: 15px; font-family: inherit;
+    }
+    .comp-in::placeholder { color: rgba(203, 213, 225, 0.62); }
+    .send-btn {
+      width: 38px; height: 38px; border-radius: 999px; border: 0;
+      background: linear-gradient(135deg, #60a5fa, #a855f7); color: #fff;
+      display: grid; place-items: center; cursor: pointer;
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.5);
+    }
+    .comp-tools { display: flex; align-items: center; gap: 8px; padding-top: 10px; }
+    .tool-chip {
+      height: 32px; padding: 0 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+      color: #e2e8f0; font-size: 12.5px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none; cursor: pointer;
+    }
+    .tool-chip.sq { width: 32px; padding: 0; justify-content: center; }
+    .tool-chip.mic { margin-left: auto; }
+
+    /* Swipeable feature cards */
+    .cards { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .cards::-webkit-scrollbar { display: none; }
+    .f-card {
+      min-width: 154px; padding: 15px; border-radius: 18px;
+      background: rgba(28, 32, 74, 0.56); border: 1px solid rgba(196, 181, 253, 0.16);
+      text-decoration: none; color: #f8fafc; backdrop-filter: blur(12px);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .f-card b { font-size: 15px; font-weight: 600; }
+    .f-card p { margin: 0; font-size: 12px; line-height: 1.4; color: #cbd5e1; opacity: 0.8; }
+    .dots { display: flex; justify-content: center; gap: 6px; margin: 10px 0 18px; }
+    .dots i { width: 5px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.28); }
+    .dots i.on { width: 14px; background: #e2e8f0; }
+
+    /* History section */
+    .hist-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .hist-head h4 { margin: 0; font-size: 16px; font-weight: 600; }
+    .hist-head a { font-size: 13px; color: #c7d2fe; text-decoration: none; }
+    .hist-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px; border-radius: 16px;
+      background: rgba(28, 32, 74, 0.54); border: 1px solid rgba(196, 181, 253, 0.14);
+      text-decoration: none; color: #f8fafc;
+    }
+    .hist-item b { display: block; font-size: 14px; font-weight: 500; }
+    .hist-item span { font-size: 11.5px; color: #94a3b8; }
+
+    /* Bottom nav bar */
+    .nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; height: 68px; padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(14, 16, 46, 0.92); backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(196, 181, 253, 0.14);
+      display: flex; align-items: center; justify-content: space-around; z-index: 10;
+    }
+    .nav a { color: #94a3b8; text-decoration: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; }
+    .nav a.on { color: #f8fafc; background: rgba(129, 140, 248, 0.18); }
+    .nav img { width: 28px; height: 28px; border-radius: 999px; object-fit: cover; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <svg class="wave" viewBox="0 0 800 200" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="hw" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.1"/>
+          <stop offset="50%" stop-color="#c084fc" stop-opacity="0.8"/>
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,110 C180,25 360,180 560,85 C680,35 760,120 800,90" fill="none" stroke="url(#hw)" stroke-width="3.5"/>
+      <path d="M0,135 C200,180 410,30 620,120 C720,160 770,95 800,115" fill="none" stroke="url(#hw)" stroke-width="2" opacity="0.55"/>
+    </svg>
+
+    <div class="top">
+      <a class="icon-btn" href="/chat.html" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/></svg>
+      </a>
+      <a class="ver-pill" href="/chat.html"><span class="ver-dot"></span>Aether 4.0</a>
+      <a class="icon-btn" href="/chat.html?sync=1" aria-label="Cloud Sync">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </a>
+    </div>
+
+    <h1 class="headline">Hello, what can I do<br>for you today?</h1>
+
+    <form class="composer" id="homeForm">
+      <div class="comp-row">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="comp-in" id="homePrompt" placeholder="Ask anything..." autocomplete="off" />
+        <button class="send-btn" type="submit" aria-label="Send">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        </button>
+      </div>
+      <div class="comp-tools">
+        <a class="tool-chip sq" href="/chat.html" aria-label="New">+</a>
+        <a class="tool-chip" href="/chat.html">Write</a>
+        <a class="tool-chip" href="/chat.html">Search</a>
+        <a class="tool-chip sq mic" href="/chat.html" aria-label="Voice">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        </a>
+      </div>
+    </form>
+
+    <div class="cards-wrap">
+      <div class="cards">
+        <a class="f-card" href="/chat.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <b>Research</b>
+          <p>Analyze ideas and get clear answers fast</p>
+        </a>
+        <a class="f-card" href="/chat.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <b>Visualise</b>
+          <p>Generate and preview visuals in seconds</p>
+        </a>
+        <a class="f-card" href="/chat.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0abfc" stroke-width="1.9"><circle cx="12" cy="7" r="3"/><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/></svg>
+          <b>Council</b>
+          <p>Three independent minds, one verdict</p>
+        </a>
+        <a class="f-card" href="/chat.html">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="1.9"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15.5M8 16.2L16 7.8"/></svg>
+          <b>What-If</b>
+          <p>Simulate best, likely and risk outcomes</p>
+        </a>
+      </div>
+      <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="hist-wrap">
+      <div class="hist-head"><h4>History</h4><a href="/chat.html">See all</a></div>
+      <a class="hist-item" href="/chat.html">
+        <div><b id="lastTitle">Continue your latest chat</b><span>Open Aether Chat</span></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#94a3b8"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a class="on" href="/home.html" aria-label="Home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+    </a>
+    <a href="/chat.html" aria-label="Search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </a>
+    <a href="/chat.html" aria-label="New chat">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+    </a>
+    <a href="/chat.html?sync=1" aria-label="Account"><img src="/aether-192.png?v=2" alt="Aether"></a>
+  </nav>
+
+  <script>
+    try {
+      const titles = JSON.parse(localStorage.getItem('aether_titles_v1') || '{}');
+      const vals = Object.values(titles).filter(Boolean);
+      if (vals.length) document.getElementById('lastTitle').textContent = vals[vals.length - 1];
+    } catch {}
+    document.getElementById('homeForm').onsubmit = (e) => {
+      e.preventDefault();
+      const q = document.getElementById('homePrompt').value.trim();
+      location.href = q ? `/chat.html?q=${encodeURIComponent(q)}` : '/chat.html';
+    };
+  </script>
+</body>
+</html>
