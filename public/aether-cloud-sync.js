@@ -230,6 +230,9 @@
 
   function init() {
     captureMagicLink();
+    if (new URLSearchParams(window.location.search).get('sync') === '1' && !getSession()?.user) {
+      setTimeout(open, 450);
+    }
     injectStyles();
     setTimeout(() => {
       wireIntoDock();
