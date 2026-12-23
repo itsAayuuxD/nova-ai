@@ -2186,3 +2186,24 @@ html[data-theme='dark'] .starter-pill:active {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* aether-60fps-splash: zero-lag GPU intro */
+#novaCanvas, .splash-canvas { display: none !important; }
+#novaSplash, .nova-splash {
+  background: radial-gradient(circle at 50% 45%, #111834 0%, #070a14 55%, #020307 100%) !important;
+  will-change: opacity, transform;
+  transform: translateZ(0);
+}
+.splash-orb {
+  will-change: transform, opacity;
+  filter: blur(28px) !important;
+  transform: translateZ(0);
+}
+.splash-emblem-wrap, .epic-word {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+.epic-word span {
+  display: inline-block;
+  margin: 0 4px;
+}
