@@ -2207,3 +2207,45 @@ html[data-theme='dark'] .starter-pill:active {
   display: inline-block;
   margin: 0 4px;
 }
+
+/* aether-instant-open: 0ms launch, ChatGPT-style touch physics */
+#novaSplash, .nova-splash, #novaCanvas, .splash-canvas {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.aether-tap-logo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform .16s cubic-bezier(.22,1,.36,1), filter .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.aether-tap-logo:active {
+  transform: scale(.88);
+  filter: brightness(1.25) drop-shadow(0 0 12px rgba(99,102,241,.75));
+}
+.aether-ripple {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(129,140,248,.65), rgba(34,211,238,.25) 60%, transparent 72%);
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: none;
+  z-index: 99999;
+  animation: aetherRipple .48s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes aetherRipple {
+  to { transform: translate(-50%, -50%) scale(7); opacity: 0; }
+}
+button, .np-chip, .nova-mem-row {
+  transition: transform .12s cubic-bezier(.22,1,.36,1), opacity .15s ease;
+}
+button:active, .np-chip:active, .nova-mem-row:active {
+  transform: scale(.95);
+}
