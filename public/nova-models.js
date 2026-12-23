@@ -8,23 +8,38 @@
     'openai/gpt-oss-20b': { name: 'Aether Turbo Mini', desc: 'Lightning-fast lightweight everyday chat.' }
   };
   const DEFAULT_MODEL = 'gemini-3.8-flash';
-  const FALLBACK_MODEL = 'openai/gpt-oss-120b';
+  const FALLBACK_CHAIN = [
+    'gemini-3.8-flash',
+    'openai/gpt-oss-120b',
+    'openai/gpt-oss-20b',
+    'gemini-4-carbon'
+  ];
 
   function toast(msg) {
     let el = document.getElementById('novaFallbackToast');
     if (!el) {
       el = document.createElement('div');
       el.id = 'novaFallbackToast';
-      el.style.cssText = 'position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#11131a;color:#e0e7ff;border:1px solid rgba(129,140,248,.45);padding:7px 14px;border-radius:999px;font-size:12px;font-weight:600;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transition:opacity .2s;pointer-events:none;';
+      el.style.cssText = 'position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#11131a;color:#e0e7ff;border:1px solid rgba(129,140,248,.45);padding:7px 14px;border-radius:999px;font-size:12px;font-weight:600;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;';
       document.body.appendChild(el);
     }
     el.textContent = msg;
     el.style.opacity = '1';
     clearTimeout(el._t);
-    el._t = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+    el._t = setTimeout(() => { el.style.opacity = '0'; }, 2600);
   }
 
-  // 1. Auto-Fallback interceptor on POST /api/chat
+  async function isDailyLimit429(res) {
+    if (res.status !== 429) return false;
+    try {
+      const clone = await res.clone().json();
+      return Boolean(clone && /daily.*limit/i.test(String(clone.error || '')));
+    } catch {
+      return false;
+    }
+  }
+
+  // Multi-model resilient Auto-Fallback Chain on POST /api/chat
   const origFetch = window.fetch.bind(window);
   window.fetch = async function (input, init) {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
@@ -36,37 +51,37 @@
     let parsed = null;
     try { parsed = JSON.parse(init.body); } catch { /* leave untouched */ }
 
-    const res = await origFetch(input, init);
-    if (res.ok || !parsed || parsed.model === FALLBACK_MODEL) return res;
+    const firstRes = await origFetch(input, init);
+    if (firstRes.ok || !parsed) return firstRes;
+    if (await isDailyLimit429(firstRes)) return firstRes;
 
-    // Do NOT bypass daily guest limits
-    if (res.status === 429) {
+    const tried = new Set([parsed.model]);
+    let lastRes = firstRes;
+
+    for (const candidate of FALLBACK_CHAIN) {
+      if (tried.has(candidate)) continue;
+      tried.add(candidate);
       try {
-        const clone = await res.clone().json();
-        if (clone && /daily.*limit/i.test(String(clone.error || ''))) return res;
-      } catch { /* fall through to fallback */ }
-    }
-
-    // Retry seamlessly on Aether Turbo Max (Groq)
-    try {
-      const retryBody = Object.assign({}, parsed, { model: FALLBACK_MODEL });
-      const retryRes = await origFetch(input, Object.assign({}, init, { body: JSON.stringify(retryBody) }));
-      if (retryRes.ok) {
-        toast('⚡ Auto-switched to Aether Turbo Max');
-        return retryRes;
+        const retryBody = Object.assign({}, parsed, { model: candidate });
+        const retryRes = await origFetch(input, Object.assign({}, init, { body: JSON.stringify(retryBody) }));
+        if (retryRes.ok) {
+          const label = KEEP_MODELS[candidate]?.name || candidate;
+          toast(`⚡ Auto-switched to ${label}`);
+          return retryRes;
+        }
+        if (await isDailyLimit429(retryRes)) return retryRes;
+        lastRes = retryRes;
+      } catch {
+        // Try next model in chain
       }
-    } catch {
-      // Return original response if fallback also fails
     }
-    return res;
+    return lastRes;
   };
 
-  // 2. Clean 4-model dropdown & label rebrand (safe interval, no MutationObserver freeze)
   function applyLineup() {
     const sel = document.getElementById('modelSelect');
     if (sel) {
-      const opts = Array.from(sel.options);
-      opts.forEach((opt) => {
+      Array.from(sel.options).forEach((opt) => {
         const meta = KEEP_MODELS[opt.value];
         if (meta) {
           if (opt.textContent !== meta.name) opt.textContent = meta.name;
@@ -90,15 +105,13 @@
 
     const pill = document.getElementById('activeModelLabel');
     if (pill && typeof state !== 'undefined' && state?.settings?.model) {
-      if (!KEEP_MODELS[state.settings.model]) {
-        state.settings.model = DEFAULT_MODEL;
-      }
+      if (!KEEP_MODELS[state.settings.model]) state.settings.model = DEFAULT_MODEL;
       const meta = KEEP_MODELS[state.settings.model];
       if (meta && pill.textContent !== meta.name) pill.textContent = meta.name;
     }
 
     document.querySelectorAll('label[for="modelSelect"]').forEach((lbl) => {
-      if (/Gemini/i.test(lbl.textContent)) lbl.textContent = 'Aether Model';
+      if (/Gemini|NOVA/i.test(lbl.textContent)) lbl.textContent = 'Aether Model';
     });
 
     if (typeof state !== 'undefined' && Array.isArray(state.models)) {
@@ -112,9 +125,10 @@
   }
 
   function init() {
-    applyLineup();
-    setTimeout(applyLineup, 500);
-    setInterval(applyLineup, 1500);
+    setTimeout(() => {
+      applyLineup();
+      setInterval(applyLineup, 2000);
+    }, 1800);
   }
 
   if (document.readyState === 'loading') {
