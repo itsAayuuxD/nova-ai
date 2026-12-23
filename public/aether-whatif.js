@@ -80,7 +80,7 @@
       body: JSON.stringify({
         model: 'gemini-3.8-flash',
         systemInstruction: 'Return ONLY valid JSON with keys: best, likely, risk, move. Each value is 1-2 crisp sentences. No markdown fences, no emojis.',
-        messages: [{ role: 'user', content: prompt }]
+        contents: [{ role: 'user', parts: [{ text: prompt }] }]
       })
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);

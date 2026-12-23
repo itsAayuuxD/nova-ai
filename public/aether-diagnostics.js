@@ -147,7 +147,7 @@
       const { res, ms } = await timedFetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'gemini-3.8-flash', messages: [{ role: 'user', content: 'Reply with OK only.' }] })
+        body: JSON.stringify({ model: 'gemini-3.8-flash', contents: [{ role: 'user', parts: [{ text: 'Reply with OK only.' }] }] })
       });
       row.badge = res.ok ? `${ms} ms` : `HTTP ${res.status}`;
       row.state = res.ok ? 'ok' : 'bad';

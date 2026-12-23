@@ -120,7 +120,7 @@
       body: JSON.stringify({
         model,
         systemInstruction: system,
-        messages: [{ role: 'user', content: prompt }]
+        contents: [{ role: 'user', parts: [{ text: prompt }] }]
       })
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);

@@ -103,7 +103,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model,
-          messages: [{ role: 'user', content: prompt }],
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
           systemInstruction: 'Reply clearly and concisely.'
         })
       });
