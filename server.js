@@ -504,7 +504,7 @@ app.get('/api/image', async (req, res) => {
     }
 
     try {
-      const tryModels=[...new Set([model,"gemini-flash-latest","gemini-3.5-flash-lite","gemini-3.8-flash","gemini-4-hydrogen"])];let responseStream,lastErr;for(const m of tryModels.filter(x=>!ALLOWED_MODELS.some(am=>am.id===x&&am.provider==='groq'))){try{responseStream=await ai.models.generateContentStream({model:m,contents,config:{systemInstruction,temperature}});break;}catch(e){lastErr=e;if(e?.status!==503&&e?.status!==404)throw e;}}if(!responseStream)throw lastErr;
+      const tryModels=[...new Set([model,"gemini-flash-latest","gemini-3.5-flash-lite","gemini-3.8-flash","gemini-4-hydrogen"])];let responseStream,lastErr;for(const m of tryModels.filter(x=>!ALLOWED_MODELS.some(am=>am.id===x&&am.provider==='groq'))){try{const wantWeb=req.headers["x-aether-web"]==="1";const baseCfg={systemInstruction,temperature};try{responseStream=await ai.models.generateContentStream({model:m,contents,config:wantWeb?{...baseCfg,tools:[{googleSearch:{}}]}:baseCfg});}catch(we){if(wantWeb){responseStream=await ai.models.generateContentStream({model:m,contents,config:baseCfg});}else{throw we;}}break;}catch(e){lastErr=e;if(e?.status!==503&&e?.status!==404)throw e;}}if(!responseStream)throw lastErr;
 
       let fullText = '';
       for await (const chunk of responseStream) {
