@@ -13,7 +13,7 @@
   />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#07080d" />
-  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/svg+xml" href="/aether-logo.svg">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.min.css" />
   <link rel="stylesheet" href="/katex/katex.min.css" />
   <link rel="stylesheet" href="/style.css" />
@@ -27,22 +27,7 @@
       <div class="shockwave sw-2"></div>
       <div class="splash-orb"></div>
       <div class="splash-emblem-wrap">
-        <svg class="splash-emblem" viewBox="0 0 100 100" fill="none">
-          <defs>
-            <linearGradient id="epicGrad" x1="12" y1="12" x2="88" y2="88" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#9B7CFF"/>
-              <stop offset="50%" stop-color="#45C2FF"/>
-              <stop offset="100%" stop-color="#FF5EB3"/>
-            </linearGradient>
-            <filter id="epicGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="4.5" result="b"/>
-              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
-          <rect class="ep-frame" x="12" y="12" width="76" height="76" rx="22" stroke="url(#epicGrad)" stroke-width="2" fill="rgba(10,12,24,0.62)" pathLength="100"/>
-          <path class="ep-star" filter="url(#epicGlow)" d="M50 23L55.6 44.4L77 50L55.6 55.6L50 77L44.4 55.6L23 50L44.4 44.4L50 23Z" fill="url(#epicGrad)"/>
-          <circle class="ep-core-dot" cx="50" cy="50" r="4" fill="#FFFFFF"/>
-        </svg>
+        <img class="splash-emblem" src="/aether-logo.svg" alt="Aether AI Logo" width="84" height="84" style="border-radius:20px;box-shadow:0 0 38px rgba(99,102,241,.48)">
       </div>
       <div class="epic-word" aria-label="Aether"><span>A</span><span>E</span><span>T</span><span>H</span><span>E</span><span>R</span></div>
       <div class="epic-tag">CREATED BY AAYUXD</div>
