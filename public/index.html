@@ -1,234 +1,160 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Aether AI by Aayuxd — One AI. Every Capability.</title>
-  <meta name="description" content="Aether AI by Aayuxd — an ultra-fast independent AI workspace with Live Voice, Dual-Brain Compare, Live Playable Apps, Interactive Quizzes, Web Search, Image Generation, and Cloud Sync.">
-  <link rel="icon" type="image/png" sizes="192x192" href="/aether-192.png?v=2">
-  <link rel="icon" type="image/png" sizes="512x512" href="/aether-512.png?v=2">
-  <link rel="apple-touch-icon" href="/aether-192.png?v=2">
-  <meta property="og:title" content="Aether AI by Aayuxd">
-  <meta property="og:description" content="Live Voice, Dual-Brain Compare, Live Sandboxes, Quizzes, Web Search & Passwordless Cloud Sync.">
-  <meta property="og:image" content="https://nova-ai-6c4s.onrender.com/aether-512.png?v=2">
-  <meta name="theme-color" content="#04060d">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Aether AI by Aayuxd</title>
+  <meta name="description" content="Aether AI by Aayuxd — One intelligent AI assistant across Android, iPhone, and Desktop with Live Voice, Dual-Brain Compare, Council, and Cloud Sync." />
+  <link rel="icon" type="image/png" sizes="192x192" href="/aether-192.png?v=2" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/aether-512.png?v=2" />
+  <link rel="apple-touch-icon" href="/aether-192.png?v=2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aether AI" />
+  <script>
+    if (location.hash.includes('access_token=') || location.search.includes('code=')) {
+      location.replace('/chat.html' + location.search + location.hash);
+    }
+  </script>
   <style>
-    :root{
-      --bg:#04060d;--surface:rgba(255,255,255,.04);--line:rgba(255,255,255,.1);
-      --text:#f8fafc;--muted:#94a3b8;--accent:#6366f1;--cyan:#22d3ee;--violet:#a855f7;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; height: 100%; overflow: hidden;
+      background: #06071c; color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
     }
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    html{scroll-behavior:smooth}
-    body{
-      margin:0;background:radial-gradient(ellipse 90% 50% at 50% -10%,rgba(99,102,241,.22),transparent 60%),var(--bg);
-      color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;
-      line-height:1.6;overflow-x:hidden;
+    .screen {
+      position: relative; height: 100dvh; width: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: max(48px, env(safe-area-inset-top)) 24px max(34px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(85% 52% at 50% 28%, rgba(88, 70, 214, 0.42), transparent 70%),
+        radial-gradient(70% 42% at 50% 62%, rgba(168, 85, 247, 0.24), transparent 72%),
+        linear-gradient(180deg, #090b34 0%, #0d0f3d 44%, #07061e 100%);
+      overflow: hidden;
     }
-    a{color:inherit;text-decoration:none}
-    .wrap{width:min(1120px,92vw);margin:0 auto}
+    .hero {
+      position: relative; z-index: 2;
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      margin-top: -24px;
+    }
+    /* Luminous Pink-Violet-Cyan Orb */
+    .orb {
+      position: relative; width: 158px; height: 158px; border-radius: 999px;
+      margin-bottom: 34px;
+      background:
+        radial-gradient(circle at 32% 30%, #f472b6 0%, #9333ea 38%, #1e1b6e 72%, #0b0d2c 100%);
+      box-shadow:
+        0 0 65px rgba(168, 85, 247, 0.55),
+        0 0 110px rgba(56, 189, 248, 0.30),
+        inset -16px -18px 36px rgba(14, 165, 233, 0.35),
+        inset 14px 12px 30px rgba(244, 114, 182, 0.55);
+      animation: floatOrb 6s ease-in-out infinite;
+    }
+    .orb::before, .orb::after {
+      content: ""; position: absolute; inset: -6px; border-radius: 999px;
+      border: 1.5px solid rgba(103, 232, 249, 0.45);
+      transform: rotateX(68deg) rotateY(18deg);
+      animation: ringSpin 9s linear infinite;
+    }
+    .orb::after {
+      inset: -11px;
+      border-color: rgba(232, 121, 249, 0.38);
+      transform: rotateX(72deg) rotateY(-24deg);
+      animation: ringSpinRev 12s linear infinite;
+    }
+    @keyframes floatOrb { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    @keyframes ringSpin { to { transform: rotateX(68deg) rotateY(18deg) rotateZ(360deg); } }
+    @keyframes ringSpinRev { to { transform: rotateX(72deg) rotateY(-24deg) rotateZ(-360deg); } }
 
-    /* Glass Navbar */
-    nav{
-      position:sticky;top:0;z-index:50;
-      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-      background:rgba(4,6,13,.72);border-bottom:1px solid var(--line);
+    .brand {
+      margin: 0; font-size: clamp(44px, 12vw, 60px); font-weight: 700;
+      letter-spacing: -0.03em; line-height: 1;
+      background: linear-gradient(90deg, #93c5fd 0%, #a78bfa 52%, #c084fc 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .nav-in{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
-    .brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.02em}
-    .brand img{width:30px;height:30px;border-radius:8px;box-shadow:0 0 18px rgba(99,102,241,.45)}
-    .nav-links{display:flex;align-items:center;gap:18px;font-size:13px;color:var(--muted)}
-    .nav-links a:hover{color:#fff}
-    @media(max-width:640px){.nav-links a.hide-m{display:none}}
-    .btn{
-      display:inline-flex;align-items:center;justify-content:center;gap:8px;
-      padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:600;
-      border:1px solid var(--line);background:var(--surface);color:#fff;
-      cursor:pointer;transition:transform .15s,border-color .2s,box-shadow .2s;
+    .byline {
+      margin-top: 10px; font-size: 13px; letter-spacing: 0.14em;
+      text-transform: uppercase; color: rgba(199, 210, 254, 0.62);
     }
-    .btn:active{transform:scale(.96)}
-    .btn.primary{
-      background:linear-gradient(135deg,#6366f1,#0891b2);border-color:transparent;
-      box-shadow:0 10px 30px rgba(99,102,241,.38);
-    }
-    .btn.primary:hover{box-shadow:0 14px 36px rgba(56,189,248,.48);transform:translateY(-1px)}
-    .btn.sm{padding:8px 14px;font-size:12.5px}
 
-    /* Hero */
-    .hero{text-align:center;padding:64px 0 54px;position:relative}
-    .hero-logo-wrap{position:relative;display:inline-flex;margin-bottom:22px}
-    .hero-glow{
-      position:absolute;inset:-26px;border-radius:50%;filter:blur(42px);
-      background:radial-gradient(circle,rgba(34,211,238,.45),rgba(168,85,247,.32),transparent 70%);
-      opacity:.75;pointer-events:none;
+    /* Sweeping Aurora Wave */
+    .wave {
+      position: absolute; left: 0; right: 0; bottom: 20%; width: 100%; height: 180px;
+      z-index: 1; pointer-events: none; opacity: 0.85;
     }
-    .hero-logo{
-      position:relative;width:96px;height:96px;border-radius:24px;
-      box-shadow:0 20px 60px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.12);
-    }
-    .pill{
-      display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
-      border:1px solid rgba(129,140,248,.32);background:rgba(99,102,241,.12);
-      color:#c7d2fe;font-size:12px;font-weight:600;margin-bottom:18px;
-    }
-    .dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399}
-    h1{
-      margin:0 auto 16px;max-width:780px;font-size:clamp(34px,6vw,60px);
-      line-height:1.06;letter-spacing:-.03em;font-weight:800;
-    }
-    .grad{
-      background:linear-gradient(110deg,#67e8f9 0%,#a5b4fc 50%,#e879f9 100%);
-      -webkit-background-clip:text;background-clip:text;color:transparent;
-    }
-    .sub{
-      margin:0 auto 30px;max-width:600px;color:var(--muted);
-      font-size:clamp(15px,2.2vw,18px);
-    }
-    .cta-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 
-    /* Section Header */
-    section{padding:52px 0}
-    .sec-head{text-align:center;margin-bottom:34px}
-    .sec-head h2{margin:0 0 8px;font-size:clamp(24px,4vw,36px);letter-spacing:-.02em}
-    .sec-head p{margin:0;color:var(--muted);font-size:15px}
-
-    /* Bento Grid */
-    .bento{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-    .card{
-      padding:22px;border-radius:20px;background:var(--surface);border:1px solid var(--line);
-      transition:border-color .2s,transform .2s;
+    /* Bottom Glass Action Pills */
+    .actions {
+      position: relative; z-index: 2;
+      width: 100%; max-width: 390px;
+      display: flex; flex-direction: column; gap: 12px;
     }
-    .card:hover{border-color:rgba(129,140,248,.42);transform:translateY(-2px)}
-    .card-ico{
-      width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;
-      background:rgba(99,102,241,.15);border:1px solid rgba(129,140,248,.28);font-size:19px;margin-bottom:14px;
+    .pill {
+      width: 100%; height: 52px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      text-decoration: none; color: #f8fafc; font-size: 15px; font-weight: 500;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
     }
-    .card h3{margin:0 0 6px;font-size:16.5px}
-    .card p{margin:0;color:var(--muted);font-size:13.5px}
-
-    /* Model Strip */
-    .models{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-    .m-card{padding:18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
-    .m-card b{display:block;font-size:15px;margin-bottom:4px}
-    .m-card small{color:#7dd3fc;font-size:11.5px;font-weight:600}
-    .m-card p{margin:8px 0 0;color:var(--muted);font-size:13px}
-
-    /* Bottom CTA */
-    .cta-box{
-      text-align:center;padding:44px 24px;border-radius:26px;
-      border:1px solid rgba(129,140,248,.32);
-      background:linear-gradient(145deg,rgba(99,102,241,.16),rgba(8,145,178,.1),rgba(4,6,13,.9));
+    .pill:hover, .pill:active {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(196, 181, 253, 0.65);
+      transform: scale(0.98);
     }
-    .cta-box h2{margin:0 0 10px;font-size:clamp(24px,4vw,34px)}
-    .cta-box p{margin:0 auto 24px;max-width:480px;color:var(--muted);font-size:14.5px}
-
-    footer{
-      border-top:1px solid var(--line);padding:26px 0 40px;margin-top:40px;
-      display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
-      color:var(--muted);font-size:13px;
+    .pill.primary {
+      background: linear-gradient(135deg, rgba(129,140,248,0.28), rgba(192,132,252,0.24));
+      border-color: rgba(196, 181, 253, 0.52);
     }
+    .legal {
+      margin-top: 10px; text-align: center; font-size: 11.5px;
+      color: rgba(148, 163, 184, 0.72);
+    }
+    .legal a { color: rgba(199, 210, 254, 0.78); text-decoration: none; margin: 0 6px; }
   </style>
-<script>if(location.hash.includes('access_token=')||location.search.includes('code=')){location.replace('/chat.html'+location.search+location.hash);}</script>
 </head>
 <body>
-  <nav>
-    <div class="wrap nav-in">
-      <a class="brand" href="/website.html">
-        <img src="/aether-192.png?v=2" alt="Aether AI">
-        <span>Aether AI</span>
+  <main class="screen">
+    <div class="hero">
+      <div class="orb" aria-hidden="true"></div>
+      <h1 class="brand">Aether</h1>
+      <div class="byline">by Aayuxd</div>
+    </div>
+
+    <svg class="wave" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="w1" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.1"/>
+          <stop offset="50%" stop-color="#c084fc" stop-opacity="0.75"/>
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1"/>
+        </linearGradient>
+        <linearGradient id="w2" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#6366f1" stop-opacity="0.08"/>
+          <stop offset="50%" stop-color="#f472b6" stop-opacity="0.52"/>
+          <stop offset="100%" stop-color="#818cf8" stop-opacity="0.08"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,120 C240,40 480,200 760,110 C1020,30 1240,170 1440,95" fill="none" stroke="url(#w1)" stroke-width="4" />
+      <path d="M0,145 C280,190 520,35 820,130 C1100,210 1280,65 1440,130" fill="none" stroke="url(#w2)" stroke-width="3" />
+      <path d="M0,165 C220,90 460,210 740,140 C1000,70 1220,195 1440,145" fill="none" stroke="url(#w1)" stroke-width="1.8" opacity="0.55" />
+    </svg>
+
+    <div class="actions">
+      <a class="pill primary" href="/chat.html?sync=1">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" opacity="0"/><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M22 7l-10 6L2 7"/></svg>
+        Continue with Cloud Sync
       </a>
-      <div class="nav-links">
-        <a class="hide-m" href="#features">Features</a>
-        <a class="hide-m" href="#models">Models</a>
-        <a class="btn sm" href="/chat.html?sync=1">Sign In</a>
-        <a class="btn primary sm" href="/chat.html">Open App</a>
+      <a class="pill" href="/chat.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Continue as Guest
+      </a>
+      <div class="legal">
+        <a href="/privacy.html">Privacy</a>&middot;<a href="/terms.html">Terms</a>&middot;<a href="/legal.html">Legal Help</a>
       </div>
     </div>
-  </nav>
-
-  <main class="wrap">
-    <header class="hero">
-      <div class="hero-logo-wrap">
-        <div class="hero-glow"></div>
-        <img class="hero-logo" src="/aether-512.png?v=2" alt="Aether AI Logo">
-      </div>
-      <div><span class="pill"><span class="dot"></span> Live &middot; Independent AI by Aayuxd</span></div>
-      <h1>One Intelligence.<br><span class="grad">Built to Do Everything.</span></h1>
-      <p class="sub">Chat, speak hands-free, compare two AI brains side-by-side, build playable apps right inside chat, search the live web, and sync seamlessly across every device.</p>
-      <div class="cta-row">
-        <a class="btn primary" href="/chat.html?sync=1">Sign In &amp; Cloud Sync</a>
-        <a class="btn" href="/chat.html">Continue as Guest &rarr;</a>
-      </div>
-    </header>
-
-    <section id="features">
-      <div class="sec-head">
-        <h2>Everything Others Charge $20/mo For</h2>
-        <p>Fast, clean, and thoughtfully organized on mobile and desktop.</p>
-      </div>
-      <div class="bento">
-        <div class="card">
-          <div class="card-ico">🎙️</div>
-          <h3>Live Voice 2.5 Aurora</h3>
-          <p>Talk naturally in English or Hinglish with an animated fluid aurora orb, live waveform, and tap-to-interrupt replies.</p>
-        </div>
-        <div class="card">
-          <div class="card-ico">⚡</div>
-          <h3>Dual-Brain Compare</h3>
-          <p>Ask one prompt and race Gemini against Groq side-by-side in real time with live latency timers.</p>
-        </div>
-        <div class="card">
-          <div class="card-ico">🎮</div>
-          <h3>Live Playable Apps</h3>
-          <p>Generated HTML &amp; SVG games, calculators, and mini-apps auto-render live inside your chat — zero downloads.</p>
-        </div>
-        <div class="card">
-          <div class="card-ico">🌐</div>
-          <h3>Real-Time Web Search</h3>
-          <p>Toggle live Google Search grounding whenever you need fresh news, scores, or current facts.</p>
-        </div>
-        <div class="card">
-          <div class="card-ico">📝</div>
-          <h3>Quizzes, Hints &amp; PDFs</h3>
-          <p>Turn any topic into an interactive MCQ quiz with hints, scoring, and one-tap formatted PDF export.</p>
-        </div>
-        <div class="card">
-          <div class="card-ico">☁️</div>
-          <h3>Passwordless Cloud Sync</h3>
-          <p>No passwords to forget — one-tap email login backs up your chats, settings, and memories securely.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="models">
-      <div class="sec-head">
-        <h2>4-Model Smart Auto-Fallback</h2>
-        <p>If one model hiccups, Aether automatically hops to the next so you never hit a dead end.</p>
-      </div>
-      <div class="models">
-        <div class="m-card"><b>Aether 1.5 Flash</b><small>DEFAULT &middot; BALANCED</small><p>Fast, accurate everyday intelligence for chat, writing, and vision.</p></div>
-        <div class="m-card"><b>Aether Turbo Max</b><small>GROQ 120B &middot; ULTRA FAST</small><p>Blazing speed for coding, brainstorming, and instant fallback.</p></div>
-        <div class="m-card"><b>Aether 3.0 Ultra</b><small>DEEP REASONING</small><p>Built for complex math, architecture, and multi-step logic.</p></div>
-        <div class="m-card"><b>Aether Turbo Mini</b><small>LIGHTWEIGHT</small><p>Near-instant responses for quick lookups and prompt polishing.</p></div>
-      </div>
-    </section>
-
-    <section>
-      <div class="cta-box">
-        <h2>Ready to try <span class="grad">Aether AI</span>?</h2>
-        <p>Sign in with a 1-tap email link to keep your chats &amp; library backed up forever, or jump straight in as a guest.</p>
-        <div class="cta-row">
-          <a class="btn primary" href="/chat.html?sync=1">Start with Cloud Sync</a>
-          <a class="btn" href="/chat.html">Open Chat Directly</a>
-        </div>
-      </div>
-    </section>
   </main>
-
-  <footer class="wrap">
-    <span>&copy; 2026 Aether AI &middot; Built by <strong>Aayuxd</strong></span>
-    <span><a href="/chat.html?sync=1">Cloud Sync</a> &nbsp;&middot;&nbsp; <a href="/chat.html">Launch App</a></span>
-  <div style="margin-top:8px;font-size:12px"><a href="/privacy.html" style="color:#94a3b8;text-decoration:none">Privacy</a> &middot; <a href="/terms.html" style="color:#94a3b8;text-decoration:none">Terms</a> &middot; <a href="/legal.html" style="color:#94a3b8;text-decoration:none">Legal Help</a></div></footer>
-<script src="/aether-devices.js?v=1" defer></script>
-<script src="/aether-no-emoji.js?v=1" defer></script>
+  <script src="/aether-devices.js?v=1" defer></script>
 </body>
 </html>
