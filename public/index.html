@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Aether AI" />
   <script>
+    if (!location.search.includes('landing=1') && localStorage.getItem('aether_entered') === '1') { location.replace('/chat.html' + location.search + location.hash); }
     if (location.hash.includes('access_token=') || location.search.includes('code=')) {
       location.replace('/chat.html' + location.search + location.hash);
     }
@@ -156,5 +157,6 @@
     </div>
   </main>
   <script src="/aether-devices.js?v=1" defer></script>
+<script>document.querySelectorAll('.pill').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('aether_entered','1')}catch{}}));</script>
 </body>
 </html>
