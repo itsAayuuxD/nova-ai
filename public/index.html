@@ -12,9 +12,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Aether AI" />
   <script>
-    if (!location.search.includes('landing=1') && localStorage.getItem('aether_entered') === '1') { location.replace('/chat.html' + location.search + location.hash); }
+    if (!location.search.includes('landing=1') && localStorage.getItem('aether_entered') === '1') { location.replace('/aether-app.html' + location.search + location.hash); }
     if (location.hash.includes('access_token=') || location.search.includes('code=')) {
-      location.replace('/chat.html' + location.search + location.hash);
+      location.replace('/aether-app.html' + location.search + location.hash);
     }
   </script>
   <style>
@@ -143,11 +143,11 @@
     </svg>
 
     <div class="actions">
-      <a class="pill primary" href="/chat.html?sync=1">
+      <a class="pill primary" href="/aether-app.html?sync=1">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" opacity="0"/><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M22 7l-10 6L2 7"/></svg>
         Continue with Cloud Sync
       </a>
-      <a class="pill" href="/chat.html">
+      <a class="pill" href="/aether-app.html">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         Continue as Guest
       </a>

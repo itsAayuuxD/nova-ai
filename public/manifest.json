@@ -3,7 +3,7 @@
   "name": "Aether AI by Aayuxd",
   "short_name": "Aether",
   "description": "An independent AI assistant created by Aayuxd, powered by Google Gemini.",
-  "start_url": "/chat.html",
+  "start_url": "/aether-app.html",
   "scope": "/",
   "display": "standalone",
   "background_color": "#05070e",
