@@ -206,7 +206,7 @@
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'openai/gpt-oss-120b', systemInstruction: sys, contents: [{ role: 'user', parts: [{ text: userText }] }] })
+        body: JSON.stringify({ model: 'openai/gpt-oss-120b', systemInstruction: sys, message: userText })
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const raw = await res.text();

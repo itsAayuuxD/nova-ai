@@ -260,7 +260,7 @@
       return d;
     };
 
-    async function callChat(contents, startModel) {
+    async function callChat(messageText, priorHistory, startModel) {
       const order = [startModel, ...FALLBACK.filter(m => m !== startModel)];
       const headers = { 'Content-Type': 'application/json' };
       if (webOn) headers['x-aether-web'] = '1';
@@ -269,7 +269,7 @@
         try {
           const res = await fetch('/api/chat', {
             method: 'POST', headers,
-            body: JSON.stringify({ model, systemInstruction: SYS, contents })
+            body: JSON.stringify({ model, systemInstruction: SYS, message: messageText, history: priorHistory })
           });
           if (!res.ok) { lastErr = `HTTP ${res.status}`; continue; }
           const raw = await res.text();
@@ -300,7 +300,7 @@
       history.push({ role: 'user', parts: [{ text }] });
       const aiBubble = addBubble('a', 'Thinking...');
       try {
-        const reply = await callChat(history.slice(-12), modelSel.value);
+        const reply = await callChat(text, history.slice(0, -1).slice(-10).map(m => ({ role: m.role, content: m.parts[0].text })), modelSel.value);
         aiBubble.textContent = reply;
         history.push({ role: 'model', parts: [{ text: reply }] });
         saveHist();
