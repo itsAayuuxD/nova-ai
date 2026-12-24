@@ -5,16 +5,14 @@
     'gemini-3.8-flash': { name: 'Aether 1.5 Flash', desc: 'Fast, smart all-round default model.' },
     'openai/gpt-oss-120b': { name: 'Aether Turbo Max', desc: 'Ultra-fast 120B engine for code & instant replies.' },
     'gemini-4-carbon': { name: 'Aether 3.0 Ultra', desc: 'Deep thinking for complex math, logic & architecture.' },
-    'openai/gpt-oss-20b': { name: 'Aether Turbo Mini', desc: 'Lightning-fast lightweight everyday chat.' },
-    'gemini-3.5-flash-lite': { name: 'Aether Lite', desc: 'Fast lightweight Gemini model for quick replies.' }
+    'openai/gpt-oss-20b': { name: 'Aether Turbo Mini', desc: 'Lightning-fast lightweight everyday chat.' }
   };
   const DEFAULT_MODEL = 'gemini-3.8-flash';
   const FALLBACK_CHAIN = [
     'gemini-3.8-flash',
     'openai/gpt-oss-120b',
     'openai/gpt-oss-20b',
-    'gemini-4-carbon',
-    'gemini-3.5-flash-lite'
+    'gemini-4-carbon'
   ];
 
   function toast(msg) {
