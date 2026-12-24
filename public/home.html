@@ -146,9 +146,9 @@
       </div>
       <div class="comp-tools">
         <a class="tool-chip sq" href="/chat.html" aria-label="New">+</a>
-        <a class="tool-chip" href="/chat.html">Write</a>
-        <a class="tool-chip" href="/chat.html">Search</a>
-        <a class="tool-chip sq mic" href="/chat.html" aria-label="Voice">
+        <a class="tool-chip" href="/chat.html?q=Write%20">Write</a>
+        <a class="tool-chip" href="/chat.html?mode=research">Search</a>
+        <a class="tool-chip sq mic" href="/chat.html?open=voice" aria-label="Voice">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
         </a>
       </div>
@@ -156,22 +156,22 @@
 
     <div class="cards-wrap">
       <div class="cards">
-        <a class="f-card" href="/chat.html">
+        <a class="f-card" href="/chat.html?mode=research">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <b>Research</b>
           <p>Analyze ideas and get clear answers fast</p>
         </a>
-        <a class="f-card" href="/chat.html">
+        <a class="f-card" href="/chat.html?q=Generate%20an%20image%20of%20">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
           <b>Visualise</b>
           <p>Generate and preview visuals in seconds</p>
         </a>
-        <a class="f-card" href="/chat.html">
+        <a class="f-card" href="/chat.html?open=council">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0abfc" stroke-width="1.9"><circle cx="12" cy="7" r="3"/><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/></svg>
           <b>Council</b>
           <p>Three independent minds, one verdict</p>
         </a>
-        <a class="f-card" href="/chat.html">
+        <a class="f-card" href="/chat.html?open=whatif">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="1.9"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15.5M8 16.2L16 7.8"/></svg>
           <b>What-If</b>
           <p>Simulate best, likely and risk outcomes</p>
@@ -211,7 +211,7 @@
     document.getElementById('homeForm').onsubmit = (e) => {
       e.preventDefault();
       const q = document.getElementById('homePrompt').value.trim();
-      location.href = q ? `/chat.html?q=${encodeURIComponent(q)}` : '/chat.html';
+      location.href = q ? `/chat.html?q=${encodeURIComponent(q)}&send=1` : '/chat.html';
     };
   </script>
 </body>
