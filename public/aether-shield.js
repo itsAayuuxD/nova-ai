@@ -18,7 +18,6 @@
 
   const CHAIN = [
     'openai/gpt-oss-120b',
-    'gemini-3.8-flash',
     'openai/gpt-oss-20b',
     'gemini-4-carbon'
   ];

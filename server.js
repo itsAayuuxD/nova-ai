@@ -11,7 +11,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
-const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+const DEFAULT_MODEL = process.env.DEFAULT_MODEL || 'openai/gpt-oss-120b';
 
 export const ALLOWED_MODELS = [
   {
