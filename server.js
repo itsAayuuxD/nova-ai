@@ -504,7 +504,25 @@ app.get('/api/image', async (req, res) => {
     }
 
     try {
-      const tryModels=[...new Set([model,"gemini-flash-latest","gemini-3.5-flash-lite","gemini-3.8-flash","gemini-4-hydrogen"])];let responseStream,lastErr;for(const m of tryModels.filter(x=>!ALLOWED_MODELS.some(am=>am.id===x&&am.provider==='groq'))){try{const wantWeb=req.headers["x-aether-web"]==="1";const baseCfg={systemInstruction,temperature};try{responseStream=await ai.models.generateContentStream({model:m,contents,config:wantWeb?{...baseCfg,tools:[{googleSearch:{}}]}:baseCfg});}catch(we){if(wantWeb){responseStream=await ai.models.generateContentStream({model:m,contents,config:baseCfg});}else{throw we;}}break;}catch(e){lastErr=e;if(e?.status!==503&&e?.status!==404)throw e;}}if(!responseStream)throw lastErr;
+      const tryModels=[...new Set([model,"gemini-flash-latest","gemini-3.5-flash-lite","gemini-3.8-flash","gemini-4-hydrogen"])];let responseStream,lastErr;for(const m of tryModels.filter(x=>!ALLOWED_MODELS.some(am=>am.id===x&&am.provider==='groq'))){try{const wantWeb=req.headers["x-aether-web"]==="1";const baseCfg={systemInstruction,temperature};try{responseStream=await ai.models.generateContentStream({model:m,contents,config:wantWeb?{...baseCfg,tools:[{googleSearch:{}}]}:baseCfg});}catch(we){if(wantWeb){responseStream=await ai.models.generateContentStream({model:m,contents,config:baseCfg});}else{throw we;}}break;}catch(e){lastErr=e;console.warn("[Aether] Gemini failed:",m,e?.status||e?.message);}}if(!responseStream){
+      const gKey=(process.env.GROQ_API_KEY||'').trim();
+      if(gKey){
+        const gMsgs=[];
+        if(systemInstruction)gMsgs.push({role:'system',content:systemInstruction});
+        for(const item of contents){const txt=(item.parts||[]).map(p=>p.text||'').join('\n').trim();if(txt)gMsgs.push({role:item.role==='model'?'assistant':'user',content:txt});}
+        for(const gm of ['openai/gpt-oss-120b','openai/gpt-oss-20b']){
+          try{
+            const gr=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+gKey,'Content-Type':'application/json'},body:JSON.stringify({model:gm,messages:gMsgs,temperature:temperature??0.7})});
+            if(gr.ok){
+              const gj=await gr.json();
+              const gt=gj.choices?.[0]?.message?.content||'';
+              if(gt){sendEvent({type:'chunk',text:gt});sendEvent({type:'done',model:gm});return res.end();}
+            }
+          }catch(ge){console.warn('[Aether] Groq rescue failed:',gm,ge?.message);}
+        }
+      }
+      throw lastErr||new Error('All AI models unavailable');
+    }
 
       let fullText = '';
       for await (const chunk of responseStream) {
