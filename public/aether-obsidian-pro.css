@@ -1,63 +1,168 @@
-/* Aether AI — Cosmic Obsidian Pro (non-destructive skin for /chat.html) */
+/* Aether AI — Cosmic Obsidian Pro v4 (exact /chat.html selectors) */
 :root {
   --ae-bg: #070711;
-  --ae-surface: rgba(255, 255, 255, 0.045);
-  --ae-border: rgba(167, 139, 250, 0.18);
+  --ae-bg-2: #0d0a1f;
+  --ae-glass: rgba(255, 255, 255, 0.048);
+  --ae-glass-hover: rgba(139, 92, 246, 0.14);
+  --ae-border: rgba(167, 139, 250, 0.2);
+  --ae-border-soft: rgba(255, 255, 255, 0.08);
   --ae-accent: #8b5cf6;
   --ae-accent-2: #6366f1;
-  --ae-glow: rgba(139, 92, 246, 0.36);
+  --ae-glow: rgba(139, 92, 246, 0.4);
   --ae-text: #f5f3ff;
-  --ae-muted: rgba(226, 222, 248, 0.68);
+  --ae-muted: rgba(226, 222, 248, 0.66);
 }
 
 html, body {
   background:
-    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(139, 92, 246, 0.24), transparent 68%),
-    radial-gradient(ellipse 60% 42% at 88% 18%, rgba(99, 102, 241, 0.16), transparent 65%),
+    radial-gradient(ellipse 95% 58% at 50% -12%, rgba(139, 92, 246, 0.28), transparent 68%),
+    radial-gradient(ellipse 65% 44% at 88% 18%, rgba(99, 102, 241, 0.18), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 10% 90%, rgba(139, 92, 246, 0.1), transparent 60%),
     linear-gradient(180deg, #0b091c 0%, #070711 58%, #05050b 100%) !important;
   background-attachment: fixed !important;
   color: var(--ae-text) !important;
 }
 
-header, .top-bar, .topbar, .app-header, nav {
-  background: rgba(7, 7, 17, 0.68) !important;
-  backdrop-filter: blur(18px) !important;
-  -webkit-backdrop-filter: blur(18px) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
-  padding-right: 52px;
+.app-shell, .main-area, #chatViewport, .chat-viewport {
+  background: transparent !important;
 }
 
-/* Composer & input surfaces */
-textarea, input[type="text"], input[type="search"] {
+/* Sidebar */
+#sidebar, .sidebar {
+  background: rgba(10, 9, 24, 0.94) !important;
+  backdrop-filter: blur(22px) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+  border-right: 1px solid var(--ae-border-soft) !important;
+}
+
+#newChatBtn, .new-chat-btn {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(99, 102, 241, 0.2)) !important;
+  border: 1px solid var(--ae-border) !important;
+  border-radius: 14px !important;
+  color: var(--ae-text) !important;
+  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.14) !important;
+}
+
+.history-item, #historyList button, #historyList a {
+  border-radius: 12px !important;
+  transition: background 0.16s ease, border-color 0.16s ease !important;
+}
+.history-item:hover, #historyList button:hover {
+  background: var(--ae-glass-hover) !important;
+}
+
+/* Topbar */
+header.topbar, .topbar {
+  background: rgba(7, 7, 17, 0.64) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  padding-right: 52px !important;
+}
+
+#modelPillBtn, .model-pill {
+  background: rgba(139, 92, 246, 0.16) !important;
+  border: 1px solid var(--ae-border) !important;
+  border-radius: 999px !important;
+  color: var(--ae-text) !important;
+  padding: 6px 14px !important;
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.18) !important;
+}
+
+.topbar .icon-btn, #openSidebarBtn, #closeSidebarBtn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 999px !important;
   color: var(--ae-text) !important;
 }
 
-form, .composer, .input-bar, .input-container, .chat-input-wrap {
-  background: rgba(18, 16, 36, 0.86) !important;
+/* Welcome Screen */
+#welcomeScreen, .welcome-screen {
+  padding-top: 28px !important;
+}
+
+.welcome-title {
+  letter-spacing: -0.03em !important;
+  font-weight: 600 !important;
+  color: var(--ae-text) !important;
+}
+
+.welcome-subtitle {
+  color: var(--ae-muted) !important;
+}
+
+/* Sleek 2x2 glass starter cards */
+.starter-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  max-width: 680px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.starter-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.025) 100%) !important;
+  border: 1px solid var(--ae-border-soft) !important;
+  border-radius: 16px !important;
+  color: var(--ae-text) !important;
+  padding: 14px 13px !important;
+  text-align: left !important;
+  line-height: 1.4 !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  transition: transform 0.16s ease, border-color 0.18s ease, background 0.18s ease !important;
+}
+
+.starter-pill:hover, .starter-pill:active {
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.18) 0%, rgba(255, 255, 255, 0.04) 100%) !important;
+  border-color: var(--ae-border) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Composer Dock */
+footer.composer-region, .composer-region {
+  background: linear-gradient(180deg, rgba(7, 7, 17, 0) 0%, rgba(7, 7, 17, 0.9) 42%, #05050b 100%) !important;
+  border-top: none !important;
+}
+
+#chatForm, .composer-box {
+  background: rgba(18, 16, 36, 0.88) !important;
   border: 1px solid var(--ae-border) !important;
   border-radius: 22px !important;
   backdrop-filter: blur(22px) !important;
   -webkit-backdrop-filter: blur(22px) !important;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 }
 
-/* Primary send / action accent */
-button[type="submit"], #send-btn, .send-btn, .ae-send {
+#chatForm:focus-within, .composer-box:focus-within {
+  border-color: rgba(167, 139, 250, 0.56) !important;
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.52), 0 0 0 3px rgba(139, 92, 246, 0.16) !important;
+}
+
+#messageInput {
+  color: var(--ae-text) !important;
+}
+
+#chatForm button[type="submit"], #sendBtn, .send-btn {
   background: linear-gradient(135deg, #c084fc 0%, var(--ae-accent) 52%, var(--ae-accent-2) 100%) !important;
   border: none !important;
-  box-shadow: 0 0 16px var(--ae-glow) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 18px var(--ae-glow) !important;
   color: #fff !important;
 }
 
-/* Sidebar / drawers / cards */
-aside, .sidebar, .drawer, .modal, .sheet, .card, .prompt-card, .suggestion-card {
-  background: rgba(14, 12, 30, 0.88) !important;
-  border-color: rgba(167, 139, 250, 0.16) !important;
-  backdrop-filter: blur(18px) !important;
-  -webkit-backdrop-filter: blur(18px) !important;
+@media (max-width: 480px) {
+  .starter-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .starter-pill {
+    padding: 12px 11px !important;
+    font-size: 13px !important;
+  }
 }
 
-/* Smooth glass scrollbars */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(167, 139, 250, 0.24); border-radius: 999px; }
