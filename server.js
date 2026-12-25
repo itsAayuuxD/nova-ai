@@ -584,7 +584,41 @@ if (!responseStream) {
       console.warn('[Aether] Groq fallback failed:', ge?.message || ge);
     }
   }
-  return _aeSendSafe('Both AI providers are temporarily busy. Please try again in a few seconds.', 'unavailable');
+  const _aeCfAcc = (process.env.CF_ACCOUNT_ID || '').trim();
+  const _aeCfTok = (process.env.CF_API_TOKEN || '').trim();
+  if (_aeCfAcc && _aeCfTok) {
+    try {
+      const _aeCfMsgs = [];
+      if (systemInstruction) _aeCfMsgs.push({ role: 'system', content: String(systemInstruction) });
+      if (Array.isArray(contents)) {
+        for (const c of contents) {
+          const role = c.role === 'model' ? 'assistant' : 'user';
+          const content = Array.isArray(c.parts) ? c.parts.map((p) => p.text || '').join('\n').trim() : String(c.text || '');
+          if (content) _aeCfMsgs.push({ role, content });
+        }
+      }
+      if (!_aeCfMsgs.some((x) => x.role === 'user')) {
+        _aeCfMsgs.push({ role: 'user', content: String(req.body?.message || 'Hello') });
+      }
+      const _aeCfRes = await fetch('https://api.cloudflare.com/client/v4/accounts/' + _aeCfAcc + '/ai/run/@cf/meta/llama-3.1-8b-instruct', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + _aeCfTok,
+          'Content-Type': 'application/json'
+        },
+        signal: AbortSignal.timeout(12000),
+        body: JSON.stringify({ messages: _aeCfMsgs })
+      });
+      if (!_aeCfRes.ok) throw new Error('Cloudflare HTTP ' + _aeCfRes.status);
+      const _aeCfJson = await _aeCfRes.json();
+      const _aeCfText = (_aeCfJson?.result?.response || '').trim();
+      if (_aeCfText) return _aeSendSafe(_aeCfText, 'cf-llama-3.1-8b');
+      throw new Error('Cloudflare returned empty response');
+    } catch (ce) {
+      console.warn('[Aether] Cloudflare fallback failed:', ce?.message || ce);
+    }
+  }
+  return _aeSendSafe('All AI providers are temporarily busy. Please try again in a few seconds.', 'unavailable');
 }
 if (!responseStream) {
       const gKey=(process.env.GROQ_API_KEY||'').trim();
