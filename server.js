@@ -47,7 +47,8 @@ export const ALLOWED_MODELS = [
     supportsImages: true
   },
   {
-    id: name: 'Gemini 3.8 Flash',
+    id: 'gemini-3.8-flash',
+    name: 'Gemini 3.8 Flash',
     description: 'High-speed conversational model optimized for low latency.',
     supportsImages: true
   },
