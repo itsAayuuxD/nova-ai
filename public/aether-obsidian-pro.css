@@ -286,3 +286,36 @@ footer.composer-region, .composer-region {
     0 0 85px rgba(139, 92, 246, 0.45),
     inset 0 0 28px rgba(233, 213, 255, 0.5) !important;
 }
+
+/* === v8: Un-clip top emblem + tighter mobile bento fit === */
+#welcomeScreen, .welcome-screen {
+  justify-content: flex-start !important;
+  padding-top: 22px !important;
+  padding-bottom: 12px !important;
+  gap: 12px !important;
+}
+.welcome-emblem {
+  margin-top: 4px !important;
+  margin-bottom: 2px !important;
+  transform: scale(0.92);
+}
+.welcome-title {
+  font-size: clamp(24px, 6.2vw, 34px) !important;
+  line-height: 1.16 !important;
+  margin: 0 !important;
+}
+.welcome-subtitle {
+  font-size: 13.5px !important;
+  line-height: 1.45 !important;
+  max-width: 340px !important;
+  margin: 0 auto 4px !important;
+}
+#welcomeScreen .starter-pill:first-child {
+  min-height: 142px !important;
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+}
+#welcomeScreen .starter-pill {
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+}
