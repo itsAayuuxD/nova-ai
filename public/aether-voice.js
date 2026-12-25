@@ -323,3 +323,39 @@ _injectRealOrbImg();
 
   window.AetherVoice = { open, close };
 })();
+
+/* === v10 CLEAN ORB: single top-layer spinning <img> === */
+(() => {
+  const s = document.createElement('style');
+  s.textContent = `
+    #ae-voice-ov .ae-v-orb { display: none !important; }
+    #ae-voice-ov .ae-v-orb-wrap { position: relative !important; width: 248px !important; height: 248px !important; display: grid !important; place-items: center !important; }
+    #ae-v10-orb {
+      position: relative !important;
+      z-index: 10 !important;
+      width: 214px !important;
+      height: 214px !important;
+      border-radius: 999px !important;
+      object-fit: cover !important;
+      display: block !important;
+      opacity: 1 !important;
+      box-shadow: 0 0 46px rgba(217,70,239,0.72), 0 0 90px rgba(139,92,246,0.45) !important;
+      animation: aeV10Spin 16s linear infinite, aeV10Glow 2.4s ease-in-out infinite !important;
+    }
+    #ae-voice-ov .ae-ribbon { z-index: 12 !important; pointer-events: none !important; }
+    @keyframes aeV10Spin { from { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.06); } to { transform: rotate(360deg) scale(1); } }
+    @keyframes aeV10Glow { 0%,100% { filter: brightness(1.02) saturate(1.1); } 50% { filter: brightness(1.28) saturate(1.3); } }
+  `;
+  document.head.appendChild(s);
+  const put = () => {
+    const wrap = document.querySelector('#ae-voice-ov .ae-v-orb-wrap');
+    if (!wrap || document.getElementById('ae-v10-orb')) return;
+    const im = document.createElement('img');
+    im.id = 'ae-v10-orb';
+    im.src = '/aether-voice-orb.png?v=10';
+    im.alt = 'Aether Voice Orb';
+    wrap.appendChild(im);
+  };
+  setInterval(put, 250);
+  put();
+})();
