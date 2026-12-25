@@ -1,99 +1,63 @@
-/* Aether Cosmic Violet Pro — Clean Flagship Chat Theme */
+/* Aether AI — Cosmic Obsidian Pro (non-destructive skin for /chat.html) */
 :root {
-  --ae-bg: #050312;
-  --ae-border: rgba(196, 181, 253, 0.14);
-  --ae-border-hi: rgba(192, 132, 252, 0.48);
+  --ae-bg: #070711;
+  --ae-surface: rgba(255, 255, 255, 0.045);
+  --ae-border: rgba(167, 139, 250, 0.18);
+  --ae-accent: #8b5cf6;
+  --ae-accent-2: #6366f1;
+  --ae-glow: rgba(139, 92, 246, 0.36);
   --ae-text: #f5f3ff;
-  --ae-grad: linear-gradient(135deg, #6366f1 0%, #a855f7 55%, #ec4899 100%);
-  --ae-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ae-muted: rgba(226, 222, 248, 0.68);
 }
 
 html, body {
-  background: var(--ae-bg) !important;
-  color: var(--ae-text) !important;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif !important;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Cosmic indigo-violet nebula backdrop */
-body::before {
-  content: "";
-  position: fixed;
-  inset: -15%;
-  z-index: 0;
-  pointer-events: none;
   background:
-    radial-gradient(56% 42% at 50% 0%, rgba(124, 58, 237, 0.28), transparent 72%),
-    radial-gradient(48% 36% at 88% 22%, rgba(217, 70, 239, 0.14), transparent 74%),
-    radial-gradient(54% 40% at 14% 88%, rgba(56, 189, 248, 0.12), transparent 75%),
-    linear-gradient(180deg, #090524 0%, #050312 60%, #03020a 100%);
+    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(139, 92, 246, 0.24), transparent 68%),
+    radial-gradient(ellipse 60% 42% at 88% 18%, rgba(99, 102, 241, 0.16), transparent 65%),
+    linear-gradient(180deg, #0b091c 0%, #070711 58%, #05050b 100%) !important;
+  background-attachment: fixed !important;
+  color: var(--ae-text) !important;
 }
 
-/* Clean, uncrowded top header bar — room for ⋯ on right */
-header, .app-header, .chat-header, .topbar {
-  background: rgba(7, 4, 24, 0.78) !important;
-  backdrop-filter: blur(16px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
-  border-bottom: 1px solid var(--ae-border) !important;
-  padding-right: 52px !important;
+header, .top-bar, .topbar, .app-header, nav {
+  background: rgba(7, 7, 17, 0.68) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  padding-right: 52px;
 }
 
-/* Hide crowded duplicate top-right icons (all available inside ⋯ & sidebar) */
-header button[title*="Theme" i],
-header button[aria-label*="Theme" i],
-header button[title*="Clear" i],
-header button[aria-label*="Clear" i],
-header #clearChatBtn,
-header #themeToggle,
-header #settingsBtn,
-.topbar button[title*="Clear" i],
-.topbar button[title*="Theme" i],
-.topbar #settingsBtn {
-  display: none !important;
+/* Composer & input surfaces */
+textarea, input[type="text"], input[type="search"] {
+  color: var(--ae-text) !important;
 }
 
-/* Violet-rimmed user bubbles */
-.message.user .bubble, .msg.user .bubble, .message.user .content, [data-role="user"] > div {
-  background: linear-gradient(135deg, rgba(67, 56, 202, 0.48), rgba(109, 40, 217, 0.42)) !important;
-  border: 1px solid rgba(196, 181, 253, 0.34) !important;
-  border-radius: 22px 22px 6px 22px !important;
-  box-shadow: 0 10px 28px rgba(76, 29, 149, 0.28) !important;
-  color: #f8fafc !important;
+form, .composer, .input-bar, .input-container, .chat-input-wrap {
+  background: rgba(18, 16, 36, 0.86) !important;
+  border: 1px solid var(--ae-border) !important;
+  border-radius: 22px !important;
+  backdrop-filter: blur(22px) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 }
 
-/* Crisp AI code blocks */
-pre {
-  background: rgba(8, 5, 22, 0.96) !important;
-  border: 1px solid rgba(167, 139, 250, 0.24) !important;
-  border-radius: 14px !important;
+/* Primary send / action accent */
+button[type="submit"], #send-btn, .send-btn, .ae-send {
+  background: linear-gradient(135deg, #c084fc 0%, var(--ae-accent) 52%, var(--ae-accent-2) 100%) !important;
+  border: none !important;
+  box-shadow: 0 0 16px var(--ae-glow) !important;
+  color: #fff !important;
 }
 
-/* Floating frosted purple-edge composer */
-.composer-inner, .input-box, .input-container, form:has(textarea) {
-  background: rgba(14, 10, 36, 0.86) !important;
-  border: 1px solid rgba(196, 181, 253, 0.22) !important;
-  border-radius: 26px !important;
-  box-shadow:
-    0 14px 40px rgba(0, 0, 0, 0.58),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-}
-.composer-inner:focus-within, .input-box:focus-within, .input-container:focus-within, form:has(textarea):focus-within {
-  border-color: var(--ae-border-hi) !important;
-  box-shadow:
-    0 16px 44px rgba(76, 29, 149, 0.36),
-    0 0 0 3px rgba(168, 85, 247, 0.16) !important;
+/* Sidebar / drawers / cards */
+aside, .sidebar, .drawer, .modal, .sheet, .card, .prompt-card, .suggestion-card {
+  background: rgba(14, 12, 30, 0.88) !important;
+  border-color: rgba(167, 139, 250, 0.16) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
 }
 
-button[type="submit"], #sendBtn, .send-btn {
-  background: var(--ae-grad) !important;
-  color: #ffffff !important;
-  border: 0 !important;
-  box-shadow: 0 6px 22px rgba(168, 85, 247, 0.45) !important;
-}
-
-#ae-menu-trigger {
-  top: 8px !important;
-  right: 8px !important;
-  background: rgba(196, 181, 253, 0.10) !important;
-  border: 1px solid rgba(196, 181, 253, 0.22) !important;
-}
+/* Smooth glass scrollbars */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(167, 139, 250, 0.24); border-radius: 999px; }
