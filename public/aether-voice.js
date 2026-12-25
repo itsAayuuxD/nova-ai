@@ -855,3 +855,28 @@ _injectRealOrbImg();
   `;
   document.head.appendChild(s);
 })();
+
+/* === v17: Final clean crop (zero dark crescent) + wide 3D orbit rings === */
+(() => {
+  const s = document.createElement('style');
+  s.textContent = `
+    #ae-v10-orb {
+      width: 224px !important;
+      height: 224px !important;
+      object-fit: cover !important;
+      clip-path: circle(31.6% at 50% 50%) !important;
+      transform: translate3d(0,0,0) scale(1.48) !important;
+    }
+    #ae-voice-ov .ae-orbit-ring {
+      inset: 2px !important;
+    }
+    #ae-voice-ov .ae-orbit-ring.r2 {
+      inset: 8px !important;
+    }
+    @keyframes ae13Spin {
+      from { transform: translate3d(0,0,0) scale(1.48) rotate(0deg); }
+      to   { transform: translate3d(0,0,0) scale(1.48) rotate(360deg); }
+    }
+  `;
+  document.head.appendChild(s);
+})();
