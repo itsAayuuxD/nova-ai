@@ -5,6 +5,37 @@
 
   const style = document.createElement('style');
   style.textContent = `
+    /* UNLOCK-SCROLL-V2 */
+    html, body {
+      height: auto !important;
+      min-height: 100% !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      scroll-behavior: smooth;
+    }
+    #ae-lp-jump {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 40;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      background: rgba(16, 10, 34, 0.85);
+      backdrop-filter: blur(10px);
+      color: #ede9fe;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #ae-lp-jump.hide {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(8px);
+    }
     #ae-lp-root {
       position: relative;
       z-index: 5;
@@ -458,6 +489,15 @@
   function mount() {
     if (document.getElementById('ae-lp-root')) return;
     document.body.appendChild(root);
+    const jump = document.createElement('button');
+    jump.type = 'button';
+    jump.id = 'ae-lp-jump';
+    jump.textContent = 'Explore features ↓';
+    jump.addEventListener('click', () => root.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    document.body.appendChild(jump);
+    window.addEventListener('scroll', () => {
+      jump.classList.toggle('hide', window.scrollY > 120);
+    }, { passive: true });
 
     // Live health ping
     fetch('/health', { cache: 'no-store' })
