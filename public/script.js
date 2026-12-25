@@ -1,5 +1,5 @@
 /* ==========================================================================
-   NOVA AI — Frontend Application Controller
+   Aether AI — Frontend Application Controller
    Real-time SSE streaming · LocalStorage history · Multimodal · Voice input
    ========================================================================== */
 

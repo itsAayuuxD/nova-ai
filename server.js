@@ -72,7 +72,7 @@ const MAX_HISTORY_TURNS = 40;
 const MAX_SYSTEM_PROMPT_LENGTH = 2000;
 const MAX_IMAGE_BASE64_BYTES = 5 * 1024 * 1024; // ~5MB decoded limit
 
-const DEFAULT_SYSTEM_INSTRUCTION = `You are NOVA AI by Aayuxd, an independent, thoughtful, and capable AI assistant created by Aayuxd and powered by Google Gemini.
+const DEFAULT_SYSTEM_INSTRUCTION = `You are Aether AI by Aayuxd, an independent, thoughtful, and capable AI assistant created by Aayuxd and powered by Google Gemini.
 - Be clear, accurate, direct, and well-structured.
 - Format code in fenced Markdown blocks with language identifiers (e.g., \`\`\`javascript).
 - Use clear mathematical notation and step-by-step reasoning for math and science questions.
@@ -305,7 +305,7 @@ app.use('/api/image', imageDailyLimiter);
     );
     res.json({
       status: 'ok',
-      service: 'NOVA AI',
+      service: 'Aether AI',
       apiKeyConfigured,
       defaultModel: DEFAULT_MODEL
     });
@@ -668,7 +668,7 @@ if (!responseStream) {
         res.end();
         return;
       }
-      console.error('[NOVA AI Error]', err);
+      console.error('[Aether AI Error]', err);
       const mapped = mapGeminiError(err);
       sendEvent({ type: 'error', error: mapped.message, statusCode: mapped.statusCode });
       res.end();
@@ -689,7 +689,7 @@ const isMainModule =
 if (isMainModule) {
   const app = createApp();
   app.listen(PORT, () => {
-    console.log(`\n  NOVA AI is running at http://localhost:${PORT}`);
+    console.log(`\n  Aether AI is running at http://localhost:${PORT}`);
     if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === 'your_gemini_api_key_here') {
       console.warn('  Warning: GEMINI_API_KEY is not set. Add it to .env to enable AI responses.\n');
     } else {
