@@ -880,3 +880,29 @@ _injectRealOrbImg();
   `;
   document.head.appendChild(s);
 })();
+
+/* === v18: Hide dark pseudo-element arc behind sphere === */
+(() => {
+  const s = document.createElement('style');
+  s.textContent = `
+    #ae-voice-ov .ae-v-orb-wrap::before,
+    #ae-voice-ov .ae-v-orb-wrap::after {
+      display: none !important;
+      content: none !important;
+    }
+    #ae-v10-orb {
+      top: 0 !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      margin: auto !important;
+      clip-path: circle(31.2% at 50% 50%) !important;
+      transform: translate3d(0,0,0) scale(1.48) !important;
+    }
+    @keyframes ae13Spin {
+      from { transform: translate3d(0,0,0) scale(1.48) rotate(0deg); }
+      to   { transform: translate3d(0,0,0) scale(1.48) rotate(360deg); }
+    }
+  `;
+  document.head.appendChild(s);
+})();
