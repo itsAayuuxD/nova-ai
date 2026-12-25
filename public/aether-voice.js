@@ -359,3 +359,49 @@ _injectRealOrbImg();
   setInterval(put, 250);
   put();
 })();
+
+/* === v11: Remove top empty ring + crop black border off 3D orb === */
+(() => {
+  const s = document.createElement('style');
+  s.textContent = `
+    #ae-voice-ov .ae-ribbon,
+    #ae-voice-ov .ae-ribbon.r2,
+    #ae-voice-ov .ae-ribbon.r3,
+    #ae-voice-ov .ae-v-orb {
+      display: none !important;
+    }
+    #ae-voice-ov .ae-v-orb-wrap {
+      width: 232px !important;
+      height: 232px !important;
+      border-radius: 999px !important;
+      overflow: hidden !important;
+      position: relative !important;
+      display: grid !important;
+      place-items: center !important;
+      box-shadow: 0 0 58px rgba(217, 70, 239, 0.65), 0 0 110px rgba(139, 92, 246, 0.35) !important;
+      animation: aeV11Pulse 2.6s ease-in-out infinite !important;
+    }
+    #ae-v10-orb {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      border-radius: 999px !important;
+      border: none !important;
+      box-shadow: none !important;
+      opacity: 1 !important;
+      mix-blend-mode: normal !important;
+      animation: aeV11Spin 16s linear infinite !important;
+    }
+    @keyframes aeV11Spin {
+      from { transform: scale(1.48) rotate(0deg); }
+      to { transform: scale(1.48) rotate(360deg); }
+    }
+    @keyframes aeV11Pulse {
+      0%, 100% { transform: scale(0.95); filter: brightness(1.0); }
+      50% { transform: scale(1.05); filter: brightness(1.22); }
+    }
+  `;
+  document.head.appendChild(s);
+})();
