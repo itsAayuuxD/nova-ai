@@ -906,3 +906,43 @@ _injectRealOrbImg();
   `;
   document.head.appendChild(s);
 })();
+
+/* === v19 FINAL: Hide #ae-v-orb (the dark top crescent!) === */
+(() => {
+  const s = document.createElement('style');
+  s.textContent = `
+    #ae-v-orb,
+    #ae-v-orb::before,
+    #ae-v-orb::after {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+    }
+    #ae-v-orb-wrap {
+      background: transparent !important;
+      box-shadow: none !important;
+      border: none !important;
+      filter: drop-shadow(0 0 32px rgba(192,132,252,0.55)) !important;
+    }
+    #ae-v10-orb {
+      position: absolute !important;
+      inset: 0 !important;
+      margin: auto !important;
+      width: 220px !important;
+      height: 220px !important;
+      object-fit: cover !important;
+      clip-path: circle(33% at 50% 50%) !important;
+      transform: translate3d(0,0,0) scale(1.48) !important;
+      z-index: 10 !important;
+    }
+    #ae-voice-ov .ae-orbit-ring {
+      inset: 4px !important;
+      z-index: 20 !important;
+    }
+    #ae-voice-ov .ae-orbit-ring.r2 {
+      inset: 10px !important;
+      z-index: 21 !important;
+    }
+  `;
+  document.head.appendChild(s);
+})();
