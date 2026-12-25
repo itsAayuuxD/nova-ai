@@ -205,3 +205,8 @@ footer.composer-region, .composer-region {
 #chatForm, .composer-box {
   margin-bottom: 6px !important;
 }
+
+/* === v6 Fix: Breathing room between Tools button and 3-dot menu === */
+.topbar-right {
+  margin-right: 40px !important;
+}
