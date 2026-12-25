@@ -263,5 +263,27 @@
     pop.appendChild(item);
   };
   setInterval(injectMenuItem, 800);
+  
+  const injectComposerBtn = () => {
+    if (document.getElementById('ae-composer-voice-btn')) return;
+    const bar = document.querySelector('#chatForm .composer-toolbar, .composer-toolbar');
+    if (!bar) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'ae-composer-voice-btn';
+    b.title = 'Live Voice';
+    b.setAttribute('aria-label', 'Live Voice');
+    b.style.cssText = 'width:36px;height:36px;border-radius:999px;border:1px solid rgba(192,132,252,0.45);background:radial-gradient(circle at 30% 25%,rgba(192,132,252,0.38),rgba(88,28,135,0.65));color:#f5f3ff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-left:auto;margin-right:8px;box-shadow:0 0 14px rgba(168,85,247,0.42);flex-shrink:0;';
+    b.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="10" x2="6" y2="14"/><line x1="10" y1="6" x2="10" y2="18"/><line x1="14" y1="9" x2="14" y2="15"/><line x1="18" y1="7" x2="18" y2="17"/></svg>';
+    b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); open(); };
+    const send = bar.querySelector('button[type="submit"], #sendBtn, .send-btn');
+    if (send && send.parentNode === bar) {
+      bar.insertBefore(b, send);
+    } else {
+      bar.appendChild(b);
+    }
+  };
+  setInterval(injectComposerBtn, 700);
+  injectComposerBtn();
   window.AetherVoice = { open, close };
 })();
