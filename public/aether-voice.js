@@ -759,3 +759,48 @@ _injectRealOrbImg();
   setInterval(wire, 300);
   wire();
 })();
+
+/* === v14: Lock orb + halo + 3D rings to exact same center pixel === */
+(() => {
+  const s = document.createElement('style');
+  s.textContent = `
+    #ae-voice-ov .ae-v-orb-wrap {
+      position: relative !important;
+      width: 244px !important;
+      height: 244px !important;
+      display: block !important;
+      overflow: visible !important;
+      perspective: 720px !important;
+    }
+    #ae-v10-orb {
+      position: absolute !important;
+      inset: 0 !important;
+      margin: auto !important;
+      width: 224px !important;
+      height: 224px !important;
+      border-radius: 999px !important;
+      object-fit: cover !important;
+      clip-path: circle(34% at 50% 50%) !important;
+      z-index: 10 !important;
+    }
+    #ae-voice-ov .ae-v13-halo {
+      position: absolute !important;
+      inset: 12px !important;
+      margin: auto !important;
+      z-index: 5 !important;
+    }
+    #ae-voice-ov .ae-orbit-ring {
+      position: absolute !important;
+      inset: -6px !important;
+      margin: auto !important;
+      z-index: 20 !important;
+    }
+    #ae-voice-ov .ae-orbit-ring.r2 {
+      position: absolute !important;
+      inset: 2px !important;
+      margin: auto !important;
+      z-index: 21 !important;
+    }
+  `;
+  document.head.appendChild(s);
+})();
