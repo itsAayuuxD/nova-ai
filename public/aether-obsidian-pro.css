@@ -174,7 +174,6 @@ header.topbar, .topbar {
   gap: 8px !important;
   overflow: hidden !important;
 }
-
 .topbar-left {
   display: flex !important;
   align-items: center !important;
@@ -182,7 +181,6 @@ header.topbar, .topbar {
   min-width: 0 !important;
   flex: 1 1 auto !important;
 }
-
 #modelPillBtn, .model-pill {
   max-width: 175px !important;
   white-space: nowrap !important;
@@ -190,26 +188,20 @@ header.topbar, .topbar {
   text-overflow: ellipsis !important;
   font-size: 13px !important;
 }
-
 .topbar-right {
   display: flex !important;
   align-items: center !important;
   gap: 6px !important;
   flex-shrink: 0 !important;
 }
-
-/* Hide redundant icons on mobile — accessible inside sidebar & menu */
 @media (max-width: 640px) {
   #clearChatBtn, #themeToggleBtn, #openSettingsBtn {
     display: none !important;
   }
 }
-
-/* Give the bottom composer breathing room so the quota pill never overlaps the border */
 footer.composer-region, .composer-region {
   padding-bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 24px)) !important;
 }
-
 #chatForm, .composer-box {
   margin-bottom: 6px !important;
 }

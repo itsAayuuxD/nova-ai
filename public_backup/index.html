@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVA AI by Aayuxd</title>
+  <meta name="description" content="NOVA AI — An independent AI assistant powered by Google Gemini." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#07080d" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.min.css" />
+  <link rel="stylesheet" href="/katex/katex.min.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="novaSplash" class="nova-splash" aria-hidden="true">
+    <canvas id="novaCanvas" class="splash-canvas"></canvas>
+    <div class="splash-vignette"></div>
+    <div class="splash-core">
+      <div class="shockwave sw-1"></div>
+      <div class="shockwave sw-2"></div>
+      <div class="splash-orb"></div>
+      <div class="splash-emblem-wrap">
+        <svg class="splash-emblem" viewBox="0 0 100 100" fill="none">
+          <defs>
+            <linearGradient id="epicGrad" x1="12" y1="12" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#9B7CFF"/>
+              <stop offset="50%" stop-color="#45C2FF"/>
+              <stop offset="100%" stop-color="#FF5EB3"/>
+            </linearGradient>
+            <filter id="epicGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="4.5" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <rect class="ep-frame" x="12" y="12" width="76" height="76" rx="22" stroke="url(#epicGrad)" stroke-width="2" fill="rgba(10,12,24,0.62)" pathLength="100"/>
+          <path class="ep-star" filter="url(#epicGlow)" d="M50 23L55.6 44.4L77 50L55.6 55.6L50 77L44.4 55.6L23 50L44.4 44.4L50 23Z" fill="url(#epicGrad)"/>
+          <circle class="ep-core-dot" cx="50" cy="50" r="4" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <div class="epic-word" aria-label="NOVA">
+        <span style="--i:0">N</span><span style="--i:1">O</span><span style="--i:2">V</span><span style="--i:3">A</span>
+      </div>
+      <div class="epic-tag">CREATED BY AAYUXD</div>
+    </div>
+  </div>
+  <section id="novaLanding" class="nova-landing hidden" aria-label="Welcome to NOVA AI">
+    <div class="land-aurora land-a1"></div>
+    <div class="land-aurora land-a2"></div>
+    <div class="land-inner">
+      <div class="land-badge">
+        <span class="land-dot"></span>
+        <span>POWERED BY GEMINI &amp; GROQ</span>
+      </div>
+      <h1 class="land-title">Meet <span class="gradient-text">NOVA AI</span><br/>by Aayuxd</h1>
+      <p class="land-desc">An independent, blazing-fast AI assistant for instant answers, textbook math, syntax-highlighted code, voice input, and AI image generation.</p>
+      <div class="land-actions">
+        <button id="launchNovaBtn" class="land-cta" type="button">
+          <span>Launch NOVA</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+      <div class="land-features">
+        <div class="land-feat">
+          <strong>Turbo Speed</strong>
+          <span>Auto-switching Gemini &amp; Groq models</span>
+        </div>
+        <div class="land-feat">
+          <strong>Math &amp; Code</strong>
+          <span>Textbook KaTeX equations &amp; code blocks</span>
+        </div>
+        <div class="land-feat">
+          <strong>Create Images</strong>
+          <span>Built-in AI prompt brain &amp; image gen</span>
+        </div>
+      </div>
+      <div class="land-credit">Built &amp; deployed by Aayuxd</div>
+    </div>
+  </section>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Conversation history">
+      <div class="sidebar-header">
+        <div class="brand">
+          <svg class="nova-logo" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="novaGrad" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#6D5DF6" />
+                <stop offset="52%" stop-color="#4F8CFF" />
+                <stop offset="100%" stop-color="#EC6EAD" />
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#novaGrad)" fill-opacity="0.14" stroke="url(#novaGrad)" stroke-width="1.5" />
+            <path d="M18 7.5L20.7 15.3L28.5 18L20.7 20.7L18 28.5L15.3 20.7L7.5 18L15.3 15.3L18 7.5Z" fill="url(#novaGrad)" />
+          </svg>
+          <div class="brand-text">
+            <span class="brand-name">NOVA</span>
+            <span class="brand-tag">by Aayuxd</span>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="newChatBtn" class="new-chat-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>New conversation</span>
+        </button>
+      </div>
+
+      <div class="history-section">
+        <div class="history-label">Recent conversations</div>
+        <nav id="historyList" class="history-list" aria-label="Saved conversations"></nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="clearAllBtn" class="sidebar-footer-btn" type="button" title="Clear all saved conversations">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18M8 6V4h8v2m-9 4v10m4-10v10m4-10v10M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14" />
+          </svg>
+          <span>Clear history</span>
+        </button>
+        <button id="openSettingsSidebarBtn" class="sidebar-footer-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+          <span>Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Open conversations">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <button id="modelPillBtn" class="model-pill" type="button" title="Change Gemini model">
+            <span class="status-dot" id="apiStatusDot" title="Server status"></span>
+            <span id="activeModelLabel">Gemini 4 Hydrogen</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <button id="clearChatBtn" class="ghost-btn" type="button" title="Clear current conversation">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+              <path d="m18 9-6 6M12 9l6 6" />
+            </svg>
+            <span class="hide-xs">Clear chat</span>
+          </button>
+
+          <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Toggle light and dark theme" title="Switch theme">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+            </svg>
+          </button>
+
+          <button id="openSettingsBtn" class="icon-btn" type="button" aria-label="Open settings" title="Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- API Key Warning Banner (shown only if server reports unconfigured key) -->
+      <div id="apiConfigBanner" class="config-banner hidden" role="alert">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 8v4M12 16h.01" />
+        </svg>
+        <span>Server API key not configured. Add <code>GEMINI_API_KEY</code> to <code>.env</code> and restart the server.</span>
+      </div>
+
+      <!-- Chat Viewport -->
+      <section id="chatViewport" class="chat-viewport" aria-live="polite">
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="welcome-screen">
+          <div class="welcome-emblem">
+            <svg class="nova-logo-lg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="novaHeroGrad" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#6D5DF6" />
+                  <stop offset="50%" stop-color="#4F8CFF" />
+                  <stop offset="100%" stop-color="#EC6EAD" />
+                </linearGradient>
+              </defs>
+              <rect x="3" y="3" width="42" height="42" rx="14" fill="url(#novaHeroGrad)" fill-opacity="0.12" stroke="url(#novaHeroGrad)" stroke-width="1.5" />
+              <path d="M24 10L27.5 20.5L38 24L27.5 27.5L24 38L20.5 27.5L10 24L20.5 20.5L24 10Z" fill="url(#novaHeroGrad)" />
+            </svg>
+          </div>
+          <h1 class="welcome-title">Hello, I’m <span class="gradient-text">NOVA AI</span> by Aayuxd</h1>
+          <p class="welcome-subtitle">
+            Your independent AI assistant powered by Google Gemini. Ask a question, work through code or math, brainstorm ideas, or attach an image to analyze.
+          </p>
+          <div class="starter-list" aria-label="Example prompts">
+            <button class="starter-pill" type="button" data-prompt="Explain how async/await works under the hood in JavaScript with a concise example.">
+              Explain async/await in JavaScript
+            </button>
+            <button class="starter-pill" type="button" data-prompt="Walk me through solving the differential equation dy/dx = 2xy step by step.">
+              Solve a differential equation step by step
+            </button>
+            <button class="starter-pill" type="button" data-prompt="Help me brainstorm 5 original product names and taglines for an eco-friendly urban cycling brand.">
+              Brainstorm names for a cycling brand
+            </button>
+            <button class="starter-pill" type="button" data-prompt="Write a clean, well-commented Python function to rate-limit API calls using a token bucket.">
+              Write a token bucket rate limiter in Python
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages Container -->
+        <div id="messagesList" class="messages-list hidden"></div>
+      </section>
+
+      <!-- Composer -->
+      <footer class="composer-region">
+        <div id="dropOverlay" class="drop-overlay hidden">
+          <span>Drop image to attach</span>
+        </div>
+
+        <form id="chatForm" class="composer-box" novalidate>
+          <!-- Pending Image Previews -->
+          <div id="attachmentStrip" class="attachment-strip hidden"></div>
+
+          <textarea
+            id="messageInput"
+            class="composer-textarea"
+            rows="1"
+            placeholder="Ask NOVA anything..."
+            aria-label="Message NOVA"
+            maxlength="16000"
+          ></textarea>
+
+          <div class="composer-toolbar">
+            <div class="composer-tools-left">
+              <input
+                id="imageInput"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                multiple
+                hidden
+              />
+              <button id="attachBtn" class="tool-btn" type="button" title="Attach image (PNG, JPEG, WebP, GIF)" aria-label="Attach image">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="m21 15-5-5L5 21" />
+                </svg>
+              </button>
+
+              <button id="voiceBtn" class="tool-btn" type="button" title="Voice input" aria-label="Voice input">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <path d="M12 19v3" />
+                </svg>
+              </button>
+              <span id="voiceStatus" class="voice-status hidden">Listening...</span>
+            </div>
+
+            <div class="composer-tools-right">
+              <span class="composer-hint hide-xs">Enter to send · Shift+Enter for new line</span>
+              <button id="stopBtn" class="stop-btn hidden" type="button" title="Stop generating" aria-label="Stop generating">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="5" y="5" width="14" height="14" rx="2.5" />
+                </svg>
+                <span>Stop</span>
+              </button>
+              <button id="sendBtn" class="send-btn" type="submit" aria-label="Send message" disabled>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 19V5M5 12l7-7 7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">NOVA Settings</h2>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field-group">
+          <label for="modelSelect">Gemini Model</label>
+          <select id="modelSelect" class="select-input"></select>
+          <p id="modelDescription" class="field-hint"></p>
+        </div>
+
+        <div class="field-group">
+          <div class="field-row">
+            <label for="temperatureRange">Creativity (Temperature)</label>
+            <span id="temperatureValue" class="value-badge">0.7</span>
+          </div>
+          <input id="temperatureRange" type="range" min="0" max="2" step="0.1" value="0.7" />
+          <p class="field-hint">Lower values give focused, deterministic answers; higher values encourage creative exploration.</p>
+        </div>
+
+        <div class="field-group">
+          <label for="systemPromptInput">Custom Instructions (Optional)</label>
+          <textarea
+            id="systemPromptInput"
+            class="text-input"
+            rows="3"
+            maxlength="2000"
+            placeholder="e.g., Always explain concepts with real-world analogies, or prefer TypeScript over JavaScript."
+          ></textarea>
+        </div>
+
+        <div class="status-box" id="serverStatusBox">
+          <span class="status-dot" id="modalStatusDot"></span>
+          <span id="modalStatusText">Checking server connection...</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="resetSettingsBtn" class="ghost-btn" type="button">Reset defaults</button>
+        <button id="saveSettingsBtn" class="primary-btn" type="button">Save settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/common.min.js"></script>
+  <script src="/katex/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="/script.js"></script>
+  <script src="/smart-controls.js" defer></script>
+  <script src="/personas.js" defer></script>
+  <script src="/chat-organizer.js" defer></script>
+  <script src="/premium-settings.js" defer></script>
+  <script src="/nova-models.js" defer></script>
+  <script src="/camera-btn.js" defer></script>
+  <script src="/plus-menu.js" defer></script>
+  <script src="/live-voice.js" defer></script>
+</body>
+</html>
