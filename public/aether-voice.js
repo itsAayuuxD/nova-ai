@@ -405,3 +405,59 @@ _injectRealOrbImg();
   `;
   document.head.appendChild(s);
 })();
+
+/* === v12: Real 3D independent counter-rotating orbital rings over the sphere === */
+(() => {
+  const s = document.createElement('style');
+  s.textContent = `
+    #ae-voice-ov .ae-v-orb-wrap { perspective: 700px !important; }
+    .ae-orbit-ring {
+      position: absolute !important;
+      inset: -10px !important;
+      border-radius: 999px !important;
+      border: 2px solid transparent !important;
+      border-top-color: rgba(255, 255, 255, 0.92) !important;
+      border-right-color: rgba(217, 70, 239, 0.85) !important;
+      filter: drop-shadow(0 0 10px rgba(217, 70, 239, 0.9)) !important;
+      pointer-events: none !important;
+      z-index: 20 !important;
+      animation: aeOrbitA 3.6s linear infinite !important;
+    }
+    .ae-orbit-ring.r2 {
+      inset: -4px !important;
+      border-top-color: rgba(253, 230, 138, 0.88) !important;
+      border-left-color: rgba(168, 85, 247, 0.88) !important;
+      border-right-color: transparent !important;
+      filter: drop-shadow(0 0 10px rgba(253, 230, 138, 0.65)) !important;
+      animation: aeOrbitB 2.7s linear infinite !important;
+    }
+    @keyframes aeOrbitA {
+      from { transform: rotateX(64deg) rotateY(18deg) rotateZ(0deg); }
+      to   { transform: rotateX(64deg) rotateY(18deg) rotateZ(360deg); }
+    }
+    @keyframes aeOrbitB {
+      from { transform: rotateX(68deg) rotateY(-26deg) rotateZ(360deg); }
+      to   { transform: rotateX(68deg) rotateY(-26deg) rotateZ(0deg); }
+    }
+  `;
+  document.head.appendChild(s);
+
+  const addRings = () => {
+    const wrap = document.querySelector('#ae-voice-ov .ae-v-orb-wrap');
+    if (!wrap || wrap.querySelector('.ae-orbit-ring')) return;
+    // Allow 3D rings to orbit cleanly around the sphere edge
+    wrap.style.overflow = 'visible';
+    const orb = document.getElementById('ae-v10-orb');
+    if (orb) {
+      orb.style.clipPath = 'circle(34% at 50% 50%)';
+    }
+    const r1 = document.createElement('div');
+    r1.className = 'ae-orbit-ring';
+    const r2 = document.createElement('div');
+    r2.className = 'ae-orbit-ring r2';
+    wrap.appendChild(r1);
+    wrap.appendChild(r2);
+  };
+  setInterval(addRings, 350);
+  addRings();
+})();
