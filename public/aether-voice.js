@@ -300,5 +300,26 @@ document.head.appendChild(_aeImgOrb);
   };
   setInterval(injectComposerBtn, 700);
   injectComposerBtn();
+  
+/* === v8: Real <img> 3D Plasma Orb (guaranteed render on Android) === */
+const _injectRealOrbImg = () => {
+  const orb = document.querySelector('#ae-voice-ov .ae-v-orb');
+  if (!orb || document.getElementById('ae-real-orb-img')) return;
+  orb.style.overflow = 'hidden';
+  orb.style.background = 'transparent';
+  orb.style.border = 'none';
+  const img = document.createElement('img');
+  img.id = 'ae-real-orb-img';
+  img.src = '/aether-voice-orb.png?v=8';
+  img.alt = '';
+  img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:999px;transform:scale(1.24);mix-blend-mode:screen;pointer-events:none;z-index:1;animation:aeOrbSpin8 16s linear infinite, aeOrbGlow8 2.4s ease-in-out infinite;';
+  orb.appendChild(img);
+};
+const _s8 = document.createElement('style');
+_s8.textContent = '@keyframes aeOrbSpin8{from{transform:scale(1.24) rotate(0deg)}to{transform:scale(1.24) rotate(360deg)}}@keyframes aeOrbGlow8{0%,100%{filter:brightness(1.0) saturate(1.1)}50%{filter:brightness(1.3) saturate(1.3)}}#ae-voice-ov .ae-v-orb{background:transparent!important;overflow:hidden!important;}#ae-voice-ov .ae-v-orb::before,#ae-voice-ov .ae-v-orb::after{display:none!important;}';
+document.head.appendChild(_s8);
+setInterval(_injectRealOrbImg, 400);
+_injectRealOrbImg();
+
   window.AetherVoice = { open, close };
 })();
