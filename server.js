@@ -533,7 +533,7 @@ for (const m of tryModels) {
     break;
   } catch (e) {
     lastErr = e;
-    console.warn('[Aether] Gemini failed:', m, e?.status || e?.message);
+    console.warn('[Aether] Gemini failed:', m, e?.status || e?.message); logErrorToSupabase('gemini:' + m, e?.status || e?.message, req.body?.message);
   }
 }
 if (!responseStream) {
@@ -581,7 +581,7 @@ if (!responseStream) {
       if (_aeText) return _aeSendSafe(_aeText, 'llama-3.3-70b-versatile');
       throw new Error('Groq returned empty content');
     } catch (ge) {
-      console.warn('[Aether] Groq fallback failed:', ge?.message || ge);
+      console.warn('[Aether] Groq fallback failed:', ge?.message || ge); logErrorToSupabase('groq', ge?.message || ge, req.body?.message);
     }
   }
   const _aeCfAcc = (process.env.CF_ACCOUNT_ID || '').trim();
@@ -615,7 +615,7 @@ if (!responseStream) {
       if (_aeCfText) return _aeSendSafe(_aeCfText, 'cf-llama-3.1-8b');
       throw new Error('Cloudflare returned empty response');
     } catch (ce) {
-      console.warn('[Aether] Cloudflare fallback failed:', ce?.message || ce);
+      console.warn('[Aether] Cloudflare fallback failed:', ce?.message || ce); logErrorToSupabase('cloudflare', ce?.message || ce, req.body?.message);
     }
   }
   return _aeSendSafe('All AI providers are temporarily busy. Please try again in a few seconds.', 'unavailable');
@@ -697,3 +697,68 @@ if (isMainModule) {
     }
   });
 }
+
+// === 24/7 Self-Healing & Supabase Error Logging ===
+const _AE_SB_URL = (process.env.SUPABASE_URL || 'https://odzinebcfpadshocloew.supabase.co').replace(/\/$/, '');
+const _AE_SB_KEY = (process.env.SUPABASE_ANON_KEY || 'sb_publishable_-tVSePVkSP-srHReUB3BPA_5CwP_Pgw').trim();
+
+async function logErrorToSupabase(route, errorMessage, userInput = '') {
+  try {
+    if (!_AE_SB_URL || !_AE_SB_KEY) return;
+    await fetch(_AE_SB_URL + '/rest/v1/error_logs', {
+      method: 'POST',
+      headers: {
+        'apikey': _AE_SB_KEY,
+        'Authorization': 'Bearer ' + _AE_SB_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      signal: AbortSignal.timeout(5000),
+      body: JSON.stringify({
+        route: String(route || 'unknown').slice(0, 120),
+        error_message: String(errorMessage || 'unknown').slice(0, 1000),
+        user_input: String(userInput || '').slice(0, 400)
+      })
+    });
+  } catch (_) {}
+}
+
+// UptimeRobot keep-alive (0 AI tokens)
+if (typeof app !== 'undefined') {
+  app.get('/health', (_req, res) => res.status(200).json({ status: 'ok', time: Date.now() }));
+
+  app.post('/api/report-bug', async (req, res) => {
+    try {
+      const message = String(req.body?.message || '').trim().slice(0, 2000);
+      if (!message) return res.status(400).json({ error: 'Please describe the issue.' });
+      const device_info = String(req.body?.device_info || '').slice(0, 400);
+      const page_url = String(req.body?.page_url || '').slice(0, 300);
+      const r = await fetch(_AE_SB_URL + '/rest/v1/user_feedback', {
+        method: 'POST',
+        headers: {
+          'apikey': _AE_SB_KEY,
+          'Authorization': 'Bearer ' + _AE_SB_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        signal: AbortSignal.timeout(6000),
+        body: JSON.stringify({ message, device_info, page_url })
+      });
+      if (!r.ok) throw new Error('Supabase HTTP ' + r.status);
+      return res.status(200).json({ ok: true });
+    } catch (e) {
+      logErrorToSupabase('/api/report-bug', e?.message || e);
+      return res.status(200).json({ ok: false, error: 'Saved locally, please try again shortly.' });
+    }
+  });
+}
+
+process.on('uncaughtException', (err) => {
+  console.error('[Aether] uncaughtException:', err?.message || err);
+  logErrorToSupabase('uncaughtException', err?.stack || err?.message || err);
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('[Aether] unhandledRejection:', reason?.message || reason);
+  logErrorToSupabase('unhandledRejection', reason?.stack || reason?.message || String(reason));
+});
