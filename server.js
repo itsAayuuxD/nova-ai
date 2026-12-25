@@ -504,7 +504,89 @@ app.get('/api/image', async (req, res) => {
     }
 
     try {
-      const tryModels=[...new Set([model,"gemini-flash-latest","gemini-3.5-flash-lite","gemini-3.8-flash","gemini-4-hydrogen"])];let responseStream,lastErr;for(const m of tryModels.filter(x=>!ALLOWED_MODELS.some(am=>am.id===x&&am.provider==='groq'))){try{const wantWeb=req.headers["x-aether-web"]==="1";const baseCfg={systemInstruction,temperature};try{responseStream=await ai.models.generateContentStream({model:m,contents,config:wantWeb?{...baseCfg,tools:[{googleSearch:{}}]}:baseCfg});}catch(we){if(wantWeb){responseStream=await ai.models.generateContentStream({model:m,contents,config:baseCfg});}else{throw we;}}break;}catch(e){lastErr=e;console.warn("[Aether] Gemini failed:",m,e?.status||e?.message);}}if(!responseStream){
+const tryModels = ['gemini-3.5-flash-lite'];
+let responseStream = null;
+let lastErr = null;
+const _aeWithTimeout = (promise, ms) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error('Gemini timeout after ' + ms + 'ms')), ms))
+]);
+for (const m of tryModels) {
+  try {
+    const wantWeb = req.headers['x-aether-web'] === '1';
+    const baseCfg = { systemInstruction, temperature };
+    try {
+      responseStream = await _aeWithTimeout(
+        ai.models.generateContentStream({ model: m, contents, config: wantWeb ? { ...baseCfg, tools: [{ googleSearch: {} }] } : baseCfg }),
+        8000
+      );
+    } catch (we) {
+      if (wantWeb) {
+        responseStream = await _aeWithTimeout(
+          ai.models.generateContentStream({ model: m, contents, config: baseCfg }),
+          8000
+        );
+      } else {
+        throw we;
+      }
+    }
+    break;
+  } catch (e) {
+    lastErr = e;
+    console.warn('[Aether] Gemini failed:', m, e?.status || e?.message);
+  }
+}
+if (!responseStream) {
+  const _aeGroqKey = (process.env.GROQ_API_KEY || '').trim();
+  const _aeSendSafe = (text, modelName) => {
+    try {
+      if (res.headersSent) {
+        res.write('data: ' + JSON.stringify({ type: 'chunk', text }) + '\n\n');
+        res.write('data: ' + JSON.stringify({ type: 'done', model: modelName || 'fallback' }) + '\n\n');
+        return res.end();
+      }
+      return res.status(200).json({ reply: text, model: modelName || 'fallback' });
+    } catch (_) {}
+  };
+  if (_aeGroqKey) {
+    try {
+      const _aeMsgs = [];
+      if (systemInstruction) _aeMsgs.push({ role: 'system', content: String(systemInstruction) });
+      if (Array.isArray(contents)) {
+        for (const c of contents) {
+          const role = c.role === 'model' ? 'assistant' : 'user';
+          const content = Array.isArray(c.parts) ? c.parts.map((p) => p.text || '').join('\n').trim() : String(c.text || '');
+          if (content) _aeMsgs.push({ role, content });
+        }
+      }
+      if (!_aeMsgs.some((x) => x.role === 'user')) {
+        _aeMsgs.push({ role: 'user', content: String(req.body?.message || 'Hello') });
+      }
+      const _aeGRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + _aeGroqKey,
+          'Content-Type': 'application/json'
+        },
+        signal: AbortSignal.timeout(12000),
+        body: JSON.stringify({
+          model: 'llama-3.3-70b-versatile',
+          messages: _aeMsgs,
+          temperature: typeof temperature === 'number' ? temperature : 0.7
+        })
+      });
+      if (!_aeGRes.ok) throw new Error('Groq HTTP ' + _aeGRes.status);
+      const _aeGJson = await _aeGRes.json();
+      const _aeText = _aeGJson?.choices?.[0]?.message?.content?.trim();
+      if (_aeText) return _aeSendSafe(_aeText, 'llama-3.3-70b-versatile');
+      throw new Error('Groq returned empty content');
+    } catch (ge) {
+      console.warn('[Aether] Groq fallback failed:', ge?.message || ge);
+    }
+  }
+  return _aeSendSafe('Both AI providers are temporarily busy. Please try again in a few seconds.', 'unavailable');
+}
+if (!responseStream) {
       const gKey=(process.env.GROQ_API_KEY||'').trim();
       if(gKey){
         const gMsgs=[];
