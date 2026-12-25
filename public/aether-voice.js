@@ -461,3 +461,301 @@ _injectRealOrbImg();
   setInterval(addRings, 350);
   addRings();
 })();
+
+/* === v13: Reactive 4-State 3D Gyroscope Aether Voice Orb (60fps GPU) === */
+(() => {
+  if (window.__aeV13Loaded) return;
+  window.__aeV13Loaded = true;
+
+  const s = document.createElement('style');
+  s.textContent = `
+    #ae-voice-ov .ae-v-orb-wrap {
+      --ae-amp: 0;
+      perspective: 720px !important;
+      overflow: visible !important;
+      position: relative !important;
+      width: 244px !important;
+      height: 244px !important;
+      display: grid !important;
+      place-items: center !important;
+      transform: translate3d(0,0,0) scale(calc(1 + var(--ae-amp) * 0.12)) !important;
+      will-change: transform, filter !important;
+      transition: filter 0.25s ease !important;
+    }
+
+    #ae-v10-orb {
+      position: relative !important;
+      z-index: 10 !important;
+      width: 212px !important;
+      height: 212px !important;
+      border-radius: 999px !important;
+      object-fit: cover !important;
+      clip-path: circle(34% at 50% 50%) !important;
+      will-change: transform, filter !important;
+      transform: translate3d(0,0,0) scale(1.48) !important;
+      filter: brightness(calc(1.0 + var(--ae-amp) * 0.42)) saturate(calc(1.08 + var(--ae-amp) * 0.35)) !important;
+      animation: ae13Spin 18s linear infinite !important;
+    }
+
+    /* 3D Gyroscope orbital rings */
+    .ae-orbit-ring {
+      position: absolute !important;
+      inset: -12px !important;
+      border-radius: 999px !important;
+      border: 2.2px solid transparent !important;
+      border-top-color: rgba(255,255,255,0.92) !important;
+      border-right-color: rgba(217,70,239,0.88) !important;
+      filter: drop-shadow(0 0 calc(8px + var(--ae-amp) * 14px) rgba(217,70,239,0.92)) !important;
+      pointer-events: none !important;
+      z-index: 20 !important;
+      will-change: transform !important;
+      animation: ae13OrbitA 6.5s linear infinite !important;
+    }
+    .ae-orbit-ring.r2 {
+      inset: -5px !important;
+      border-top-color: rgba(253,230,138,0.88) !important;
+      border-left-color: rgba(168,85,247,0.88) !important;
+      border-right-color: transparent !important;
+      filter: drop-shadow(0 0 calc(8px + var(--ae-amp) * 14px) rgba(253,230,138,0.72)) !important;
+      animation: ae13OrbitB 8s linear infinite !important;
+    }
+
+    /* Ambient state halo wave */
+    .ae-v13-halo {
+      position: absolute !important;
+      inset: 8px !important;
+      border-radius: 999px !important;
+      border: 1.5px solid rgba(192,132,252,0.45) !important;
+      pointer-events: none !important;
+      z-index: 5 !important;
+      opacity: 0;
+      will-change: transform, opacity !important;
+    }
+
+    /* State 1: Idle / Paused */
+    #ae-voice-ov[data-ae-state="idle"] .ae-v-orb-wrap {
+      filter: drop-shadow(0 0 28px rgba(139,92,246,0.48)) !important;
+    }
+    #ae-voice-ov[data-ae-state="idle"] #ae-v10-orb {
+      animation: ae13Spin 26s linear infinite !important;
+    }
+    #ae-voice-ov[data-ae-state="idle"] .ae-orbit-ring { animation-duration: 7.5s !important; }
+    #ae-voice-ov[data-ae-state="idle"] .ae-orbit-ring.r2 { animation-duration: 9.5s !important; }
+
+    /* State 2: Listening (electric cyan + violet, inward ripple) */
+    #ae-voice-ov[data-ae-state="listening"] .ae-v-orb-wrap {
+      filter: drop-shadow(0 0 42px rgba(56,189,248,0.62)) drop-shadow(0 0 26px rgba(168,85,247,0.65)) !important;
+    }
+    #ae-voice-ov[data-ae-state="listening"] .ae-orbit-ring {
+      border-right-color: rgba(56,189,248,0.95) !important;
+      border-top-color: rgba(240,249,255,0.96) !important;
+      animation-duration: 2.8s !important;
+    }
+    #ae-voice-ov[data-ae-state="listening"] .ae-orbit-ring.r2 {
+      border-left-color: rgba(192,132,252,0.96) !important;
+      animation-duration: 3.4s !important;
+    }
+    #ae-voice-ov[data-ae-state="listening"] .ae-v13-halo {
+      border-color: rgba(56,189,248,0.58) !important;
+      animation: ae13Inward 1.8s ease-out infinite !important;
+    }
+
+    /* State 3: Thinking (high-speed counter-rotating gyroscope) */
+    #ae-voice-ov[data-ae-state="thinking"] .ae-orbit-ring {
+      animation-duration: 1.15s !important;
+      border-top-color: #ffffff !important;
+      border-right-color: rgba(192,132,252,0.98) !important;
+    }
+    #ae-voice-ov[data-ae-state="thinking"] .ae-orbit-ring.r2 {
+      animation-duration: 1.4s !important;
+      border-top-color: rgba(253,230,138,0.96) !important;
+    }
+    #ae-voice-ov[data-ae-state="thinking"] #ae-v10-orb {
+      animation: ae13Spin 5.5s linear infinite !important;
+    }
+
+    /* State 4: Speaking (warm gold + magenta outward pulse) */
+    #ae-voice-ov[data-ae-state="speaking"] .ae-v-orb-wrap {
+      filter: drop-shadow(0 0 48px rgba(217,70,239,0.78)) drop-shadow(0 0 32px rgba(253,230,138,0.5)) !important;
+    }
+    #ae-voice-ov[data-ae-state="speaking"] .ae-orbit-ring {
+      border-top-color: rgba(254,240,138,0.98) !important;
+      border-right-color: rgba(232,121,249,0.96) !important;
+      animation-duration: 2.2s !important;
+    }
+    #ae-voice-ov[data-ae-state="speaking"] .ae-v13-halo {
+      border-color: rgba(253,230,138,0.62) !important;
+      animation: ae13Outward 1.4s ease-out infinite !important;
+    }
+
+    /* Touch shockwave ripple */
+    .ae-v13-ripple {
+      position: absolute !important;
+      border-radius: 999px !important;
+      border: 2px solid rgba(232,121,249,0.88) !important;
+      pointer-events: none !important;
+      z-index: 30 !important;
+      left: 50%; top: 50%;
+      width: 40px; height: 40px;
+      margin-left: -20px; margin-top: -20px;
+      animation: ae13Ripple 0.6s ease-out forwards !important;
+    }
+
+    @keyframes ae13Spin {
+      from { transform: translate3d(0,0,0) scale(1.48) rotate(0deg); }
+      to   { transform: translate3d(0,0,0) scale(1.48) rotate(360deg); }
+    }
+    @keyframes ae13OrbitA {
+      from { transform: translate3d(0,0,0) rotateX(64deg) rotateY(18deg) rotateZ(0deg); }
+      to   { transform: translate3d(0,0,0) rotateX(64deg) rotateY(18deg) rotateZ(360deg); }
+    }
+    @keyframes ae13OrbitB {
+      from { transform: translate3d(0,0,0) rotateX(68deg) rotateY(-26deg) rotateZ(360deg); }
+      to   { transform: translate3d(0,0,0) rotateX(68deg) rotateY(-26deg) rotateZ(0deg); }
+    }
+    @keyframes ae13Inward {
+      0% { transform: translate3d(0,0,0) scale(1.28); opacity: 0; }
+      35% { opacity: 0.72; }
+      100% { transform: translate3d(0,0,0) scale(0.76); opacity: 0; }
+    }
+    @keyframes ae13Outward {
+      0% { transform: translate3d(0,0,0) scale(0.84); opacity: 0.82; }
+      100% { transform: translate3d(0,0,0) scale(1.38); opacity: 0; }
+    }
+    @keyframes ae13Ripple {
+      from { transform: translate3d(0,0,0) scale(1); opacity: 0.9; }
+      to   { transform: translate3d(0,0,0) scale(5.8); opacity: 0; }
+    }
+  `;
+  document.head.appendChild(s);
+
+  let rafId = null;
+  let audioCtx = null;
+  let analyser = null;
+  let freqData = null;
+  let micStream = null;
+  let smoothAmp = 0;
+
+  const stopAudio = () => {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (micStream) {
+      micStream.getTracks().forEach((t) => t.stop());
+      micStream = null;
+    }
+    analyser = null;
+    freqData = null;
+  };
+
+  const startMicAnalyser = async () => {
+    if (analyser || !navigator.mediaDevices?.getUserMedia) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioCtx = audioCtx || new AC();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      const src = audioCtx.createMediaStreamSource(micStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 64;
+      analyser.smoothingTimeConstant = 0.72;
+      src.connect(analyser);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+    } catch (_) {
+      // Fallback smoothly to organic reactive wave if mic is busy with SpeechRecognition
+      analyser = null;
+    }
+  };
+
+  const detectState = () => {
+    const ov = document.getElementById('ae-voice-ov');
+    const stEl = document.getElementById('ae-v-state');
+    if (!ov || !ov.classList.contains('open')) return 'closed';
+    const txt = (stEl?.textContent || '').toLowerCase();
+    if (txt.includes('pause') || txt.includes('stop') || txt.includes('tap orb')) return 'idle';
+    if (txt.includes('think') || txt.includes('process') || txt.includes('draft')) return 'thinking';
+    if (window.speechSynthesis?.speaking || txt.includes('speak')) return 'speaking';
+    if (txt.includes('listen') || txt.includes('speak now')) return 'listening';
+    return 'idle';
+  };
+
+  const fireRipple = (host) => {
+    if (!host) return;
+    const prev = getComputedStyle(host).position;
+    if (prev === 'static') host.style.position = 'relative';
+    const rip = document.createElement('span');
+    rip.className = 'ae-v13-ripple';
+    host.appendChild(rip);
+    setTimeout(() => rip.remove(), 620);
+  };
+
+  const tick = (now) => {
+    const ov = document.getElementById('ae-voice-ov');
+    const wrap = ov?.querySelector('.ae-v-orb-wrap');
+    if (!ov || !ov.classList.contains('open') || !wrap) {
+      stopAudio();
+      return;
+    }
+
+    const st = detectState();
+    if (ov.getAttribute('data-ae-state') !== st) {
+      ov.setAttribute('data-ae-state', st);
+      if (st === 'listening') startMicAnalyser();
+      else if (st === 'idle' && micStream) {
+        micStream.getTracks().forEach((t) => t.stop());
+        micStream = null;
+        analyser = null;
+      }
+    }
+
+    let targetAmp = 0.08 + 0.06 * Math.sin(now * 0.0022);
+    if (st === 'listening') {
+      if (analyser && freqData) {
+        analyser.getByteFrequencyData(freqData);
+        let sum = 0;
+        for (let i = 0; i < freqData.length; i++) sum += freqData[i];
+        const live = Math.min(1, (sum / freqData.length) / 85);
+        targetAmp = Math.max(0.14, live);
+      } else {
+        targetAmp = 0.22 + 0.14 * Math.sin(now * 0.006);
+      }
+    } else if (st === 'thinking') {
+      targetAmp = 0.34 + 0.18 * Math.sin(now * 0.011);
+    } else if (st === 'speaking') {
+      targetAmp = 0.32 + 0.34 * Math.abs(Math.sin(now * 0.0085)) + 0.14 * Math.sin(now * 0.017);
+    }
+
+    smoothAmp += (targetAmp - smoothAmp) * 0.18;
+    wrap.style.setProperty('--ae-amp', smoothAmp.toFixed(3));
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const wire = () => {
+    const ov = document.getElementById('ae-voice-ov');
+    const wrap = ov?.querySelector('.ae-v-orb-wrap');
+    if (!ov || !wrap) return;
+
+    if (!wrap.querySelector('.ae-v13-halo')) {
+      const h = document.createElement('div');
+      h.className = 'ae-v13-halo';
+      wrap.appendChild(h);
+    }
+    if (!wrap.__aeRippleWired) {
+      wrap.__aeRippleWired = true;
+      wrap.addEventListener('pointerdown', () => fireRipple(wrap));
+      ['ae-v-pause', 'ae-v-close', 'ae-v-stop'].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b && !b.__aeRippleWired) {
+          b.__aeRippleWired = true;
+          b.addEventListener('pointerdown', () => fireRipple(b));
+        }
+      });
+    }
+
+    if (ov.classList.contains('open') && !rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
+  };
+
+  setInterval(wire, 300);
+  wire();
+})();
