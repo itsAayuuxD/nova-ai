@@ -831,3 +831,27 @@ _injectRealOrbImg();
   `;
   document.head.appendChild(s);
 })();
+
+/* === v16: Remove flat violet halo ring + wrapper shadow behind sphere === */
+(() => {
+  const s = document.createElement('style');
+  s.textContent = `
+    #ae-voice-ov .ae-v13-halo {
+      display: none !important;
+    }
+    #ae-voice-ov .ae-v-orb-wrap {
+      background: transparent !important;
+      box-shadow: none !important;
+      border: none !important;
+      overflow: visible !important;
+      filter: drop-shadow(0 0 34px rgba(192, 132, 252, 0.55)) !important;
+    }
+    #ae-voice-ov .ae-orbit-ring {
+      inset: 22px !important;
+    }
+    #ae-voice-ov .ae-orbit-ring.r2 {
+      inset: 26px !important;
+    }
+  `;
+  document.head.appendChild(s);
+})();
