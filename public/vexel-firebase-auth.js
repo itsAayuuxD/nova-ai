@@ -21,121 +21,54 @@
   const style = document.createElement('style');
   style.textContent = `
     #vx-auth-btn {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
+      display: flex; align-items: center; gap: 9px; width: 100%;
+      padding: 9px 12px; border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.06);
-      color: #f5f3ff;
-      font-size: 13px;
-      font-weight: 500;
-      font-family: inherit;
-      cursor: pointer;
-      margin-bottom: 6px;
-      transition: background 0.16s ease, border-color 0.16s ease;
+      background: rgba(255, 255, 255, 0.06); color: #f5f3ff;
+      font-size: 13px; font-weight: 500; font-family: inherit;
+      cursor: pointer; margin-bottom: 6px;
     }
-    #vx-auth-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(196, 181, 253, 0.45);
-    }
-    #vx-auth-avatar {
-      width: 20px;
-      height: 20px;
-      border-radius: 999px;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
+    #vx-auth-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(196, 181, 253, 0.45); }
+    #vx-auth-avatar { width: 20px; height: 20px; border-radius: 999px; object-fit: cover; flex-shrink: 0; }
     #vx-auth-ov {
-      position: fixed;
-      inset: 0;
-      z-index: 99995;
-      background: rgba(5, 3, 12, 0.76);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      position: fixed; inset: 0; z-index: 99995;
+      background: rgba(5, 3, 12, 0.76); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
     }
     #vx-auth-ov.open { display: flex; }
     #vx-auth-card {
-      width: 100%;
-      max-width: 360px;
-      border-radius: 20px;
+      width: 100%; max-width: 360px; border-radius: 20px;
       background: linear-gradient(180deg, #171229 0%, #0d0919 100%);
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-      padding: 22px;
-      color: #f5f3ff;
-      font-family: inherit;
-      text-align: center;
-      position: relative;
+      padding: 22px; color: #f5f3ff; font-family: inherit;
+      text-align: center; position: relative;
     }
     #vx-auth-close {
-      position: absolute;
-      right: 14px;
-      top: 12px;
-      border: none;
-      background: transparent;
-      color: rgba(221, 214, 254, 0.75);
-      font-size: 20px;
-      cursor: pointer;
+      position: absolute; right: 14px; top: 12px; border: none;
+      background: transparent; color: rgba(221, 214, 254, 0.75); font-size: 20px; cursor: pointer;
     }
     .vx-auth-title { font-size: 18px; font-weight: 700; margin: 4px 0 6px 0; }
     .vx-auth-sub { font-size: 13px; color: rgba(221, 214, 254, 0.74); margin: 0 0 18px 0; line-height: 1.5; }
     .vx-google-btn {
-      width: 100%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 11px 16px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: #ffffff;
-      color: #111827;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+      width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 11px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);
+      background: #ffffff; color: #111827; font-size: 14px; font-weight: 600; cursor: pointer;
     }
     .vx-guest-btn {
-      margin-top: 10px;
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.16);
-      background: transparent;
-      color: #ddd6fe;
-      font-size: 13px;
-      cursor: pointer;
+      margin-top: 10px; width: 100%; padding: 10px 14px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.16); background: transparent;
+      color: #ddd6fe; font-size: 13px; cursor: pointer;
     }
     .vx-signout-btn {
-      margin-top: 14px;
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      background: rgba(239, 68, 68, 0.14);
-      color: #fecaca;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      margin-top: 14px; width: 100%; padding: 10px 14px; border-radius: 12px;
+      border: 1px solid rgba(248, 113, 113, 0.45); background: rgba(239, 68, 68, 0.14);
+      color: #fecaca; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .vx-auth-err {
-      margin-top: 10px;
-      font-size: 12px;
-      color: #fca5a5;
-      min-height: 16px;
-    }
+    .vx-auth-err { margin-top: 10px; font-size: 12px; color: #fca5a5; min-height: 16px; }
     .vx-acct-pic {
-      width: 56px;
-      height: 56px;
-      border-radius: 999px;
-      object-fit: cover;
-      margin: 4px auto 10px auto;
-      border: 2px solid rgba(167, 139, 250, 0.5);
+      width: 56px; height: 56px; border-radius: 999px; object-fit: cover;
+      margin: 4px auto 10px auto; border: 2px solid rgba(167, 139, 250, 0.5);
     }
   `;
   document.head.appendChild(style);
@@ -153,8 +86,7 @@
     return new Promise((resolve, reject) => {
       if (document.querySelector(`script[src="${src}"]`)) return resolve();
       const s = document.createElement('script');
-      s.src = src;
-      s.async = true;
+      s.src = src; s.async = true;
       s.onload = resolve;
       s.onerror = () => reject(new Error('Failed to load ' + src));
       document.head.appendChild(s);
@@ -167,30 +99,20 @@
       initStarted = true;
       await loadScript(SDK_BASE + 'firebase-app-compat.js');
       await loadScript(SDK_BASE + 'firebase-auth-compat.js');
-      if (!window.firebase.apps.length) {
-        window.firebase.initializeApp(FIREBASE_CONFIG);
-      }
+      if (!window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CONFIG);
       auth = window.firebase.auth();
       auth.onAuthStateChanged((user) => {
         currentUser = user || null;
         try {
           if (user) {
-            localStorage.setItem('vexel_auth_user', JSON.stringify({
-              name: user.displayName || '',
-              email: user.email || '',
-              photo: user.photoURL || ''
-            }));
+            localStorage.setItem('vexel_auth_user', JSON.stringify({ name: user.displayName || '', email: user.email || '', photo: user.photoURL || '' }));
           } else {
             localStorage.removeItem('vexel_auth_user');
           }
         } catch (_) {}
         updateBtn();
       });
-      try {
-        await auth.getRedirectResult();
-      } catch (e) {
-        console.warn('[Vexel Auth] Redirect result:', e?.message || e);
-      }
+      try { await auth.getRedirectResult(); } catch (_) {}
     }
     return auth;
   }
@@ -209,22 +131,15 @@
         const code = popErr?.code || '';
         if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
           await a.signInWithRedirect(provider);
-        } else {
-          throw popErr;
-        }
+        } else { throw popErr; }
       }
     } catch (err) {
       if (errEl) {
         const code = err?.code || '';
-        if (code === 'auth/unauthorized-domain') {
-          errEl.textContent = 'Add nova-ai-6c4s.onrender.com in Firebase Authorized domains.';
-        } else if (code === 'auth/operation-not-allowed') {
-          errEl.textContent = 'Enable Google Sign-In in Firebase Authentication first.';
-        } else if (code === 'auth/popup-closed-by-user') {
-          errEl.textContent = '';
-        } else {
-          errEl.textContent = err?.message || 'Sign-in failed. Please try again.';
-        }
+        if (code === 'auth/unauthorized-domain') errEl.textContent = 'Add nova-ai-6c4s.onrender.com in Firebase Authorized domains.';
+        else if (code === 'auth/operation-not-allowed') errEl.textContent = 'Enable Google Sign-In in Firebase Authentication first.';
+        else if (code === 'auth/popup-closed-by-user') errEl.textContent = '';
+        else errEl.textContent = err?.message || 'Sign-in failed. Please try again.';
       }
     }
   }
@@ -244,42 +159,22 @@
       body.innerHTML = '';
       if (currentUser.photoURL) {
         const img = document.createElement('img');
-        img.className = 'vx-acct-pic';
-        img.src = currentUser.photoURL;
-        img.alt = 'Profile';
+        img.className = 'vx-acct-pic'; img.src = currentUser.photoURL; img.alt = 'Profile';
         body.appendChild(img);
       }
-      const h = document.createElement('div');
-      h.className = 'vx-auth-title';
-      h.textContent = currentUser.displayName || 'Vexel Account';
-      const p = document.createElement('div');
-      p.className = 'vx-auth-sub';
-      p.textContent = currentUser.email || 'Signed in with Google';
-      const so = document.createElement('button');
-      so.type = 'button';
-      so.className = 'vx-signout-btn';
-      so.textContent = 'Sign out';
+      const h = document.createElement('div'); h.className = 'vx-auth-title'; h.textContent = currentUser.displayName || 'Vexel Account';
+      const p = document.createElement('div'); p.className = 'vx-auth-sub'; p.textContent = currentUser.email || 'Signed in with Google';
+      const so = document.createElement('button'); so.type = 'button'; so.className = 'vx-signout-btn'; so.textContent = 'Sign out';
       so.addEventListener('click', signOut);
-      body.appendChild(h);
-      body.appendChild(p);
-      body.appendChild(so);
+      body.appendChild(h); body.appendChild(p); body.appendChild(so);
     } else {
-      body.innerHTML = `
-        <div class="vx-auth-title">Sign in to Vexel</div>
-        <div class="vx-auth-sub">Use your Google account — fast, secure, and free. Or keep chatting as a guest.</div>
-        <button type="button" class="vx-google-btn" id="vx-g-btn">${googleSvg}<span>Continue with Google</span></button>
-        <button type="button" class="vx-guest-btn" id="vx-guest-btn">Continue as Guest</button>
-        <div class="vx-auth-err"></div>
-      `;
+      body.innerHTML = `<div class="vx-auth-title">Sign in to Vexel</div><div class="vx-auth-sub">Use your Google account — fast, secure, and free. Or keep chatting as a guest.</div><button type="button" class="vx-google-btn" id="vx-g-btn">${googleSvg}<span>Continue with Google</span></button><button type="button" class="vx-guest-btn" id="vx-guest-btn">Continue as Guest</button><div class="vx-auth-err"></div>`;
       body.querySelector('#vx-g-btn').addEventListener('click', signInGoogle);
       body.querySelector('#vx-guest-btn').addEventListener('click', () => ov.classList.remove('open'));
     }
   }
 
-  function openModal() {
-    renderModal();
-    ov.classList.add('open');
-  }
+  function openModal() { renderModal(); ov.classList.add('open'); }
 
   function updateBtn() {
     const btn = document.getElementById('vx-auth-btn');
@@ -296,8 +191,7 @@
     const footer = document.querySelector('.sidebar-footer');
     if (footer && !document.getElementById('vx-auth-btn')) {
       const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.id = 'vx-auth-btn';
+      btn.type = 'button'; btn.id = 'vx-auth-btn';
       btn.addEventListener('click', openModal);
       footer.prepend(btn);
       updateBtn();
@@ -310,17 +204,11 @@
     mountUI();
     ensureAuth().catch(() => {});
     if (location.search.includes('sync=1')) {
-      setTimeout(() => {
-        if (!currentUser) openModal();
-      }, 600);
+      setTimeout(() => { if (!currentUser) openModal(); }, 600);
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
-  const mo = new MutationObserver(mountUI);
-  mo.observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  new MutationObserver(mountUI).observe(document.documentElement, { childList: true, subtree: true });
 })();
