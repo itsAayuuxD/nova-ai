@@ -12,10 +12,30 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Aether AI" />
   <script>
-    if (location.hash.includes('access_token=') || location.search.includes('code=')) {
-      location.replace('/chat.html' + location.search + location.hash);
+  (function () {
+    var h = location.hash || '';
+    var s = location.search || '';
+    var isAuthReturn =
+      h.includes('access_token=') ||
+      h.includes('refresh_token=') ||
+      h.includes('type=magiclink') ||
+      h.includes('type=signup') ||
+      h.includes('type=recovery') ||
+      s.includes('code=') ||
+      s.includes('token_hash=');
+    var isInstalledApp =
+      (window.matchMedia && (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches
+      )) ||
+      window.navigator.standalone === true ||
+      (document.referrer && document.referrer.indexOf('android-app://') === 0);
+    if (isAuthReturn || (isInstalledApp && !s.includes('landing=1'))) {
+      location.replace('/chat.html' + s + h);
     }
-  </script>
+  })();
+</script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
