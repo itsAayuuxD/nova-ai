@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Cyrion",
-  "short_name": "Cyrion",
-  "description": "Cyrion by Aayuxd — Fast, private assistant with live 3D voice, code preview, document reader, and on-device memory.",
+  "name": "Vexel",
+  "short_name": "Vexel",
+  "description": "Vexel by Aayuxd — Fast, private assistant with live 3D voice, code preview, document reader, and on-device memory.",
   "start_url": "/chat.html",
   "scope": "/",
   "display": "standalone",

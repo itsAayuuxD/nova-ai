@@ -1,4 +1,4 @@
-/* Cyrion Landing Pro v1 — Non-destructive flagship showcase appended below hero (₹0) */
+/* Vexel Landing Pro v1 — Non-destructive flagship showcase appended below hero (₹0) */
 (function () {
   if (window.__aeLandingProLoaded) return;
   window.__aeLandingProLoaded = true;
@@ -370,7 +370,7 @@
 
     <section class="ae-lp-sec">
       <div class="ae-lp-eyebrow">Interactive Preview</div>
-      <h2 class="ae-lp-h2">Try what Cyrion can do</h2>
+      <h2 class="ae-lp-h2">Try what Vexel can do</h2>
       <p class="ae-lp-lead">Tap a prompt to preview instant answers — then open the real chat with zero sign-up required.</p>
       <div class="ae-lp-demo">
         <div class="ae-lp-chips" id="ae-lp-chips"></div>
@@ -379,7 +379,7 @@
           <div class="ae-lp-msg-a" id="ae-lp-a"></div>
         </div>
         <div class="ae-lp-demo-cta">
-          <a class="ae-lp-btn" href="/chat.html">Open Cyrion Chat →</a>
+          <a class="ae-lp-btn" href="/chat.html">Open Vexel Chat →</a>
         </div>
       </div>
     </section>
@@ -423,14 +423,14 @@
     </section>
 
     <section class="ae-lp-sec">
-      <div class="ae-lp-eyebrow">Why Cyrion</div>
+      <div class="ae-lp-eyebrow">Why Vexel</div>
       <h2 class="ae-lp-h2">Built for everyday speed</h2>
       <div class="ae-lp-table-wrap">
         <table class="ae-lp-table">
           <thead>
             <tr>
               <th>Feature</th>
-              <th>Cyrion</th>
+              <th>Vexel</th>
               <th>Typical Paid AI</th>
             </tr>
           </thead>
@@ -450,7 +450,7 @@
       <h2 class="ae-lp-h2">Common questions</h2>
       <div class="ae-lp-faq">
         <details class="ae-lp-q" open>
-          <summary>Is Cyrion really free to use?</summary>
+          <summary>Is Vexel really free to use?</summary>
           <p>Yes. You can jump straight into chat as a guest with no credit card and no subscription required.</p>
         </details>
         <details class="ae-lp-q">
@@ -459,11 +459,11 @@
         </details>
         <details class="ae-lp-q">
           <summary>What if one AI model is busy or slow?</summary>
-          <p>Cyrion automatically falls back across multiple fast providers (Gemini, Groq, and Cloudflare Workers AI) so you still get a reply.</p>
+          <p>Vexel automatically falls back across multiple fast providers (Gemini, Groq, and Cloudflare Workers AI) so you still get a reply.</p>
         </details>
         <details class="ae-lp-q">
           <summary>Can I use it as an app on Android?</summary>
-          <p>Yes. Open Cyrion in Chrome and tap "Add to Home screen" (or install the APK) — it launches directly into chat.</p>
+          <p>Yes. Open Vexel in Chrome and tap "Add to Home screen" (or install the APK) — it launches directly into chat.</p>
         </details>
       </div>
     </section>
@@ -472,12 +472,12 @@
       <div class="ae-lp-cta-box">
         <h2 class="ae-lp-h2" style="margin-bottom:10px;">Start chatting in one tap</h2>
         <p>Fast replies, live 3D voice, code preview, and private memory — all in one clean app.</p>
-        <a class="ae-lp-btn" href="/chat.html">Launch Cyrion →</a>
+        <a class="ae-lp-btn" href="/chat.html">Launch Vexel →</a>
       </div>
     </section>
 
     <footer class="ae-lp-footer">
-      <div>© 2026 Cyrion by Aayuxd</div>
+      <div>© 2026 Vexel by Aayuxd</div>
       <div>
         <a href="/chat.html">Open App</a>
         <a href="/?landing=1">Home</a>
@@ -535,7 +535,7 @@
       {
         label: 'Build a timer',
         q: 'Make a tiny Pomodoro timer layout idea.',
-        a: 'Keep it clean: 1 giant circular countdown, Start/Pause pill, 25/5/15 mode switcher, and a subtle completion chime. Hit Open Cyrion Chat to generate and preview the live HTML!'
+        a: 'Keep it clean: 1 giant circular countdown, Start/Pause pill, 25/5/15 mode switcher, and a subtle completion chime. Hit Open Vexel Chat to generate and preview the live HTML!'
       }
     ];
 

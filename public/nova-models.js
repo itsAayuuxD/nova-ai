@@ -3,9 +3,9 @@
 
   const KEEP_MODELS = {
     // removed broken gemini-3.8-flash from default picker
-    'openai/gpt-oss-120b': { name: 'Cyrion Turbo Max', desc: 'Ultra-fast 120B engine for code & instant replies.' },
-    'gemini-4-carbon': { name: 'Cyrion 3.0 Ultra', desc: 'Deep thinking for complex math, logic & architecture.' },
-    'openai/gpt-oss-20b': { name: 'Cyrion Turbo Mini', desc: 'Lightning-fast lightweight everyday chat.' }
+    'openai/gpt-oss-120b': { name: 'Vexel Turbo Max', desc: 'Ultra-fast 120B engine for code & instant replies.' },
+    'gemini-4-carbon': { name: 'Vexel 3.0 Ultra', desc: 'Deep thinking for complex math, logic & architecture.' },
+    'openai/gpt-oss-20b': { name: 'Vexel Turbo Mini', desc: 'Lightning-fast lightweight everyday chat.' }
   };
   const DEFAULT_MODEL = 'openai/gpt-oss-120b';
   const FALLBACK_CHAIN = [
@@ -71,7 +71,7 @@
     }
 
     document.querySelectorAll('label[for="modelSelect"]').forEach((lbl) => {
-      if (/Gemini|NOVA/i.test(lbl.textContent)) lbl.textContent = 'Cyrion Model';
+      if (/Gemini|NOVA/i.test(lbl.textContent)) lbl.textContent = 'Vexel Model';
     });
 
     if (typeof state !== 'undefined' && Array.isArray(state.models)) {

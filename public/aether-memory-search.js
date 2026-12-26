@@ -1,4 +1,4 @@
-/* Cyrion Memory + Sidebar Search v1 — localStorage only (₹0, 0 server storage) */
+/* Vexel Memory + Sidebar Search v1 — localStorage only (₹0, 0 server storage) */
 (function () {
   if (window.__aeMemSearchLoaded) return;
   window.__aeMemSearchLoaded = true;
@@ -222,7 +222,7 @@
   const ov = document.createElement('div');
   ov.id = 'ae-mem-ov';
   ov.innerHTML = `
-    <div id="ae-mem-card" role="dialog" aria-modal="true" aria-label="Cyrion Memory">
+    <div id="ae-mem-card" role="dialog" aria-modal="true" aria-label="Vexel Memory">
       <div class="ae-mem-head">
         <h3 class="ae-mem-title">Memory &amp; Instructions</h3>
         <button type="button" class="ae-mem-x" id="ae-mem-close" aria-label="Close">×</button>
@@ -238,7 +238,7 @@
         <option value="Short, direct, no fluff">Short &amp; Direct</option>
         <option value="Simple step-by-step teacher style">Step-by-step Teacher</option>
       </select>
-      <label class="ae-mem-lbl" for="ae-mem-notes">What should Cyrion remember?</label>
+      <label class="ae-mem-lbl" for="ae-mem-notes">What should Vexel remember?</label>
       <textarea class="ae-mem-ta" id="ae-mem-notes" maxlength="${MAX_LEN}" placeholder="e.g. I'm building web apps in Termux on Android. Explain code simply with ready-to-paste snippets."></textarea>
       <div class="ae-mem-count"><span id="ae-mem-len">0</span> / ${MAX_LEN}</div>
       <div class="ae-mem-actions">

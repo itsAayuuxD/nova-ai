@@ -1,4 +1,4 @@
-/* Cyrion Reply Tools v1 — Read Aloud + Export Chat (.md) + Stop Generating (₹0) */
+/* Vexel Reply Tools v1 — Read Aloud + Export Chat (.md) + Stop Generating (₹0) */
 (function () {
   if (window.__aeReplyToolsLoaded) return;
   window.__aeReplyToolsLoaded = true;
@@ -172,9 +172,9 @@
       return;
     }
     const date = new Date().toISOString().slice(0, 10);
-    let md = '# Cyrion Chat (' + date + ')\n\n';
+    let md = '# Vexel Chat (' + date + ')\n\n';
     rows.forEach(el => {
-      const role = isUserMsg(el) ? 'You' : 'Cyrion';
+      const role = isUserMsg(el) ? 'You' : 'Vexel';
       const body = cleanText(el);
       if (body) md += '## ' + role + '\n\n' + body + '\n\n';
     });
