@@ -72,7 +72,7 @@ const MAX_HISTORY_TURNS = 40;
 const MAX_SYSTEM_PROMPT_LENGTH = 2000;
 const MAX_IMAGE_BASE64_BYTES = 5 * 1024 * 1024; // ~5MB decoded limit
 
-const DEFAULT_SYSTEM_INSTRUCTION = `You are Aether AI by Aayuxd, an independent, thoughtful, and capable AI assistant created by Aayuxd and powered by Google Gemini.
+const DEFAULT_SYSTEM_INSTRUCTION = `You are Cyrion by Aayuxd, an independent, thoughtful, and capable AI assistant created by Aayuxd and powered by Google Gemini.
 - Be clear, accurate, direct, and well-structured.
 - Format code in fenced Markdown blocks with language identifiers (e.g., \`\`\`javascript).
 - Use clear mathematical notation and step-by-step reasoning for math and science questions.
@@ -305,7 +305,7 @@ app.use('/api/image', imageDailyLimiter);
     );
     res.json({
       status: 'ok',
-      service: 'Aether AI',
+      service: 'Cyrion',
       apiKeyConfigured,
       defaultModel: DEFAULT_MODEL
     });
@@ -533,7 +533,7 @@ for (const m of tryModels) {
     break;
   } catch (e) {
     lastErr = e;
-    console.warn('[Aether] Gemini failed:', m, e?.status || e?.message); logErrorToSupabase('gemini:' + m, e?.status || e?.message, req.body?.message);
+    console.warn('[Cyrion] Gemini failed:', m, e?.status || e?.message); logErrorToSupabase('gemini:' + m, e?.status || e?.message, req.body?.message);
   }
 }
 if (!responseStream) {
@@ -581,7 +581,7 @@ if (!responseStream) {
       if (_aeText) return _aeSendSafe(_aeText, 'llama-3.3-70b-versatile');
       throw new Error('Groq returned empty content');
     } catch (ge) {
-      console.warn('[Aether] Groq fallback failed:', ge?.message || ge); logErrorToSupabase('groq', ge?.message || ge, req.body?.message);
+      console.warn('[Cyrion] Groq fallback failed:', ge?.message || ge); logErrorToSupabase('groq', ge?.message || ge, req.body?.message);
     }
   }
   const _aeCfAcc = (process.env.CF_ACCOUNT_ID || '').trim();
@@ -615,7 +615,7 @@ if (!responseStream) {
       if (_aeCfText) return _aeSendSafe(_aeCfText, 'cf-llama-3.1-8b');
       throw new Error('Cloudflare returned empty response');
     } catch (ce) {
-      console.warn('[Aether] Cloudflare fallback failed:', ce?.message || ce); logErrorToSupabase('cloudflare', ce?.message || ce, req.body?.message);
+      console.warn('[Cyrion] Cloudflare fallback failed:', ce?.message || ce); logErrorToSupabase('cloudflare', ce?.message || ce, req.body?.message);
     }
   }
   return _aeSendSafe('All AI providers are temporarily busy. Please try again in a few seconds.', 'unavailable');
@@ -634,7 +634,7 @@ if (!responseStream) {
               const gt=gj.choices?.[0]?.message?.content||'';
               if(gt){sendEvent({type:'chunk',text:gt});sendEvent({type:'done',model:gm});return res.end();}
             }
-          }catch(ge){console.warn('[Aether] Groq rescue failed:',gm,ge?.message);}
+          }catch(ge){console.warn('[Cyrion] Groq rescue failed:',gm,ge?.message);}
         }
       }
       throw lastErr||new Error('All AI models unavailable');
@@ -668,7 +668,7 @@ if (!responseStream) {
         res.end();
         return;
       }
-      console.error('[Aether AI Error]', err);
+      console.error('[Cyrion Error]', err);
       const mapped = mapGeminiError(err);
       sendEvent({ type: 'error', error: mapped.message, statusCode: mapped.statusCode });
       res.end();
@@ -689,7 +689,7 @@ const isMainModule =
 if (isMainModule) {
   const app = createApp();
   app.listen(PORT, () => {
-    console.log(`\n  Aether AI is running at http://localhost:${PORT}`);
+    console.log(`\n  Cyrion is running at http://localhost:${PORT}`);
     if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === 'your_gemini_api_key_here') {
       console.warn('  Warning: GEMINI_API_KEY is not set. Add it to .env to enable AI responses.\n');
     } else {
@@ -754,11 +754,11 @@ if (typeof app !== 'undefined') {
 }
 
 process.on('uncaughtException', (err) => {
-  console.error('[Aether] uncaughtException:', err?.message || err);
+  console.error('[Cyrion] uncaughtException:', err?.message || err);
   logErrorToSupabase('uncaughtException', err?.stack || err?.message || err);
 });
 
 process.on('unhandledRejection', (reason) => {
-  console.error('[Aether] unhandledRejection:', reason?.message || reason);
+  console.error('[Cyrion] unhandledRejection:', reason?.message || reason);
   logErrorToSupabase('unhandledRejection', reason?.stack || reason?.message || String(reason));
 });

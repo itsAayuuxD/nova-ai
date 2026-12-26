@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Aether AI by Aayuxd",
-  "short_name": "Aether",
-  "description": "An independent AI assistant created by Aayuxd, powered by Google Gemini.",
+  "name": "Cyrion",
+  "short_name": "Cyrion",
+  "description": "Cyrion by Aayuxd — Fast, private assistant with live 3D voice, code preview, document reader, and on-device memory.",
   "start_url": "/chat.html",
   "scope": "/",
   "display": "standalone",
