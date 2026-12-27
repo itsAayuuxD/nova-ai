@@ -70,7 +70,7 @@ const ALLOWED_IMAGE_MIME_TYPES = new Set([
 const MAX_MESSAGE_LENGTH = 16000;
 const MAX_HISTORY_TURNS = 40;
 const MAX_SYSTEM_PROMPT_LENGTH = 2000;
-const MAX_IMAGE_BASE64_BYTES = 5 * 1024 * 1024; // ~5MB decoded limit
+const MAX_IMAGE_BASE64_BYTES = 15 * 1024 * 1024; // ~5MB decoded limit
 
 const DEFAULT_SYSTEM_INSTRUCTION = `You are Vexel by Aayuxd, an independent, thoughtful, and capable AI assistant created by Aayuxd and powered by Google Gemini.
 - Be clear, accurate, direct, and well-structured.
