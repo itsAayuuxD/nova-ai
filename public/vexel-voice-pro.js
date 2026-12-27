@@ -109,7 +109,7 @@
     const style = document.createElement('style');
     style.textContent = `
       #vx-voice-btn {
-        position: fixed; bottom: 142px; right: 14px; z-index: 99990;
+        position: fixed; top: 58px; right: 14px; z-index: 99990;
         display: inline-flex; align-items: center; gap: 6px;
         padding: 6px 12px; border-radius: 999px;
         background: rgba(18, 12, 38, 0.82); color: #efeaff;

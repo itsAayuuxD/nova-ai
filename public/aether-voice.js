@@ -289,7 +289,7 @@ document.head.appendChild(_aeImgOrb);
           heardSpeech = true;
           lastLoud = Date.now();
           setUI('listening', 'Listening...', 'Hearing you...');
-        } else if (heardSpeech && Date.now() - lastLoud > 750) {
+        } else if (heardSpeech && Date.now() - lastLoud > 900) {
           return finishAndSend();
         }
         _mrRAF = requestAnimationFrame(tick);

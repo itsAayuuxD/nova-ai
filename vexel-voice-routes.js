@@ -137,6 +137,9 @@ export default function mountVexelVoice(app) {
         const form = new FormData();
         form.append('file', new Blob([buf], { type: mimeType }), 'voice.' + ext);
         form.append('model', 'whisper-large-v3-turbo');
+        form.append('language', 'en');
+        form.append('temperature', '0');
+        form.append('prompt', 'Indian English or Roman Hinglish conversation about studies, maths, matrices, physics, chemistry, coding, and daily life.');
         form.append('response_format', 'json');
         const resp = await fetchWithTimeout(
           'https://api.groq.com/openai/v1/audio/transcriptions',
