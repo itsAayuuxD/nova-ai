@@ -246,3 +246,30 @@ body::before {
   .ring { width: 230px !important; height: 230px !important; }
   .ring.r2 { width: 204px !important; height: 204px !important; }
 }
+
+/* === Vexel v5 Mobile Tight Grid & Spacing === */
+@media (max-width: 600px) {
+  section { padding: 38px 0 !important; }
+  .sec-head { margin-bottom: 22px !important; }
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .card {
+    padding: 16px 11px 14px 11px !important;
+    border-radius: 16px !important;
+    text-align: center !important;
+  }
+  .card-ico {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 11px !important;
+    margin-bottom: 9px !important;
+  }
+  .card-ico svg { width: 17px !important; height: 17px !important; }
+  .card h3 { font-size: 13px !important; margin-bottom: 4px !important; }
+  .card p { font-size: 11.2px !important; line-height: 1.38 !important; }
+  .faq { gap: 9px !important; }
+  details.q summary { padding: 14px 16px !important; font-size: 14px !important; }
+  details.q p { padding: 0 16px 14px !important; font-size: 13px !important; }
+}
