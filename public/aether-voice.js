@@ -117,7 +117,7 @@ document.head.appendChild(_aeImgOrb);
         <button data-lang="en-IN" class="active">English</button>
         <button data-lang="hi-IN">Hinglish</button>
       </div>
-      <span class="ae-v-badge">Aether Voice</span>
+      <span class="ae-v-badge">Vexel Voice</span>
     </div>
     <div class="ae-v-head">
       <div class="ae-v-greet">Hi</div>
@@ -177,11 +177,20 @@ document.head.appendChild(_aeImgOrb);
     }
   }
 
-  async function startListening() {
-    if (!active) return;
-    stopSpeak(); stopRec();
-    if (!SR) { setUI('', 'Not supported', 'Open Aether in Chrome for Live Voice.'); return; }
-    if (!(await warmMic())) return;
+  let _mr = null, _mrStream = null, _mrChunks = [], _mrRAF = null, _mrCtx = null, _mrMaxTimer = null;
+  function _stopSmartRec() {
+    if (_mrRAF) { cancelAnimationFrame(_mrRAF); _mrRAF = null; }
+    if (_mrMaxTimer) { clearTimeout(_mrMaxTimer); _mrMaxTimer = null; }
+    if (_mr && _mr.state !== 'inactive') { try { _mr.onstop = null; _mr.stop(); } catch {} }
+    _mr = null;
+    if (_mrStream) { try { _mrStream.getTracks().forEach(t => t.stop()); } catch {} _mrStream = null; }
+    if (_mrCtx) { try { _mrCtx.close(); } catch {} _mrCtx = null; }
+  }
+  const _origStopRec = stopRec;
+  const _smartStop = () => { _stopSmartRec(); _origStopRec(); };
+
+  async function _startBrowserFallback() {
+    if (!SR) { setUI('', 'Not supported', 'Open Vexel in Chrome for Live Voice.'); return; }
     transcript = '';
     setTimeout(() => {
       if (!active) return;
@@ -199,17 +208,101 @@ document.head.appendChild(_aeImgOrb);
           const shown = (transcript + interim).trim();
           if (shown) setUI('listening', 'Listening...', shown);
           clearTimeout(silenceTimer);
-          silenceTimer = setTimeout(() => { if (shown) { stopRec(); sendVoice(shown); } }, 1350);
+          silenceTimer = setTimeout(() => { if (shown) { _smartStop(); sendVoice(shown); } }, 1350);
         };
         rec.onerror = (e) => {
-          if (e.error === 'not-allowed') setUI('', 'Mic blocked', 'Allow Microphone in browser settings.');
-          else if (e.error === 'no-speech') setUI('', 'How can I help you?', 'No speech heard — tap orb.');
-          else setUI('', 'Paused', `Tap orb to retry (${e.error})`);
+          if (e.error === 'not-allowed') setUI('', 'Mic blocked', 'Allow microphone permission in browser settings.');
+          else if (e.error === 'no-speech') setUI('', 'How can I help you?', 'No speech heard - tap orb.');
+          else setUI('', 'Paused', 'Tap orb to retry');
         };
         rec.onend = () => { const f = transcript.trim(); if (active && f) sendVoice(f); };
         rec.start();
       } catch (err) { setUI('', 'Paused', err.message); }
     }, 120);
+  }
+
+  async function startListening() {
+    if (!active) return;
+    stopSpeak(); _smartStop();
+    if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia || !window.VexelVoicePro?.transcribeBlob) {
+      return _startBrowserFallback();
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micWarmed = true;
+      _mrStream = stream;
+      _mrChunks = [];
+      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm'
+        : MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '';
+      _mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      _mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) _mrChunks.push(ev.data); };
+
+      // Silence detector using Web Audio API
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC();
+      _mrCtx = ctx;
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      src.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      let heardSpeech = false, lastLoud = Date.now();
+
+      const finishAndSend = () => {
+        if (!_mr || _mr.state === 'inactive') return;
+        const mimeType = _mr.mimeType || 'audio/webm';
+        _mr.onstop = async () => {
+          const chunks = _mrChunks.slice();
+          _stopSmartRec();
+          if (!active) return;
+          if (!heardSpeech || !chunks.length) {
+            setUI('', 'How can I help you?', 'No speech heard - tap orb.');
+            return;
+          }
+          setUI('thinking', 'Listening AI...', 'Transcribing...');
+          try {
+            const blob = new Blob(chunks, { type: mimeType });
+            const res = await window.VexelVoicePro.transcribeBlob(blob);
+            if (res && res.text && res.text.trim()) {
+              sendVoice(res.text.trim());
+            } else {
+              _startBrowserFallback();
+            }
+          } catch (_) {
+            _startBrowserFallback();
+          }
+        };
+        try { _mr.stop(); } catch (_) { _stopSmartRec(); }
+      };
+
+      const tick = () => {
+        if (!active || !_mr || _mr.state === 'inactive') return;
+        analyser.getByteTimeDomainData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) {
+          const v = (data[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / data.length);
+        if (rms > 0.025) {
+          heardSpeech = true;
+          lastLoud = Date.now();
+          setUI('listening', 'Listening...', 'Hearing you...');
+        } else if (heardSpeech && Date.now() - lastLoud > 1250) {
+          return finishAndSend();
+        }
+        _mrRAF = requestAnimationFrame(tick);
+      };
+
+      _mr.start();
+      setUI('listening', 'Listening...', 'Speak now');
+      _mrMaxTimer = setTimeout(finishAndSend, 15000);
+      _mrRAF = requestAnimationFrame(tick);
+    } catch (_) {
+      _stopSmartRec();
+      setUI('', 'Mic blocked', 'Allow microphone permission in browser settings.');
+    }
   }
 
   async function sendVoice(userText) {
@@ -252,11 +345,11 @@ document.head.appendChild(_aeImgOrb);
   }
 
   const open = () => { active = true; ov.classList.add('open'); startListening(); };
-  const close = () => { active = false; stopRec(); stopSpeak(); ov.classList.remove('open'); };
+  const close = () => { active = false; (typeof _smartStop === "function" ? _smartStop() : stopRec()); stopSpeak(); ov.classList.remove('open'); };
 
   document.getElementById('ae-v-close').onclick = close;
-  document.getElementById('ae-v-pause').onclick = () => { stopRec(); stopSpeak(); setUI('', 'Paused', 'Tap orb to continue.'); };
-  document.getElementById('ae-v-stop').onclick = () => { stopSpeak(); stopRec(); setUI('', 'Stopped', 'Tap orb to speak again.'); };
+  document.getElementById('ae-v-pause').onclick = () => { (typeof _smartStop === "function" ? _smartStop() : stopRec()); stopSpeak(); setUI('', 'Paused', 'Tap orb to continue.'); };
+  document.getElementById('ae-v-stop').onclick = () => { stopSpeak(); (typeof _smartStop === "function" ? _smartStop() : stopRec()); setUI('', 'Stopped', 'Tap orb to speak again.'); };
   document.getElementById('ae-v-orb-wrap').onclick = startListening;
 
   ov.querySelectorAll('.ae-v-lang button').forEach(b => b.onclick = () => {
@@ -353,7 +446,7 @@ _injectRealOrbImg();
     const im = document.createElement('img');
     im.id = 'ae-v10-orb';
     im.src = '/aether-voice-orb.png?v=10';
-    im.alt = 'Aether Voice Orb';
+    im.alt = 'Vexel Voice Orb';
     wrap.appendChild(im);
   };
   setInterval(put, 250);
@@ -462,7 +555,7 @@ _injectRealOrbImg();
   addRings();
 })();
 
-/* === v13: Reactive 4-State 3D Gyroscope Aether Voice Orb (60fps GPU) === */
+/* === v13: Reactive 4-State 3D Gyroscope Vexel Voice Orb (60fps GPU) === */
 (() => {
   if (window.__aeV13Loaded) return;
   window.__aeV13Loaded = true;
