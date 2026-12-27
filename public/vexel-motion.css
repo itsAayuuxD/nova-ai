@@ -1,0 +1,184 @@
+/* Vexel Motion v1 — Animation-only layer (zero layout, color, or content changes) */
+html { scroll-behavior: smooth; }
+
+/* Subtle animated background aurora glow (GPU-only) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(139, 92, 246, 0.14), transparent 42%),
+    radial-gradient(circle at 80% 70%, rgba(99, 102, 241, 0.12), transparent 45%);
+  animation: vxAuroraDrift 18s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+@keyframes vxAuroraDrift {
+  0%   { transform: translate3d(-2%, -1%, 0) scale(1); opacity: 0.78; }
+  100% { transform: translate3d(2%, 2%, 0) scale(1.06); opacity: 1; }
+}
+
+/* Particle canvas sits behind UI without blocking taps */
+#vx-particles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Polished page-loading curtain (existing Vexel branding) */
+#vx-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: radial-gradient(circle at 50% 45%, #160c2e 0%, #070411 72%);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+}
+#vx-loader.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.vx-ld-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 2px solid rgba(167, 139, 250, 0.22);
+  border-top-color: #c4b5fd;
+  animation: vxSpin 0.85s linear infinite;
+}
+.vx-ld-name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f5f3ff;
+}
+.vx-ld-by {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(196, 181, 253, 0.65);
+}
+@keyframes vxSpin { to { transform: rotate(360deg); } }
+
+/* Enhanced floating + gentle breathing glow on existing 3D orb */
+.hero .orb {
+  will-change: transform, filter;
+  animation: floatOrb 6s ease-in-out infinite, vxOrbBreath 4.5s ease-in-out infinite !important;
+}
+@keyframes vxOrbBreath {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 28px rgba(139, 92, 246, 0.38)); }
+  50%      { filter: brightness(1.12) drop-shadow(0 0 46px rgba(167, 139, 250, 0.62)); }
+}
+
+/* Smooth entrance for existing hero text & actions */
+.hero .brand, .hero .byline, .actions .pill {
+  animation: vxHeroRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero .byline { animation-delay: 0.12s; }
+.actions .pill:nth-child(1) { animation-delay: 0.2s; }
+.actions .pill:nth-child(2) { animation-delay: 0.28s; }
+@keyframes vxHeroRise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Subtle animated gradient flow on section headings */
+.ae-lp-h2 {
+  background-size: 200% auto !important;
+  animation: vxTextGlow 7s ease-in-out infinite alternate;
+}
+@keyframes vxTextGlow {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+/* Smooth scroll-triggered section reveal */
+.ae-lp-sec {
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: opacity, transform;
+}
+
+/* Staggered feature card entrance */
+.ae-lp-card {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.985);
+  transition:
+    opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    box-shadow 0.22s ease !important;
+}
+.ae-lp-sec.in .ae-lp-card {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.ae-lp-sec.in .ae-lp-card:nth-child(1) { transition-delay: 0.04s; }
+.ae-lp-sec.in .ae-lp-card:nth-child(2) { transition-delay: 0.10s; }
+.ae-lp-sec.in .ae-lp-card:nth-child(3) { transition-delay: 0.16s; }
+.ae-lp-sec.in .ae-lp-card:nth-child(4) { transition-delay: 0.22s; }
+.ae-lp-sec.in .ae-lp-card:nth-child(5) { transition-delay: 0.28s; }
+.ae-lp-sec.in .ae-lp-card:nth-child(6) { transition-delay: 0.34s; }
+.ae-lp-card:hover {
+  transform: translate3d(0, -4px, 0) scale(1.01) !important;
+  box-shadow: 0 18px 40px rgba(88, 28, 135, 0.26) !important;
+}
+.ae-lp-card:active {
+  transform: scale(0.98) !important;
+}
+
+/* Premium button hover, shimmer & tactile press */
+.actions .pill, .ae-lp-btn, .ae-lp-chip {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease !important;
+}
+.actions .pill::after, .ae-lp-btn::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -120%;
+  width: 60%; height: 100%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255,255,255,0.22) 50%, transparent 100%);
+  transform: skewX(-18deg);
+  pointer-events: none;
+  transition: left 0.65s ease;
+}
+.actions .pill:hover::after, .ae-lp-btn:hover::after { left: 160%; }
+.actions .pill:active, .ae-lp-btn:active, .ae-lp-chip:active {
+  transform: scale(0.95) !important;
+}
+
+/* Smooth FAQ expand/collapse reveal */
+.ae-lp-q p {
+  animation: vxFaqOpen 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes vxFaqOpen {
+  from { opacity: 0; transform: translate3d(0, -6px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.ae-lp-q summary::after {
+  transition: transform 0.22s ease !important;
+}
+.ae-lp-q[open] summary::after {
+  transform: rotate(180deg);
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  #vx-particles, #vx-loader { display: none !important; }
+  .ae-lp-card { opacity: 1 !important; transform: none !important; }
+}
