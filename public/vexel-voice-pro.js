@@ -15,10 +15,19 @@
   let activeAudio = null;
   let activeUrl = null;
   let lastProvider = '';
+  let playToken = 0;
 
   function stopActive() {
+    playToken++;
     if (activeAudio) {
-      try { activeAudio.pause(); activeAudio.src = ''; } catch (_) {}
+      try {
+        activeAudio.onplay = null;
+        activeAudio.onended = null;
+        activeAudio.onerror = null;
+        activeAudio.pause();
+        activeAudio.removeAttribute('src');
+        activeAudio.load();
+      } catch (_) {}
       activeAudio = null;
     }
     if (activeUrl) {
@@ -29,6 +38,7 @@
 
   async function speakWithAPI(text, voiceId, opts) {
     stopActive();
+    const myToken = playToken;
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), 14000);
     try {
@@ -39,10 +49,10 @@
         signal: ac.signal
       });
       clearTimeout(timer);
-      if (!r.ok) return false;
+      if (!r.ok || myToken !== playToken) return false;
       lastProvider = r.headers.get('X-Voice-Provider') || 'ai';
       const blob = await r.blob();
-      if (!blob || blob.size < 200) return false;
+      if (!blob || blob.size < 200 || myToken !== playToken) return false;
       activeUrl = URL.createObjectURL(blob);
       const audio = new Audio(activeUrl);
       activeAudio = audio;
@@ -76,7 +86,7 @@
       speakWithAPI(text, currentVoice, {
         onstart: () => { try { utterance.onstart && utterance.onstart(new Event('start')); } catch (_) {} },
         onend: () => { try { utterance.onend && utterance.onend(new Event('end')); } catch (_) {} },
-        onerror: () => { try { origSpeak(utterance); } catch (_) {} }
+        onerror: () => {}
       }).then((ok) => {
         if (!ok) {
           lastProvider = 'browser';

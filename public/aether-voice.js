@@ -285,7 +285,7 @@ document.head.appendChild(_aeImgOrb);
           sum += v * v;
         }
         const rms = Math.sqrt(sum / data.length);
-        if (rms > 0.032) {
+        if (rms > 0.020) {
           heardSpeech = true;
           lastLoud = Date.now();
           setUI('listening', 'Listening...', 'Hearing you...');
@@ -308,8 +308,8 @@ document.head.appendChild(_aeImgOrb);
   async function sendVoice(userText) {
     setUI('thinking', 'Thinking...', userText);
     const sys = lang === 'hi-IN'
-      ? 'Live voice mode. Reply naturally in 1 to 3 short spoken sentences in Roman Hinglish (English letters only). No markdown, no emojis.'
-      : 'Live voice mode. Reply naturally in 1 to 3 short spoken sentences. No markdown, no emojis.';
+      ? 'Live voice mode. Reply naturally in 1 to 2 very short spoken sentences in Roman Hinglish (English letters only). No markdown, no emojis.'
+      : 'Live voice mode. Reply naturally in 1 to 2 very short spoken sentences. No markdown, no emojis.';
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
