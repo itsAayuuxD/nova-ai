@@ -46,7 +46,7 @@ async function fetchWithTimeout(url, opts, ms) {
   finally { clearTimeout(t); }
 }
 
-module.exports = function mountVexelVoice(app) {
+export default function mountVexelVoice(app) {
   app.get('/api/voices', (req, res) => {
     res.json(Object.entries(VOICE_MAP).map(([id, v]) => ({ id, label: v.label, desc: v.desc })));
   });
