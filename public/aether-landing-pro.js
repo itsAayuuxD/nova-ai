@@ -481,6 +481,7 @@
       <div>
         <a href="/chat.html">Open App</a>
         <a href="/?landing=1">Home</a>
+        <a href="/privacy.html">Privacy</a>
         <a href="mailto:itsaayuxd9@gmail.com">Contact</a>
       </div>
     </footer>
