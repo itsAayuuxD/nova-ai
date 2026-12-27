@@ -271,7 +271,7 @@ export function createApp() {
     })
   );
 
-  app.use(express.json({ limit: '12mb' }));
+  app.use(express.json({ limit: '20mb' }));
 
 
 // NOVA guest daily usage limits + secure developer bypass

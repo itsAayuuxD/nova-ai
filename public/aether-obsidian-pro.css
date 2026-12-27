@@ -339,3 +339,28 @@ footer.composer-region, .composer-region {
   box-shadow: none !important;
   background: transparent !important;
 }
+
+/* VEXEL-SIDEBAR-FIX-START */
+#sidebar.sidebar {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+#historyList.history-list {
+  flex: 1 1 auto !important;
+  min-height: 220px !important;
+  overflow-y: auto !important;
+  padding-top: 6px !important;
+  padding-bottom: 10px !important;
+}
+.sidebar-footer {
+  flex: 0 0 auto !important;
+  padding-top: 8px !important;
+  padding-bottom: 10px !important;
+  gap: 4px !important;
+}
+#ae-mem-btn, #ae-export-btn, #vx-auth-btn, .ae-tts-btn {
+  display: none !important;
+}
+/* VEXEL-SIDEBAR-FIX-END */
