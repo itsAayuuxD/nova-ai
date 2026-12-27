@@ -689,7 +689,8 @@ const isMainModule =
 
 if (isMainModule) {
   const app = createApp();
-  app.listen(PORT, () => {
+  require('./vexel-voice-routes')(app);
+app.listen(PORT, () => {
     console.log(`\n  Vexel is running at http://localhost:${PORT}`);
     if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === 'your_gemini_api_key_here') {
       console.warn('  Warning: GEMINI_API_KEY is not set. Add it to .env to enable AI responses.\n');
