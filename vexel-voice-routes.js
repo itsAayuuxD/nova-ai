@@ -129,11 +129,36 @@ export default function mountVexelVoice(app) {
       return res.status(400).json({ error: 'Invalid audio' });
     }
 
+    const groqKey = process.env.GROQ_API_KEY;
+    if (groqKey) {
+      try {
+        const buf = Buffer.from(audioBase64, 'base64');
+        const ext = mimeType.includes('mp4') ? 'm4a' : mimeType.includes('ogg') ? 'ogg' : 'webm';
+        const form = new FormData();
+        form.append('file', new Blob([buf], { type: mimeType }), 'voice.' + ext);
+        form.append('model', 'whisper-large-v3-turbo');
+        form.append('response_format', 'json');
+        const resp = await fetchWithTimeout(
+          'https://api.groq.com/openai/v1/audio/transcriptions',
+          {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + groqKey },
+            body: form
+          },
+          6000
+        );
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data?.text?.trim()) return res.json({ text: data.text.trim(), provider: 'groq-whisper' });
+        }
+      } catch (e) { console.warn('Groq Whisper fallback:', e.message); }
+    }
+
     const gemKey = process.env.GEMINI_API_KEY;
     if (gemKey) {
       try {
-        const r = await fetchWithTimeout(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${gemKey}`,
+        const resp = await fetchWithTimeout(
+          'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + gemKey,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -146,39 +171,14 @@ export default function mountVexelVoice(app) {
               }]
             })
           },
-          10000
+          8000
         );
-        if (r.ok) {
-          const data = await r.json();
+        if (resp.ok) {
+          const data = await resp.json();
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
           if (text) return res.json({ text, provider: 'gemini' });
         }
       } catch (e) { console.warn('Gemini STT fallback:', e.message); }
-    }
-
-    const groqKey = process.env.GROQ_API_KEY;
-    if (groqKey) {
-      try {
-        const buf = Buffer.from(audioBase64, 'base64');
-        const ext = mimeType.includes('mp4') ? 'm4a' : mimeType.includes('ogg') ? 'ogg' : 'webm';
-        const form = new FormData();
-        form.append('file', new Blob([buf], { type: mimeType }), `voice.${ext}`);
-        form.append('model', 'whisper-large-v3-turbo');
-        form.append('response_format', 'json');
-        const r = await fetchWithTimeout(
-          'https://api.groq.com/openai/v1/audio/transcriptions',
-          {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${groqKey}` },
-            body: form
-          },
-          10000
-        );
-        if (r.ok) {
-          const data = await r.json();
-          if (data?.text?.trim()) return res.json({ text: data.text.trim(), provider: 'groq-whisper' });
-        }
-      } catch (e) { console.warn('Groq Whisper fallback:', e.message); }
     }
 
     return res.status(503).json({ error: 'fallback_browser' });

@@ -285,11 +285,11 @@ document.head.appendChild(_aeImgOrb);
           sum += v * v;
         }
         const rms = Math.sqrt(sum / data.length);
-        if (rms > 0.025) {
+        if (rms > 0.032) {
           heardSpeech = true;
           lastLoud = Date.now();
           setUI('listening', 'Listening...', 'Hearing you...');
-        } else if (heardSpeech && Date.now() - lastLoud > 1250) {
+        } else if (heardSpeech && Date.now() - lastLoud > 750) {
           return finishAndSend();
         }
         _mrRAF = requestAnimationFrame(tick);
