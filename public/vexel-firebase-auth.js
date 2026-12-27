@@ -210,5 +210,5 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-  new MutationObserver(mountUI).observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(mountUI, 500);
 })();
