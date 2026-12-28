@@ -1,3 +1,4 @@
+import mountVexelLiveWS from './vexel-live-ws.js';
 import mountVexelVoice from './vexel-voice-routes.js';
 import 'dotenv/config';
 import express from 'express';
@@ -266,7 +267,7 @@ export function createApp() {
           styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdn.jsdelivr.net'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com', 'https://cdn.jsdelivr.net'],
           imgSrc: ["'self'", 'data:', 'blob:', 'https://image.pollinations.ai', "https:"],
-          connectSrc: ["'self'", "https://*.googleapis.com", "https://*.firebaseio.com", "https://*.firebaseapp.com", "wss://*.firebaseio.com", "https://*.supabase.co"],
+          connectSrc: ["'self'", "wss:", "ws:", "https://*.googleapis.com", "https://*.firebaseio.com", "https://*.firebaseapp.com", "wss://*.firebaseio.com", "https://*.supabase.co"],
           frameSrc: ["'self'", "https://nova-ai-aayuxd.firebaseapp.com", "https://accounts.google.com"],
           formAction: ["'self'", "https:"]
         }
@@ -692,8 +693,9 @@ const isMainModule =
 if (isMainModule) {
   const app = createApp();
   mountVexelVoice(app);
-app.listen(PORT, () => {
+const _vxServer = app.listen(PORT, () => {
     console.log(`\n  Vexel is running at http://localhost:${PORT}`);
+mountVexelLiveWS(_vxServer);
     if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === 'your_gemini_api_key_here') {
       console.warn('  Warning: GEMINI_API_KEY is not set. Add it to .env to enable AI responses.\n');
     } else {
