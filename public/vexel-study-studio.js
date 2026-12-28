@@ -122,4 +122,49 @@
     const inp = document.querySelector('textarea, input[type="text"]');
     if (inp && quickCheck(inp.value)) handleNaturalRequest(inp.value, e);
   }, true);
+
+  function injectSettingsProfile() {
+    if (document.getElementById('vx-prof-card')) return;
+    const tabs = Array.from(document.querySelectorAll('button, [role="tab"]'));
+    const persTab = tabs.find(el => /^personalize$/i.test((el.textContent || '').trim()));
+    if (!persTab) return;
+    const mountCard = () => {
+      setTimeout(() => {
+        if (document.getElementById('vx-prof-card')) return;
+        const pane = document.querySelector('#tab-personalize, [data-tab="personalize"], .settings-pane.active, .tab-content.active')
+          || persTab.closest('div')?.parentElement;
+        if (!pane) return;
+        const prof = loadProf();
+        const card = document.createElement('div');
+        card.id = 'vx-prof-card';
+        card.style.cssText = 'margin:12px 0;padding:12px 14px;border-radius:14px;background:rgba(124,58,237,0.12);border:1px solid rgba(167,139,250,0.35);color:#f3efff;font-family:system-ui,-apple-system,sans-serif';
+        card.innerHTML =
+          '<div style="font-size:13px;font-weight:700;margin-bottom:4px">Student Profile (Class & Board)</div>' +
+          '<div style="font-size:11px;color:#b6a8d9;margin-bottom:10px">Tailors every formula sheet, quiz & study reply automatically.</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px">' +
+          '<select id="vx-set-cls" style="padding:9px;border-radius:10px;background:#160f2b;border:1px solid #4c3582;color:#fff;font-size:12.5px">' +
+          ['Class 8','Class 9','Class 10','Class 11','Class 12','College'].map(c => '<option' + (c===prof.classLevel?' selected':'') + '>' + c + '</option>').join('') +
+          '</select>' +
+          '<select id="vx-set-brd" style="padding:9px;border-radius:10px;background:#160f2b;border:1px solid #4c3582;color:#fff;font-size:12.5px">' +
+          ['Maharashtra HSC + MHT-CET','CBSE / NCERT','ICSE / ISC','JEE Main + Adv','NEET UG','State Board'].map(b => '<option' + (b===prof.board?' selected':'') + '>' + b + '</option>').join('') +
+          '</select>' +
+          '</div>' +
+          '<div id="vx-prof-saved" style="font-size:11px;color:#6ee7b7;margin-top:6px;min-height:14px"></div>';
+        pane.prepend(card);
+        const save = () => {
+          const classLevel = card.querySelector('#vx-set-cls').value;
+          const board = card.querySelector('#vx-set-brd').value;
+          localStorage.setItem(PROF_KEY, JSON.stringify({ classLevel, board }));
+          const ok = card.querySelector('#vx-prof-saved');
+          if (ok) { ok.textContent = 'Saved: ' + classLevel + ' • ' + board; setTimeout(() => { ok.textContent = ''; }, 2000); }
+        };
+        card.querySelector('#vx-set-cls').onchange = save;
+        card.querySelector('#vx-set-brd').onchange = save;
+      }, 120);
+    };
+    persTab.addEventListener('click', mountCard);
+  }
+  window.__vxProfileMounted = true;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectSettingsProfile);
+  else injectSettingsProfile();
 })();
