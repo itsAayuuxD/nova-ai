@@ -68,6 +68,43 @@
     document.body.appendChild(b);
   }
 
+
+  // Auto-trigger PDF when user types "in a pdf", "make a pdf", "save as pdf", etc.
+  const PDF_SHORT_RE = /^(in a pdf|as a pdf|make( it| this)?( a| into a)? pdf|export( to| as)? pdf|save( it| this)? as pdf|download pdf|pdf please|give pdf)\.?$/i;
+  const PDF_ANY_RE = /\b(in a pdf|as a pdf|make a pdf|export pdf|save as pdf|download pdf)\b/i;
+
+  function interceptPdf(text, ev) {
+    const t = String(text || '').trim();
+    if (!t || !PDF_ANY_RE.test(t)) return false;
+    if (PDF_SHORT_RE.test(t)) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      exportLatestPDF();
+      return true;
+    }
+    // New content + PDF requested: let AI reply, then auto-offer print dialog
+    let checks = 0;
+    const before = getLatestReplyHTML().length;
+    const iv = setInterval(() => {
+      checks++;
+      const now = getLatestReplyHTML().length;
+      if ((now > 120 && now !== before && checks > 4) || checks > 20) {
+        clearInterval(iv);
+        if (now > 80) exportLatestPDF();
+      }
+    }, 800);
+    return false;
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.shiftKey) return;
+    const el = e.target;
+    if (el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT')) {
+      const hit = interceptPdf(el.value, e);
+      if (hit) el.value = '';
+    }
+  }, true);
+  window.__vxPdfAutoHook = true;
+
   window.VexelPDF = { exportLatest: exportLatestPDF };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountBtn);
   else mountBtn();
