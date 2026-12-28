@@ -104,6 +104,16 @@
     }
   }, true);
   window.__vxPdfAutoHook = true;
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest && e.target.closest('button');
+    if (!btn || btn.id === 'vx-pdf-btn') return;
+    const isSend = /send/i.test((btn.getAttribute('aria-label') || '') + ' ' + (btn.id || '') + ' ' + (btn.title || ''));
+    if (!isSend) return;
+    const inp = document.querySelector('textarea, input[type="text"]');
+    if (inp && interceptPdf(inp.value, e)) inp.value = '';
+  }, true);
+  window.__vxPdfClickHook = true;
+
 
   window.VexelPDF = { exportLatest: exportLatestPDF };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountBtn);
