@@ -16,7 +16,7 @@ function cleanForSpeech(text) {
     .replace(/[*_#`>~|]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 1000);
+    .slice(0, 800);
 }
 
 function pcmToWav(pcmBuf, sampleRate = 24000, channels = 1, bits = 16) {
@@ -46,80 +46,78 @@ async function fetchWithTimeout(url, opts, ms) {
   finally { clearTimeout(t); }
 }
 
+async function synthesizeBuffer(text, voiceId) {
+  const clean = cleanForSpeech(text);
+  if (!clean) return null;
+  const v = VOICE_MAP[voiceId] ? voiceId : 'Kore';
+
+  const gemKey = process.env.GEMINI_API_KEY;
+  if (gemKey) {
+    try {
+      const r = await fetchWithTimeout(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent?key=${gemKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: clean }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: v } } }
+            }
+          })
+        },
+        7500
+      );
+      if (r.ok) {
+        const data = await r.json();
+        const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+        if (part) {
+          const raw = Buffer.from(part.inlineData.data, 'base64');
+          const mime = String(part.inlineData.mimeType || '').toLowerCase();
+          const isWav = mime.includes('wav') || raw.slice(0, 4).toString() === 'RIFF';
+          return { buf: isWav ? raw : pcmToWav(raw, 24000, 1, 16), provider: 'gemini' };
+        }
+      }
+    } catch (e) { console.warn('Gemini TTS fallback:', e.message); }
+  }
+
+  const groqKey = process.env.GROQ_API_KEY;
+  if (groqKey) {
+    try {
+      const r = await fetchWithTimeout(
+        'https://api.groq.com/openai/v1/audio/speech',
+        {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'canopylabs/orpheus-v1-english',
+            input: clean.slice(0, 400),
+            voice: VOICE_MAP[v].groq,
+            response_format: 'wav'
+          })
+        },
+        8000
+      );
+      if (r.ok) {
+        return { buf: Buffer.from(await r.arrayBuffer()), provider: 'groq' };
+      }
+    } catch (e) { console.warn('Groq Orpheus fallback:', e.message); }
+  }
+  return null;
+}
+
 export default function mountVexelVoice(app) {
   app.get('/api/voices', (req, res) => {
     res.json(Object.entries(VOICE_MAP).map(([id, v]) => ({ id, label: v.label, desc: v.desc })));
   });
 
   app.post('/api/tts', async (req, res) => {
-    const text = cleanForSpeech(req.body?.text);
-    const voiceId = VOICE_MAP[req.body?.voice] ? req.body.voice : 'Kore';
-    if (!text) return res.status(400).json({ error: 'Empty text' });
-
-    const gemKey = process.env.GEMINI_API_KEY;
-    if (gemKey) {
-      try {
-        const r = await fetchWithTimeout(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent?key=${gemKey}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text }] }],
-              generationConfig: {
-                responseModalities: ['AUDIO'],
-                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceId } } }
-              }
-            })
-          },
-          9000
-        );
-        if (r.ok) {
-          const data = await r.json();
-          const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
-          if (part) {
-            const raw = Buffer.from(part.inlineData.data, 'base64');
-            const mime = String(part.inlineData.mimeType || '').toLowerCase();
-            const isWav = mime.includes('wav') || raw.slice(0, 4).toString() === 'RIFF';
-            const out = isWav ? raw : pcmToWav(raw, 24000, 1, 16);
-            res.setHeader('Content-Type', 'audio/wav');
-            res.setHeader('X-Voice-Provider', 'gemini');
-            return res.send(out);
-          }
-        }
-      } catch (e) { console.warn('Gemini TTS fallback:', e.message); }
-    }
-
-    const groqKey = process.env.GROQ_API_KEY;
-    if (groqKey) {
-      try {
-        const r = await fetchWithTimeout(
-          'https://api.groq.com/openai/v1/audio/speech',
-          {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${groqKey}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              model: 'canopylabs/orpheus-v1-english',
-              input: text.slice(0, 500),
-              voice: VOICE_MAP[voiceId].groq,
-              response_format: 'wav'
-            })
-          },
-          10000
-        );
-        if (r.ok) {
-          const buf = Buffer.from(await r.arrayBuffer());
-          res.setHeader('Content-Type', 'audio/wav');
-          res.setHeader('X-Voice-Provider', 'groq');
-          return res.send(buf);
-        }
-      } catch (e) { console.warn('Groq Orpheus fallback:', e.message); }
-    }
-
-    return res.status(503).json({ error: 'fallback_browser' });
+    const out = await synthesizeBuffer(req.body?.text, req.body?.voice);
+    if (!out) return res.status(503).json({ error: 'fallback_browser' });
+    res.setHeader('Content-Type', 'audio/wav');
+    res.setHeader('X-Voice-Provider', out.provider);
+    return res.send(out.buf);
   });
 
   app.post('/api/stt', async (req, res) => {
@@ -143,11 +141,7 @@ export default function mountVexelVoice(app) {
         form.append('response_format', 'json');
         const resp = await fetchWithTimeout(
           'https://api.groq.com/openai/v1/audio/transcriptions',
-          {
-            method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + groqKey },
-            body: form
-          },
+          { method: 'POST', headers: { 'Authorization': 'Bearer ' + groqKey }, body: form },
           6000
         );
         if (resp.ok) {
@@ -186,4 +180,152 @@ export default function mountVexelVoice(app) {
 
     return res.status(503).json({ error: 'fallback_browser' });
   });
-};
+
+  // Fast sentence-by-sentence SSE pipeline: Groq stream LLM -> Gemini TTS -> Groq Orpheus
+  app.post('/api/voice-stream', async (req, res) => {
+    const message = String(req.body?.message || '').trim().slice(0, 600);
+    const voiceId = VOICE_MAP[req.body?.voice] ? req.body.voice : 'Kore';
+    const isHinglish = req.body?.lang === 'hi-IN';
+    if (!message) return res.status(400).json({ error: 'Empty message' });
+
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+
+    let closed = false;
+    req.on('close', () => { closed = true; });
+    const send = (obj) => { if (!closed) res.write('data: ' + JSON.stringify(obj) + '\n\n'); };
+
+    const sys = isHinglish
+      ? 'You are Vexel by Aayuxd in live voice mode. Reply naturally in 1 to 2 very short spoken sentences in Roman Hinglish (English letters only). No markdown, no emojis, no lists.'
+      : 'You are Vexel by Aayuxd in live voice mode. Reply naturally in 1 to 2 very short spoken sentences. No markdown, no emojis, no lists.';
+
+    let fullText = '';
+    let buf = '';
+    let sentCount = 0;
+    const MAX_SENTENCES = 2;
+    let ttsChain = Promise.resolve();
+    let usedLlm = '';
+
+    const queueSentence = (s) => {
+      const clean = cleanForSpeech(s);
+      if (!clean || sentCount >= MAX_SENTENCES || closed) return;
+      const idx = sentCount++;
+      ttsChain = ttsChain.then(async () => {
+        if (closed) return;
+        const out = await synthesizeBuffer(clean, voiceId);
+        if (out && !closed) {
+          send({ type: 'audio', idx, text: clean, provider: out.provider, audioBase64: out.buf.toString('base64') });
+        } else if (!closed) {
+          send({ type: 'audio_fallback', idx, text: clean });
+        }
+      });
+    };
+
+    const flushSentences = (forceAll) => {
+      while (sentCount < MAX_SENTENCES) {
+        const m = buf.match(/^([\s\S]*?[.!?])(?:\s+|$)/);
+        if (m) {
+          const s = m[1].trim();
+          buf = buf.slice(m[0].length);
+          if (s.length > 2) queueSentence(s);
+        } else if (forceAll && buf.trim().length > 1) {
+          queueSentence(buf.trim());
+          buf = '';
+          break;
+        } else {
+          break;
+        }
+      }
+    };
+
+    // 1. Primary: Groq streaming LLM (instant first token)
+    const groqKey = process.env.GROQ_API_KEY;
+    if (groqKey) {
+      try {
+        const r = await fetchWithTimeout(
+          'https://api.groq.com/openai/v1/chat/completions',
+          {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: 'llama-3.1-8b-instant',
+              stream: true,
+              max_tokens: 110,
+              temperature: 0.6,
+              messages: [
+                { role: 'system', content: sys },
+                { role: 'user', content: message }
+              ]
+            })
+          },
+          10000
+        );
+        if (r.ok && r.body) {
+          usedLlm = 'groq';
+          const reader = r.body.getReader();
+          const dec = new TextDecoder();
+          let carry = '';
+          while (!closed) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            carry += dec.decode(value, { stream: true });
+            const lines = carry.split('\n');
+            carry = lines.pop() || '';
+            for (const line of lines) {
+              const t = line.trim();
+              if (!t.startsWith('data:')) continue;
+              const payload = t.slice(5).trim();
+              if (payload === '[DONE]') continue;
+              try {
+                const j = JSON.parse(payload);
+                const delta = j?.choices?.[0]?.delta?.content || '';
+                if (delta) {
+                  fullText += delta;
+                  buf += delta;
+                  send({ type: 'text', text: fullText });
+                  flushSentences(false);
+                }
+              } catch (_) {}
+            }
+          }
+        }
+      } catch (e) { console.warn('Groq voice-stream fallback:', e.message); }
+    }
+
+    // 2. Fallback: Gemini Flash if Groq failed/empty
+    if (!fullText.trim() && process.env.GEMINI_API_KEY) {
+      try {
+        const r = await fetchWithTimeout(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${process.env.GEMINI_API_KEY}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sys }] },
+              contents: [{ parts: [{ text: message }] }],
+              generationConfig: { maxOutputTokens: 110, temperature: 0.6 }
+            })
+          },
+          9000
+        );
+        if (r.ok) {
+          const data = await r.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (text) {
+            usedLlm = 'gemini';
+            fullText = text;
+            buf = text;
+            send({ type: 'text', text: fullText });
+          }
+        }
+      } catch (e) { console.warn('Gemini voice-stream fallback:', e.message); }
+    }
+
+    if (fullText.trim()) flushSentences(true);
+    await ttsChain;
+    send({ type: 'done', text: fullText.trim(), llm: usedLlm });
+    if (!closed) res.end();
+  });
+}

@@ -76,7 +76,7 @@
     const origCancel = window.speechSynthesis.cancel.bind(window.speechSynthesis);
 
     window.speechSynthesis.cancel = function () {
-      stopActive();
+      if (typeof stopStream === "function") stopStream(); else stopActive();
       return origCancel();
     };
 
@@ -223,7 +223,105 @@
     if (lbl) lbl.textContent = currentVoice + (provider ? ' · ' + provider : '');
   }
 
+  
+  let activeStreamCtrl = null;
+  function stopStream() {
+    if (activeStreamCtrl) { try { activeStreamCtrl.abort(); } catch (_) {} activeStreamCtrl = null; }
+    stopActive();
+  }
+
+  async function streamReply(message, lang, callbacks) {
+    stopStream();
+    const myToken = playToken;
+    const ctrl = new AbortController();
+    activeStreamCtrl = ctrl;
+    const queue = [];
+    let playing = false;
+    let streamDone = false;
+
+    const drain = () => {
+      if (myToken !== playToken) { queue.length = 0; return; }
+      if (playing) return;
+      const item = queue.shift();
+      if (!item) {
+        if (streamDone && callbacks && callbacks.onAllDone) callbacks.onAllDone();
+        return;
+      }
+      playing = true;
+      if (item.audioBase64) {
+        const bin = atob(item.audioBase64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const blob = new Blob([bytes], { type: 'audio/wav' });
+        activeUrl = URL.createObjectURL(blob);
+        const audio = new Audio(activeUrl);
+        activeAudio = audio;
+        lastProvider = item.provider || 'gemini';
+        updateBadge(lastProvider);
+        audio.onplay = () => { if (callbacks && callbacks.onSpeakStart) callbacks.onSpeakStart(); };
+        audio.onended = () => {
+          playing = false;
+          if (activeAudio === audio) { audio.onended = null; audio.onerror = null; activeAudio = null; }
+          if (activeUrl) { try { URL.revokeObjectURL(activeUrl); } catch (_) {} activeUrl = null; }
+          drain();
+        };
+        audio.onerror = () => { playing = false; drain(); };
+        audio.play().catch(() => { playing = false; drain(); });
+      } else if (item.text && window.speechSynthesis) {
+        updateBadge('browser');
+        if (callbacks && callbacks.onSpeakStart) callbacks.onSpeakStart();
+        const u = new SpeechSynthesisUtterance(item.text);
+        u.onend = () => { playing = false; drain(); };
+        u.onerror = () => { playing = false; drain(); };
+        try { window.speechSynthesis.speak(u); } catch (_) { playing = false; drain(); }
+      } else {
+        playing = false;
+        drain();
+      }
+    };
+
+    try {
+      const r = await fetch('/api/voice-stream', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, voice: currentVoice, lang }),
+        signal: ctrl.signal
+      });
+      if (!r.ok || !r.body) throw new Error('stream HTTP ' + r.status);
+      const reader = r.body.getReader();
+      const dec = new TextDecoder();
+      let carry = '';
+      while (myToken === playToken) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        carry += dec.decode(value, { stream: true });
+        const lines = carry.split('\n');
+        carry = lines.pop() || '';
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t.startsWith('data:')) continue;
+          try {
+            const j = JSON.parse(t.slice(5).trim());
+            if (j.type === 'text' && callbacks && callbacks.onText) callbacks.onText(j.text);
+            else if (j.type === 'audio' || j.type === 'audio_fallback') { queue.push(j); drain(); }
+            else if (j.type === 'done' && callbacks && callbacks.onText && j.text) callbacks.onText(j.text);
+          } catch (_) {}
+        }
+      }
+      streamDone = true;
+      drain();
+      return true;
+    } catch (e) {
+      if (e.name === 'AbortError') return true;
+      return false;
+    } finally {
+      if (activeStreamCtrl === ctrl) activeStreamCtrl = null;
+    }
+  }
+
   window.VexelVoicePro = {
+    streamReply,
+    stopStream,
     getVoice: () => currentVoice,
     setVoice: (id) => { currentVoice = id; localStorage.setItem(STORE_KEY, id); updateBadge(''); },
     speak: speakWithAPI,

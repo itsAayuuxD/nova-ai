@@ -307,6 +307,15 @@ document.head.appendChild(_aeImgOrb);
 
   async function sendVoice(userText) {
     setUI('thinking', 'Thinking...', userText);
+    if (window.VexelVoicePro && window.VexelVoicePro.streamReply) {
+      let lastText = userText;
+      const ok = await window.VexelVoicePro.streamReply(userText, lang, {
+        onText: (t) => { lastText = t; setUI('thinking', 'Speaking...', t); },
+        onSpeakStart: () => setUI('speaking', 'Speaking...', lastText),
+        onAllDone: () => { if (active) setUI('', 'How can I help you?', lastText); }
+      });
+      if (ok) return;
+    }
     const sys = lang === 'hi-IN'
       ? 'Live voice mode. Reply naturally in 1 to 2 very short spoken sentences in Roman Hinglish (English letters only). No markdown, no emojis.'
       : 'Live voice mode. Reply naturally in 1 to 2 very short spoken sentences. No markdown, no emojis.';
