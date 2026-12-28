@@ -239,12 +239,12 @@ export function mapGeminiError(err) {
   if (status === 404 || /NOT_FOUND/i.test(rawMessage)) {
     return {
       statusCode: 404,
-      message: 'NOVA is switching models. Please try again in a moment.'
+      message: 'Vexel is switching models. Please try again in a moment.'
     };
   }
   return {
     statusCode: 500,
-    message: 'NOVA encountered a server error while reaching Gemini. Please try again.'
+    message: 'Vexel encountered a server error while reaching Gemini. Please try again.'
   };
 }
 
