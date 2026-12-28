@@ -167,4 +167,48 @@
   window.__vxProfileMounted = true;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectSettingsProfile);
   else injectSettingsProfile();
+
+  // Auto-inject Class & Board into normal /api/chat + auto-learn from chat text
+  function autoLearnProfile(text) {
+    const t = String(text || '');
+    const prof = loadProf();
+    let changed = false;
+    const cm = t.match(/\bclass\s*(8|9|10|11|12)\b|\b(11th|12th|10th|9th)\b/i);
+    if (cm) {
+      const num = (cm[1] || cm[2]).replace(/\D/g, '');
+      const val = 'Class ' + num;
+      if (prof.classLevel !== val) { prof.classLevel = val; changed = true; }
+    }
+    if (/\bhsc\b|\bmht[-\s]?cet\b|\bmaharashtra\b/i.test(t) && prof.board !== 'Maharashtra HSC + MHT-CET') {
+      prof.board = 'Maharashtra HSC + MHT-CET'; changed = true;
+    } else if (/\bcbse\b|\bncert\b/i.test(t) && prof.board !== 'CBSE / NCERT') {
+      prof.board = 'CBSE / NCERT'; changed = true;
+    } else if (/\bicse\b|\bisc\b/i.test(t) && prof.board !== 'ICSE / ISC') {
+      prof.board = 'ICSE / ISC'; changed = true;
+    } else if (/\bjee\b/i.test(t) && prof.board !== 'JEE Main + Adv') {
+      prof.board = 'JEE Main + Adv'; changed = true;
+    } else if (/\bneet\b/i.test(t) && prof.board !== 'NEET UG') {
+      prof.board = 'NEET UG'; changed = true;
+    }
+    if (changed) localStorage.setItem(PROF_KEY, JSON.stringify(prof));
+  }
+
+  if (window.fetch && !window.__vxChatCtxHooked) {
+    window.__vxChatCtxHooked = true;
+    const origFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      try {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (url.includes('/api/chat') && init && typeof init.body === 'string') {
+          const body = JSON.parse(init.body);
+          if (body.message) autoLearnProfile(body.message);
+          const prof = loadProf();
+          const note = 'Student context: ' + prof.classLevel + ', ' + prof.board + '. Tailor academic examples, notation, and difficulty to this board when relevant.';
+          body.systemInstruction = body.systemInstruction ? (body.systemInstruction + '\n' + note) : note;
+          init = Object.assign({}, init, { body: JSON.stringify(body) });
+        }
+      } catch (_) {}
+      return origFetch(input, init);
+    };
+  }
 })();
