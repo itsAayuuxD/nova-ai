@@ -25,6 +25,37 @@
     return '';
   }
 
+  async function downloadRealPDF() {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = getLatestReplyHTML();
+    const text = (tmp.innerText || tmp.textContent || '').trim();
+    if (!text) { alert('No Vexel reply found to export yet.'); return; }
+    const firstLine = text.split('\n').map(x => x.trim()).find(Boolean) || 'Vexel Notes';
+    const title = firstLine.slice(0, 60);
+    const btn = document.getElementById('vx-pdf-btn');
+    if (btn) btn.textContent = '...';
+    try {
+      const r = await fetch('/api/pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, content: text })
+      });
+      if (!r.ok) throw new Error('PDF HTTP ' + r.status);
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'vexel-notes.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      if (btn) { btn.textContent = 'Saved!'; setTimeout(() => { btn.textContent = 'PDF'; }, 2000); }
+    } catch (_) {
+      if (btn) btn.textContent = 'PDF';
+      downloadRealPDF();
+    }
+  }
   function exportLatestPDF() {
     const html = getLatestReplyHTML();
     if (!html || !html.trim()) {
@@ -64,7 +95,7 @@
       'position:fixed;top:14px;right:54px;z-index:9990;padding:5px 10px;border-radius:999px;' +
       'background:rgba(124,58,237,0.22);color:#e9d5ff;border:1px solid rgba(167,139,250,0.45);' +
       'font:600 11px/1 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px);';
-    b.onclick = exportLatestPDF;
+    b.onclick = downloadRealPDF;
     document.body.appendChild(b);
   }
 
@@ -78,7 +109,7 @@
     if (!t || !PDF_ANY_RE.test(t)) return false;
     if (PDF_SHORT_RE.test(t)) {
       if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-      exportLatestPDF();
+      downloadRealPDF();
       return true;
     }
     // New content + PDF requested: let AI reply, then auto-offer print dialog
@@ -89,7 +120,7 @@
       const now = getLatestReplyHTML().length;
       if ((now > 120 && now !== before && checks > 4) || checks > 20) {
         clearInterval(iv);
-        if (now > 80) exportLatestPDF();
+        if (now > 80) downloadRealPDF();
       }
     }, 800);
     return false;

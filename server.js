@@ -1,3 +1,4 @@
+import mountVexelPDF from './vexel-pdf-route.js';
 import mountVexelLiveWS from './vexel-live-ws.js';
 import mountVexelVoice from './vexel-voice-routes.js';
 import 'dotenv/config';
@@ -693,6 +694,7 @@ const isMainModule =
 if (isMainModule) {
   const app = createApp();
   mountVexelVoice(app);
+mountVexelPDF(app);
 const _vxServer = app.listen(PORT, () => {
     console.log(`\n  Vexel is running at http://localhost:${PORT}`);
 mountVexelLiveWS(_vxServer);
