@@ -199,4 +199,12 @@
   window.VexelLive = { start, stop, isActive: () => liveActive };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountToggle);
   else mountToggle();
+
+  setInterval(function __vxOrbSync() {
+    var b = document.getElementById('vx-live-toggle');
+    if (!b) return;
+    var ov = document.getElementById('ae-voice-ov');
+    var open = ov && getComputedStyle(ov).display !== 'none';
+    b.style.display = open ? (b.tagName === 'BUTTON' && 'vx-live-toggle' === 'vx-voice-btn' ? 'inline-flex' : 'block') : 'none';
+  }, 250);
 })();

@@ -332,4 +332,12 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountUI);
   else mountUI();
+
+  setInterval(function __vxOrbSync() {
+    var b = document.getElementById('vx-voice-btn');
+    if (!b) return;
+    var ov = document.getElementById('ae-voice-ov');
+    var open = ov && getComputedStyle(ov).display !== 'none';
+    b.style.display = open ? (b.tagName === 'BUTTON' && 'vx-voice-btn' === 'vx-voice-btn' ? 'inline-flex' : 'block') : 'none';
+  }, 250);
 })();
