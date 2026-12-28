@@ -194,7 +194,7 @@ export default function mountVexelVoice(app) {
     res.flushHeaders?.();
 
     let closed = false;
-    req.on('close', () => { closed = true; });
+    res.on('close', () => { if (!res.writableEnded) closed = true; });
     const send = (obj) => { if (!closed) res.write('data: ' + JSON.stringify(obj) + '\n\n'); };
 
     const sys = isHinglish
