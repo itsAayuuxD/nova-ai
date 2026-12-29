@@ -2249,3 +2249,6 @@ button, .np-chip, .nova-mem-row {
 button:active, .np-chip:active, .nova-mem-row:active {
   transform: scale(.95);
 }
+
+/* vx-scroll-unlock */
+.chat-viewport, #chat-viewport, #chatViewport { overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; }

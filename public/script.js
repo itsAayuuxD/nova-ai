@@ -575,7 +575,7 @@ function createMessageActions(rawText) {
 }
 
 function scrollToBottom() {
-  els.chatViewport.scrollTop = els.chatViewport.scrollHeight;
+  if (els.chatViewport.scrollHeight - els.chatViewport.scrollTop - els.chatViewport.clientHeight < 140) { els.chatViewport.scrollTop = els.chatViewport.scrollHeight; }
 }
 
 function selectConversation(id) {
