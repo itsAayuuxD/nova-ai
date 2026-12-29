@@ -19,7 +19,7 @@
   `;
   document.head.appendChild(css);
 
-  const NOT_IMAGE = /\b(code|coding|python|javascript|js|html|css|java|cpp|sql|script|function|class|program|app|website|web\s*app|game|calculator|essay|story|poem|song|lyrics|email|letter|resume|plan|list|notes|summary|summarize|quiz|mcq|pdf|caption|bio|quote|explain|solve|debug|fix)\b/i;
+  const NOT_IMAGE = /\b(code|coding|python|javascript|js|html|css|java|cpp|sql|script|function|class|program|app|website|web\s*app|game|calculator|essay|story|poem|song|lyrics|music|lofi|lo-fi|beat|beats|melody|track|audio|sound|chord|chords|rap|video|animation|email|letter|resume|plan|list|notes|summary|summarize|quiz|mcq|pdf|caption|bio|quote|explain|solve|debug|fix)\b/i;
 
   const EXPLICIT_IMAGE = /\b(generate|create|make|draw|paint|sketch|render|show)\s+(me\s+)?(a\s+|an\s+|some\s+)?(4k\s+|hd\s+|ultra\s+|realistic\s+)?(image|img|pic|picture|photo|wallpaper|poster|artwork|art|illustration|portrait|avatar)\b|\b(image|photo|pic|wallpaper|logo|poster|tasveer)\s+bana\b|\b4k\s+image\b|\bdraw\s+(me\s+)?a\b/i;
 

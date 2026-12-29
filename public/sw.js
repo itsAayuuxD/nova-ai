@@ -1,5 +1,5 @@
 // Vexel Service Worker — Network-First (auto-clears stale caches)
-const CACHE = 'aether-live-v21';
+const CACHE = 'aether-live-v22';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
