@@ -1,26 +1,20 @@
 (function () {
   const s = document.createElement('style');
   s.textContent =
-    '#vx-menu-bd{position:fixed;inset:0;z-index:10075;background:rgba(4,4,12,.76);backdrop-filter:blur(10px);display:none;align-items:flex-end;justify-content:center;font-family:system-ui,-apple-system,sans-serif;}' +
-    '#vx-menu-sheet{width:100%;max-width:460px;max-height:86vh;overflow-y:auto;background:#0b0816;border:1px solid rgba(167,139,250,.28);border-radius:20px 20px 0 0;padding:16px 14px 22px;color:#f3f4f6;box-sizing:border-box;}' +
-    '.vx-m-sec{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af;margin:14px 2px 7px;}' +
-    '.vx-m-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}' +
-    '.vx-m-item{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:11px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);color:#e5e7eb;font:500 12.5px system-ui;text-align:left;cursor:pointer;}' +
-    '.vx-m-item:active{transform:scale(.97);background:rgba(124,58,237,.22);border-color:rgba(167,139,250,.4);}';
+    '#vx-menu-bd{position:fixed;inset:0;z-index:10075;background:rgba(5,4,14,.78);backdrop-filter:blur(12px);display:none;align-items:flex-end;justify-content:center;font-family:system-ui,-apple-system,sans-serif;}' +
+    '#vx-menu-sheet{width:100%;max-width:460px;max-height:84vh;overflow-y:auto;background:linear-gradient(180deg,#16102c 0%,#0b0816 100%);border:1px solid rgba(167,139,250,.24);border-radius:22px 22px 0 0;padding:16px 14px 24px;color:#f3f4f6;box-sizing:border-box;}' +
+    '.vx-m-grp{background:rgba(24,18,46,.85);border:1px solid rgba(167,139,250,.14);border-radius:16px;overflow:hidden;margin-top:10px;}' +
+    '.vx-m-row{width:100%;display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border:none;border-bottom:1px solid rgba(167,139,250,.1);background:transparent;color:#f3f4f6;text-align:left;cursor:pointer;font-family:inherit;}' +
+    '.vx-m-row:last-child{border-bottom:none;}' +
+    '.vx-m-row:active{background:rgba(124,58,237,.22);}' +
+    '.vx-m-t{font-size:14px;font-weight:600;color:#fff;}' +
+    '.vx-m-d{font-size:11.5px;color:#a5b4fc;margin-top:2px;opacity:.85;}' +
+    '.vx-m-chev{color:#a78bfa;font-size:18px;margin-left:10px;}';
   document.head.appendChild(s);
 
   function closeMenu() {
     const bd = document.getElementById('vx-menu-bd');
     if (bd) bd.style.display = 'none';
-  }
-
-  function runPrompt(txt) {
-    closeMenu();
-    const inp = document.querySelector('#msg-input, textarea[placeholder], input[type="text"][placeholder*="Ask" i], textarea');
-    if (!inp) return;
-    inp.value = txt;
-    inp.dispatchEvent(new Event('input', { bubbles: true }));
-    inp.focus();
   }
 
   function openVault(tab) {
@@ -30,75 +24,24 @@
     setTimeout(() => {
       const b = document.querySelector('#vx-av-card .vx-tab[data-t="' + tab + '"]');
       if (b) b.click();
-    }, 30);
+    }, 35);
   }
 
   function openVoice() {
     closeMenu();
     const btn = document.querySelector('#voice-btn, [aria-label*="voice" i], button[title*="voice" i]');
     if (btn) btn.click();
-    else if (window.VexelWake && window.VexelWake.play) window.VexelWake.play();
   }
 
-  function openSettings() {
-    closeMenu();
-    setTimeout(() => {
-      const real = Array.from(document.querySelectorAll('button, a, [role="button"], div'))
-        .find(el =>
-          !el.closest('#vx-menu-sheet, #vx-menu-bd') &&
-          el.children.length <= 2 &&
-          (/^Settings$/i.test((el.textContent || '').trim()) || /settings/i.test(el.getAttribute('aria-label') || '') || /settings/i.test(el.id || ''))
-        );
-      if (real) real.click();
-    }, 80);
-  }
-
-  const SECTIONS = [
-    {
-      title: 'CREATE',
-      items: [
-        { label: 'Image Studio', fn: () => runPrompt('Generate a detailed image of: ') },
-        { label: 'Code Studio', fn: () => runPrompt('Build a clean, single-file HTML/JS web app for: ') }
-      ]
-    },
-    {
-      title: 'INTELLIGENCE',
-      items: [
-        { label: 'Explain anything', fn: () => runPrompt('Explain this clearly with a simple analogy: ') },
-        { label: 'Study Mode', fn: () => runPrompt('Make a 1-page exam formula & summary sheet for: ') },
-        { label: 'Research', fn: () => runPrompt('Give me a deep structured breakdown with key facts about: ') },
-        { label: 'Brainstorm', fn: () => runPrompt('Give me 10 original, creative ideas for: ') },
-        { label: 'Summarize', fn: () => runPrompt('Summarize this in 5 crisp bullet points: ') },
-        { label: 'Compare', fn: () => runPrompt('Compare these side-by-side in a short table: ') },
-        { label: 'Debug', fn: () => runPrompt('Find and fix the bug in this code: ') },
-        { label: 'Quiz Me', fn: () => runPrompt('Create a 5-question interactive MCQ quiz on: ') }
-      ]
-    },
-    {
-      title: 'WORKSPACE',
-      items: [
-        { label: 'Arcade', fn: () => openVault('arcade') },
-        { label: 'Offline Vault', fn: () => openVault('vault') },
-        { label: 'Daily Drop', fn: () => openVault('drop') },
-        { label: 'Aura Card', fn: () => openVault('aura') }
-      ]
-    },
-    {
-      title: 'ADVANCED TOOLS',
-      items: [
-        { label: 'Group Debate', fn: () => openVault('arena') },
-        { label: 'What-If', fn: () => runPrompt('Walk through 3 realistic what-if scenarios for: ') },
-        { label: 'Timer Ring', fn: () => { closeMenu(); if (window.VexelExtras) window.VexelExtras.startTimer(60); } },
-        { label: '+10 Free Chats', fn: () => { closeMenu(); if (window.VexelExtras) window.VexelExtras.shareUnlock(); } }
-      ]
-    },
-    {
-      title: 'COMMUNICATION',
-      items: [
-        { label: 'Live Voice', fn: openVoice },
-        { label: 'Settings', fn: openSettings }
-      ]
-    }
+  const TOOLS = [
+    { t: 'Arcade', d: 'Play Reflex Tap or build a custom mini-game', fn: () => openVault('arcade') },
+    { t: 'Group Debate Arena', d: '3 AI personas debate any dilemma live', fn: () => openVault('arena') },
+    { t: 'Aura Card', d: 'Generate & download your shareable PNG card', fn: () => openVault('aura') },
+    { t: 'Daily Secret Drop', d: 'Today’s rotating tool & streak countdown', fn: () => openVault('drop') },
+    { t: 'Offline Vault', d: 'Read your saved answers with zero internet', fn: () => openVault('vault') },
+    { t: 'Timer Ring', d: 'Start a live circular countdown timer', fn: () => { closeMenu(); if (window.VexelExtras) window.VexelExtras.startTimer(60); } },
+    { t: 'Live Voice', d: 'Hands-free voice chat with instant greeting', fn: openVoice },
+    { t: 'Share for +10 Chats', d: 'Share on WhatsApp to unlock bonus chats today', fn: () => { closeMenu(); if (window.VexelExtras) window.VexelExtras.shareUnlock(); } }
   ];
 
   function openMenu() {
@@ -112,46 +55,38 @@
     const sheet = document.createElement('div');
     sheet.id = 'vx-menu-sheet';
     sheet.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
-        '<div style="font-size:16px;font-weight:800;letter-spacing:-.01em;">Vexel Tools</div>' +
-        '<button id="vx-m-x" type="button" style="border:none;background:rgba(255,255,255,.1);color:#fff;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;">×</button>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+        '<div><div style="font-size:17px;font-weight:700;">Vexel Tools</div><div style="font-size:11.5px;color:#9ca3af;">Interactive tools &amp; playground</div></div>' +
+        '<button id="vx-m-x" type="button" style="border:1px solid rgba(167,139,250,.22);background:rgba(255,255,255,.06);color:#fff;width:32px;height:32px;border-radius:50%;font-size:17px;cursor:pointer;">×</button>' +
       '</div>';
 
-    SECTIONS.forEach(sec => {
-      const lbl = document.createElement('div');
-      lbl.className = 'vx-m-sec';
-      lbl.textContent = sec.title;
-      sheet.appendChild(lbl);
-      const grid = document.createElement('div');
-      grid.className = 'vx-m-grid';
-      sec.items.forEach(it => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'vx-m-item';
-        b.textContent = it.label;
-        b.onclick = it.fn;
-        grid.appendChild(b);
-      });
-      sheet.appendChild(grid);
+    const grp = document.createElement('div');
+    grp.className = 'vx-m-grp';
+    TOOLS.forEach(it => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vx-m-row';
+      b.innerHTML = '<div><div class="vx-m-t">' + it.t + '</div><div class="vx-m-d">' + it.d + '</div></div><span class="vx-m-chev">›</span>';
+      b.onclick = it.fn;
+      grp.appendChild(b);
     });
-
+    sheet.appendChild(grp);
     sheet.querySelector('#vx-m-x').onclick = closeMenu;
     bd.innerHTML = '';
     bd.appendChild(sheet);
     bd.style.display = 'flex';
   }
 
-  // Wire the left Sidebar Explore button directly to open this clean 5-category menu
-  function hijackExplore() {
+  function bindSidebar() {
     const btn = document.getElementById('vx-sb-explore');
-    if (btn && !btn.__vxMenuBound) {
-      btn.__vxMenuBound = true;
+    if (btn && !btn.__vxClean) {
+      btn.__vxClean = true;
       btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openMenu(); };
-      const sp = btn.querySelector('span');
-      if (sp) sp.textContent = 'Vexel Tools';
+      btn.style.cssText = 'cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:transparent;border:none;margin:2px 0;color:#e5e7eb;font-weight:500;';
+      btn.innerHTML = '<span>Vexel Tools</span><span style="color:#a78bfa;font-size:16px;">›</span>';
     }
   }
 
   window.VexelMenu = { open: openMenu, close: closeMenu };
-  setInterval(hijackExplore, 450);
+  setInterval(bindSidebar, 450);
 })();
