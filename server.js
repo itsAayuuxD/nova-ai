@@ -1,3 +1,4 @@
+import mountVexelStudy from './vexel-study-route.js';
 import mountVexelPDF from './vexel-pdf-route.js';
 import mountVexelLiveWS from './vexel-live-ws.js';
 import mountVexelVoice from './vexel-voice-routes.js';
@@ -269,7 +270,7 @@ export function createApp() {
           fontSrc: ["'self'", 'https://fonts.gstatic.com', 'https://cdn.jsdelivr.net'],
           imgSrc: ["'self'", 'data:', 'blob:', 'https://image.pollinations.ai', "https:"],
           connectSrc: ["'self'", "wss:", "ws:", "https://*.googleapis.com", "https://*.firebaseio.com", "https://*.firebaseapp.com", "wss://*.firebaseio.com", "https://*.supabase.co"],
-          frameSrc: ["'self'", "https://nova-ai-aayuxd.firebaseapp.com", "https://accounts.google.com"],
+          frameSrc: ["'self'", "https://vexel-2bb92.firebaseapp.com", "https://accounts.google.com"],
           formAction: ["'self'", "https:"]
         }
       }
@@ -695,6 +696,7 @@ if (isMainModule) {
   const app = createApp();
   mountVexelVoice(app);
 mountVexelPDF(app);
+mountVexelStudy(app);
 const _vxServer = app.listen(PORT, () => {
     console.log(`\n  Vexel is running at http://localhost:${PORT}`);
 mountVexelLiveWS(_vxServer);
