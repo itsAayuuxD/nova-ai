@@ -45,6 +45,7 @@
 
   const css = document.createElement('style');
   css.textContent =
+    '#vx-pdf-btn,.vx-pdf-pill,button[title*="PDF" i],#vx-study-btn{display:none!important;}' +
     '#vx-set-v2{position:fixed;inset:0;z-index:10100;background:radial-gradient(circle at 50% 0%,#1a1138 0%,#0b0816 55%,#070510 100%);color:#fff;display:none;flex-direction:column;font-family:system-ui,-apple-system,sans-serif;}' +
     '.vs-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;}' +
     '.vs-iconbtn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(167,139,250,.22);background:rgba(26,20,48,.92);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;}' +

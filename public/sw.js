@@ -1,5 +1,5 @@
 // Aether AI Service Worker — Network-First (auto-clears stale caches)
-const CACHE = 'aether-live-v16';
+const CACHE = 'aether-live-v17';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
