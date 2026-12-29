@@ -172,4 +172,32 @@
   wire();
   setInterval(wire, 2500);
   window.VexelMenu = { open: openMenu, close: closeMenu };
+
+  window.__vxMenuCapture = true;
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('button, a, [role="menuitem"]');
+    if (!el || el.closest('#vx-m-bd') || el.closest('#vx-s-ov')) return;
+    const t = (el.textContent || '').trim();
+    if (/^(Tools|Vexel Tools)$/i.test(t)) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      openMenu();
+    }
+  }, true);
+  function addTopToolsPill() {
+    if (document.getElementById('vx-top-tools-pill')) return;
+    const pdfBtn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent.trim() === 'PDF');
+    if (!pdfBtn || !pdfBtn.parentNode) return;
+    const btn = document.createElement('button');
+    btn.id = 'vx-top-tools-pill';
+    btn.type = 'button';
+    btn.textContent = 'Tools';
+    btn.style.cssText = 'padding:5px 12px;border-radius:99px;border:1px solid rgba(167,139,250,.45);background:linear-gradient(90deg,rgba(91,33,182,.55),rgba(139,92,246,.35));color:#f5f3ff;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;';
+    btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openMenu(); };
+    pdfBtn.parentNode.insertBefore(btn, pdfBtn);
+  }
+  addTopToolsPill();
+  setInterval(addTopToolsPill, 2000);
+
 })();

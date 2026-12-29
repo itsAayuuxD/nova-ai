@@ -229,4 +229,20 @@
 
   window.VexelSettingsV2 = { open, close };
   window.openVexelSettings = open;
+
+  window.__vxSetCapture = true;
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('button, a, [role="menuitem"]');
+    if (!el || el.closest('#vx-s-ov') || el.closest('#vx-m-bd')) return;
+    const t = (el.textContent || '').trim();
+    if (el.id === 'settingsBtn' || el.id === 'vx-settings-btn' || /^Settings$/i.test(t)) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      const old = document.getElementById('settingsModal') || document.querySelector('.settings-modal, .ps-overlay');
+      if (old) old.classList.remove('open', 'show');
+      open('general');
+    }
+  }, true);
+
 })();
