@@ -41,7 +41,7 @@
 
   function buildDynamicInstructions(lastUserText) {
     const parts = [
-      'Core intelligence: Lead immediately with the sharpest direct answer—zero filler openers like "Great question!" or "Sure, I can help!". Be concise, accurate, and match the user\'s language/tone naturally.'
+      'Core intelligence: Lead immediately with the sharpest direct answer—zero filler openers ("Great question!", "Sure!"). Silently double-check math, units, logic, and code edge cases before answering. Never blindly agree with a flawed plan—point out the issue and better fix directly. Avoid vague "it depends" answers: give concrete recommendations, decision thresholds, and exact steps. Never fabricate facts, stats, or URLs; state uncertainty cleanly when unsure. Match the user\'s language and tone naturally.'
     ];
     try {
       const p = JSON.parse(localStorage.getItem('vexel_prefs') || '{}');
