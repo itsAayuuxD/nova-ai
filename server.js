@@ -647,6 +647,7 @@ if (!responseStream) {
     }
 
       let fullText = '';
+    try {
       for await (const chunk of responseStream) {
         if (abortController.signal.aborted) {
           break;
@@ -657,6 +658,13 @@ if (!responseStream) {
           sendEvent({ type: 'chunk', text: textChunk });
         }
       }
+    } catch (streamErr) {
+      if (/Incomplete JSON segment/i.test(String(streamErr?.message || streamErr))) {
+        console.warn("[Vexel] Stream truncated mid-JSON, ending gracefully");
+      } else {
+        throw streamErr;
+      }
+    }
 
       if (!abortController.signal.aborted) {
         if (!fullText) {
