@@ -1,7 +1,7 @@
 (function () {
   const s = document.createElement('style');
   s.textContent =
-    '#vx-copilot-bar{position:fixed;left:50%;transform:translateX(-50%);top:64px;z-index:9990;display:none;align-items:center;gap:6px;max-width:92vw;padding:6px 10px;border-radius:999px;background:rgba(18,16,32,.95);border:1px solid rgba(167,139,250,.38);backdrop-filter:blur(10px);color:#f3f4f6;font:500 12px/1.2 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+    '#vx-copilot-bar{position:fixed;left:50%;transform:translateX(-50%);top:64px;z-index:9990;display:none;align-items:center;gap:6px;max-width:92vw;padding:6px 10px;border-radius:999px;background:rgba(18,16,32,.95);border:1px solid rgba(167,139,250,.38);color:#f3f4f6;font:500 12px/1.2 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
     '#vx-copilot-bar button{border:none;border-radius:999px;padding:4px 9px;font-size:11.5px;font-weight:600;cursor:pointer;}' +
     '#vx-cp-go{background:#7c3aed;color:#fff;}' +
     '#vx-cp-x{background:transparent;color:#9ca3af;padding:4px 6px!important;}' +
@@ -92,5 +92,5 @@
     return p;
   };
 
-  setInterval(bindInput, 1000);
+  setInterval(bindInput, 2500);
 })();

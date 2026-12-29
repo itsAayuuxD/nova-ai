@@ -1,7 +1,7 @@
 (function () {
   const s = document.createElement('style');
   s.textContent =
-    '#vx-menu-bd{position:fixed;inset:0;z-index:10075;background:rgba(5,4,14,.78);backdrop-filter:blur(12px);display:none;align-items:flex-end;justify-content:center;font-family:system-ui,-apple-system,sans-serif;}' +
+    '#vx-menu-bd{position:fixed;inset:0;z-index:10075;background:rgba(5,4,14,.78);display:none;align-items:flex-end;justify-content:center;font-family:system-ui,-apple-system,sans-serif;}' +
     '#vx-menu-sheet{width:100%;max-width:460px;max-height:84vh;overflow-y:auto;background:linear-gradient(180deg,#16102c 0%,#0b0816 100%);border:1px solid rgba(167,139,250,.24);border-radius:22px 22px 0 0;padding:16px 14px 24px;color:#f3f4f6;box-sizing:border-box;}' +
     '.vx-m-grp{background:rgba(24,18,46,.85);border:1px solid rgba(167,139,250,.14);border-radius:16px;overflow:hidden;margin-top:10px;}' +
     '.vx-m-row{width:100%;display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border:none;border-bottom:1px solid rgba(167,139,250,.1);background:transparent;color:#f3f4f6;text-align:left;cursor:pointer;font-family:inherit;}' +
@@ -88,5 +88,5 @@
   }
 
   window.VexelMenu = { open: openMenu, close: closeMenu };
-  setInterval(bindSidebar, 450);
+  setInterval(bindSidebar, 2500);
 })();

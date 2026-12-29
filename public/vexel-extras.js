@@ -3,7 +3,7 @@
   s.textContent =
     '.vx-err-hl{background:rgba(239,68,68,.16);border-left:2px solid #f87171;padding:1px 5px;border-radius:4px;color:#fecaca;}' +
     '.vx-url-hl{color:#93c5fd;text-decoration:underline;text-underline-offset:2px;}' +
-    '#vx-voice-timer{position:fixed;left:50%;transform:translateX(-50%);top:76px;z-index:10055;display:none;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(16,16,30,.92);border:1px solid rgba(167,139,250,.4);color:#fff;font:600 13px ui-monospace,monospace;backdrop-filter:blur(10px);}' +
+    '#vx-voice-timer{position:fixed;left:50%;transform:translateX(-50%);top:76px;z-index:10055;display:none;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(16,16,30,.92);border:1px solid rgba(167,139,250,.4);color:#fff;font:600 13px ui-monospace,monospace;}' +
     '#vx-voice-timer button{border:none;background:transparent;color:#9ca3af;font-size:16px;cursor:pointer;padding:0 2px;}';
   document.head.appendChild(s);
 
@@ -69,7 +69,7 @@
         return;
       }
       paint();
-    }, 1000);
+    }, 2500);
   }
 
   // 3) Lightweight Error-Log & URL X-Ray
@@ -94,5 +94,5 @@
     xrayScan();
     const ov = document.getElementById('ae-voice-ov');
     if (tInt && ov && getComputedStyle(ov).display === 'none') stopTimer();
-  }, 1200);
+  }, 2500);
 })();

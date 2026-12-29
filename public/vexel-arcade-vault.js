@@ -65,7 +65,7 @@
 
   const st = document.createElement('style');
   st.textContent =
-    '#vx-av-bd{position:fixed;inset:0;z-index:10080;background:rgba(4,4,12,.78);backdrop-filter:blur(10px);display:none;align-items:flex-end;justify-content:center;font-family:system-ui,-apple-system,sans-serif;}' +
+    '#vx-av-bd{position:fixed;inset:0;z-index:10080;background:rgba(4,4,12,.78);display:none;align-items:flex-end;justify-content:center;font-family:system-ui,-apple-system,sans-serif;}' +
     '#vx-av-card{width:100%;max-width:460px;max-height:84vh;overflow:auto;background:linear-gradient(180deg,#151029,#090712);border:1px solid rgba(167,139,250,.32);border-radius:20px 20px 0 0;padding:14px;color:#fff;box-sizing:border-box;}' +
     '.vx-tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 12px;padding-bottom:2px;}' +
     '.vx-tab{flex:1;min-width:60px;padding:7px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#cbd5e1;font:600 11.5px system-ui;cursor:pointer;}' +

@@ -1,7 +1,7 @@
 (function () {
   const s = document.createElement('style');
   s.textContent =
-    '#vx-vv-card{position:fixed;left:50%;transform:translateX(-50%);top:72px;z-index:10054;display:none;flex-direction:column;align-items:center;gap:6px;padding:12px 14px;border-radius:16px;background:rgba(14,12,28,.92);border:1px solid rgba(167,139,250,.38);backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(0,0,0,.5);color:#e9d5ff;font:600 12px system-ui,-apple-system,sans-serif;}' +
+    '#vx-vv-card{position:fixed;left:50%;transform:translateX(-50%);top:72px;z-index:10054;display:none;flex-direction:column;align-items:center;gap:6px;padding:12px 14px;border-radius:16px;background:rgba(14,12,28,.92);border:1px solid rgba(167,139,250,.38);box-shadow:0 12px 32px rgba(0,0,0,.5);color:#e9d5ff;font:600 12px system-ui,-apple-system,sans-serif;}' +
     '#vx-vv-x{position:absolute;top:4px;right:8px;border:none;background:transparent;color:#9ca3af;font-size:16px;cursor:pointer;}';
   document.head.appendChild(s);
 
@@ -75,5 +75,5 @@
     }
     const text = (ov.textContent || '').trim().slice(-240);
     parseVoiceText(text);
-  }, 800);
+  }, 2500);
 })();

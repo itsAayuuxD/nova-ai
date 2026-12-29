@@ -21,5 +21,5 @@
     };
     anchor.parentElement.insertBefore(btn, anchor);
   }
-  setInterval(injectExploreRow, 500);
+  setInterval(injectExploreRow, 2500);
 })();

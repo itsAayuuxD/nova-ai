@@ -196,5 +196,5 @@
     }
   }
 
-  setInterval(scanMessages, 1200);
+  setInterval(scanMessages, 2500);
 })();
