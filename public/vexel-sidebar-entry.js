@@ -10,10 +10,10 @@
     const btn = document.createElement(anchor.tagName === 'BUTTON' ? 'button' : 'div');
     btn.id = 'vx-sb-explore';
     btn.className = anchor.className;
-    btn.style.cssText = 'cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(124,58,237,.16);border:1px solid rgba(167,139,250,.28);margin:6px 0;color:#f3e8ff;font-weight:700;';
+    btn.style.cssText = 'cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:transparent;border:1px solid transparent;margin:2px 0;color:#e5e7eb;font-weight:500;';
     let streak = 1;
     try { streak = JSON.parse(localStorage.getItem('vexel_streak_data') || '{"count":1}').count || 1; } catch {}
-    btn.innerHTML = '<span>Explore &amp; Playground</span><span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(236,72,153,.35);color:#fff;">Day ' + streak + '</span>';
+    btn.innerHTML = '<span>Explore &amp; Playground</span><span style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(236,72,153,.35);color:#fff;">›</span>';
     btn.onclick = (e) => {
       e.preventDefault();
       e.stopPropagation();

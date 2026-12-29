@@ -42,9 +42,15 @@
 
   function openSettings() {
     closeMenu();
-    const btn = Array.from(document.querySelectorAll('button, a, div'))
-      .find(el => el.children.length <= 2 && /^Settings$/i.test((el.textContent || '').trim()));
-    if (btn) btn.click();
+    setTimeout(() => {
+      const real = Array.from(document.querySelectorAll('button, a, [role="button"], div'))
+        .find(el =>
+          !el.closest('#vx-menu-sheet, #vx-menu-bd') &&
+          el.children.length <= 2 &&
+          (/^Settings$/i.test((el.textContent || '').trim()) || /settings/i.test(el.getAttribute('aria-label') || '') || /settings/i.test(el.id || ''))
+        );
+      if (real) real.click();
+    }, 80);
   }
 
   const SECTIONS = [
