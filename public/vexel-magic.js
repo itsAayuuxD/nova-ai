@@ -8,7 +8,7 @@
     if (!el) {
       el = document.createElement('div');
       el.id = 'vx-magic-toast';
-      el.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:99995;padding:8px 16px;border-radius:999px;font:600 12px/1.2 system-ui,sans-serif;color:#fff;backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .25s;pointer-events:none;white-space:nowrap;';
+      el.style.cssText = 'position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:99995;padding:8px 16px;border-radius:999px;font:600 12px/1.2 system-ui,sans-serif;color:#fff;backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .25s;pointer-events:none;white-space:nowrap;';
       document.body.appendChild(el);
     }
     el.style.background = color || 'rgba(124,58,237,0.92)';
