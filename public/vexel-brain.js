@@ -75,7 +75,7 @@
         }
         const extra = buildDynamicInstructions(lastUser);
         if (extra) {
-          body.systemInstruction = ((body.systemInstruction ? body.systemInstruction + '\n\n' : '') + extra).slice(0, 1800);
+          body.systemInstruction = ((body.systemInstruction ? body.systemInstruction + '\n\n' : '') + extra).slice(0, 1500);
           init = Object.assign({}, init, { body: JSON.stringify(body) });
         }
       }
@@ -175,7 +175,7 @@
         }
 
         if (txt.length >= 220) {
-          const topic = txt.slice(0, 80).replace(/[\n\r]+/g, ' ').trim();
+          const topic = txt.slice(0, 1500).replace(/[\n\r]+/g, ' ').trim();
           const addBtn = (label, fn) => {
             const b = document.createElement('button');
             b.type = 'button'; b.className = 'vx-combo-btn'; b.textContent = label;
