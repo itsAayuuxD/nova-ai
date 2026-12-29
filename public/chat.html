@@ -25,14 +25,20 @@
 <script src="/aether-shield.js?v=4"></script>
   <link rel="stylesheet" href="/aether-obsidian-pro.css?v=10">
 <link rel="stylesheet" href="/vexel-home-polish.css?v=1">
-<style id="vx-real-scroll">
-  html, body { height: 100% !important; overflow: hidden !important; }
-  #chatViewport, .chat-messages, #messages, #chat-messages, main {
+
+<style id="vx-normal-scroll">
+  html, body {
+    height: auto !important;
+    min-height: 100% !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch !important;
     touch-action: pan-y !important;
-    min-height: 0 !important;
+  }
+  .chat-viewport, #chat-viewport, #chatViewport, main, .chat-container, .messages, #messages {
+    max-height: none !important;
+    overflow-y: visible !important;
+    touch-action: pan-y !important;
   }
 </style>
 </head>
