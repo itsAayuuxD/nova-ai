@@ -30,6 +30,12 @@
     if (/\b(pomodoro|focus|study timer|countdown|timer for)\b/.test(t)) {
       hints.push('Intent detected: Focus/Timer. Encourage briefly and include [ACTION: TIMER_300] (or TIMER_60) on its own line.');
     }
+    if (/\b(make|create|generate|build)\b.*\b(music|song|beat|melody|lofi|lo-fi|track)\b/.test(t)) {
+      hints.push('Intent detected: Music/Beat. Note briefly that studio vocal MP3s require paid APIs, then deliver original lyrics/chords OR a single self-contained playable HTML/JS Web Audio API beat/synth maker (Play/Stop, BPM, bass/chords/drums).');
+    }
+    if (/\b(make|create|generate|build)\b.*\b(website|landing page|portfolio|web app|homepage)\b/.test(t)) {
+      hints.push('Intent detected: Website. Output ONE complete, modern, responsive single-file HTML/CSS/JS website (mobile-first, clean typography, working buttons/animations) ready for live preview or download.');
+    }
     return hints.join('\n');
   }
 
