@@ -118,7 +118,7 @@
   document.getElementById('shareSiteBtn')?.addEventListener('click', async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Aether AI by Aayuxd', text: 'Check out Aether AI by Aayuxd — fast, free AI on every device!', url: SITE_URL });
+        await navigator.share({ title: 'Vexel by Aayuxd', text: 'Check out Vexel by Aayuxd — fast, free AI on every device!', url: SITE_URL });
         return;
       } catch {}
     }

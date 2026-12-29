@@ -100,10 +100,10 @@
     Array.from(document.querySelectorAll('div, p, span')).forEach(el => {
       if (el.children.length > 0) return;
       const t = (el.textContent || '').trim();
-      if (/API key configured|Connected to NOVA server/i.test(t)) {
+      if (/API key configured|Connected to Vexel Cloud/i.test(t)) {
         el.textContent = 'Vexel Cloud · Ready';
       }
-      if (/^Aether AI$/i.test(t)) el.textContent = 'Vexel';
+      if (/^Vexel$/i.test(t)) el.textContent = 'Vexel';
     });
   }
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Aether AI — Frontend Application Controller
+   Vexel — Frontend Application Controller
    Real-time SSE streaming · LocalStorage history · Multimodal · Voice input
    ========================================================================== */
 
@@ -891,7 +891,7 @@ async function sendMessage(e) {
     }
 
     if (!accumulatedText) {
-      throw new Error('No response was received from NOVA.');
+      throw new Error('No response was received from Vexel.');
     }
 
     assistantMsg.isThinking = false;
@@ -1011,7 +1011,7 @@ async function loadServerInfo() {
     if (health.apiKeyConfigured) {
       els.apiStatusDot.className = 'status-dot online';
       els.modalStatusDot.className = 'status-dot online';
-      els.modalStatusText.textContent = 'Connected to NOVA server · Gemini API key configured';
+      els.modalStatusText.textContent = 'Connected to Vexel Cloud · Gemini API key configured';
       els.apiConfigBanner.classList.add('hidden');
     } else {
       els.apiStatusDot.className = 'status-dot warning';

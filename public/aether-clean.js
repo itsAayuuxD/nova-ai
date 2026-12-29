@@ -213,8 +213,8 @@
 
   document.getElementById('ae-m-share').onclick = async () => {
     closeMenu();
-    const text = (document.querySelector('main')?.innerText || '').trim().slice(0, 1800) || 'Aether AI by Aayuxd';
-    const payload = { title: document.title || 'Aether AI', text, url: location.origin };
+    const text = (document.querySelector('main')?.innerText || '').trim().slice(0, 1800) || 'Vexel by Aayuxd';
+    const payload = { title: document.title || 'Vexel', text, url: location.origin };
     if (navigator.share) {
       try { await navigator.share(payload); return; } catch {}
     }
@@ -225,7 +225,7 @@
   document.getElementById('ae-m-help').onclick = () => {
     closeMenu();
     openDlg(`
-      <h4>Aether AI Help</h4>
+      <h4>Vexel Help</h4>
       <p>
         <b>Autopilot commands:</b><br>
         call Niki · whatsapp Niki hi · timer 5 min · open spotify · maps thane<br><br>
@@ -249,7 +249,7 @@
     document.getElementById('ae-dlg-yes').onclick = async () => {
       const val = document.getElementById('ae-fb-in').value.trim();
       if (val) {
-        try { await navigator.clipboard.writeText('Aether AI Feedback: ' + val); } catch {}
+        try { await navigator.clipboard.writeText('Vexel Feedback: ' + val); } catch {}
         showToast('Feedback copied');
       }
       closeDlg();

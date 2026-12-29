@@ -59,7 +59,7 @@
     ov.id = 'awOverlay';
     ov.innerHTML = `
       <div class="aw-card">
-        <img class="aw-logo" src="/aether-512.png?v=2" alt="Aether AI">
+        <img class="aw-logo" src="/aether-512.png?v=2" alt="Vexel">
         <h2 class="aw-title">Welcome to <span class="aw-grad">Aether</span></h2>
         <p class="aw-sub">Live Voice, Dual-Brain Compare, Playable Apps, Web Search &amp; Passwordless Cloud Sync.</p>
         <button type="button" class="aw-btn primary" id="awSync">Continue with Email (Cloud Sync)</button>

@@ -71,7 +71,7 @@
     sheet.innerHTML = `
       <div class="ae-fb-head">
         <button class="ae-fb-x" id="ae-fb-x">×</button>
-        <h3>Send feedback to Aether AI</h3>
+        <h3>Send feedback to Vexel</h3>
       </div>
       <div class="ae-fb-body">
         <div class="ae-fb-badge">Welcome</div>
@@ -106,12 +106,12 @@
     sheet.innerHTML = `
       <div class="ae-fb-head">
         <button class="ae-fb-x" id="ae-fb-x">×</button>
-        <h3>Send feedback to Aether AI</h3>
+        <h3>Send feedback to Vexel</h3>
       </div>
       <div class="ae-fb-body">
         <div style="font-size:15.5px;margin-bottom:8px;">Could you describe your issue?</div>
         <div class="ae-fb-warn">Please don't include sensitive information (passwords, IDs, or private data).</div>
-        <textarea class="ae-fb-ta" id="ae-fb-text" placeholder="Tell us how we can improve Aether AI"></textarea>
+        <textarea class="ae-fb-ta" id="ae-fb-text" placeholder="Tell us how we can improve Vexel"></textarea>
         <div class="ae-fb-foot">
           <button class="ae-fb-mic" id="ae-fb-mic" type="button">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
@@ -144,7 +144,7 @@
         : '';
       const full = msg + sys;
       try { await navigator.clipboard.writeText(full); } catch {}
-      location.href = `mailto:${TO_EMAIL}?subject=${encodeURIComponent('Aether AI Feedback')}&body=${encodeURIComponent(full)}`;
+      location.href = `mailto:${TO_EMAIL}?subject=${encodeURIComponent('Vexel Feedback')}&body=${encodeURIComponent(full)}`;
       close();
     };
   };

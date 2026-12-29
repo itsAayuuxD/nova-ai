@@ -19,7 +19,7 @@
   ensureMeta('apple-mobile-web-app-capable', 'yes');
   ensureMeta('mobile-web-app-capable', 'yes');
   ensureMeta('apple-mobile-web-app-status-bar-style', 'black-translucent');
-  ensureMeta('apple-mobile-web-app-title', 'Aether AI');
+  ensureMeta('apple-mobile-web-app-title', 'Vexel');
 
   // Desktop wide-screen reading layout + install UI
   const style = document.createElement('style');

@@ -189,9 +189,9 @@
 
   const scrapeChat = () => {
     const nodes = [...document.querySelectorAll('.message, .msg, .chat-msg, [data-role]')];
-    if (!nodes.length) return [{ role: 'Aether AI', text: (document.querySelector('main')?.innerText || '').trim() }];
+    if (!nodes.length) return [{ role: 'Vexel', text: (document.querySelector('main')?.innerText || '').trim() }];
     return nodes.map(n => ({
-      role: (n.classList.contains('user') || n.dataset.role === 'user') ? 'You' : 'Aether AI',
+      role: (n.classList.contains('user') || n.dataset.role === 'user') ? 'You' : 'Vexel',
       text: (n.innerText || '').trim()
     })).filter(m => m.text);
   };
@@ -205,14 +205,14 @@
   };
 
   document.getElementById('ae-exp-md').onclick = () => {
-    const md = '# Aether AI by Aayuxd — Chat Export\n\n' + scrapeChat().map(m => `### ${m.role}\n${m.text}\n`).join('\n');
+    const md = '# Vexel by Aayuxd — Chat Export\n\n' + scrapeChat().map(m => `### ${m.role}\n${m.text}\n`).join('\n');
     downloadFile(`aether-chat-${Date.now()}.md`, md, 'text/markdown');
   };
 
   document.getElementById('ae-exp-html').onclick = () => {
     const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
     const body = scrapeChat().map(m => `<div class="m ${m.role==='You'?'u':'a'}"><b>${m.role}</b><div>${esc(m.text)}</div></div>`).join('');
-    const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aether AI Chat Export</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:28px auto;padding:0 16px;color:#0f172a}h1{font-size:20px;border-bottom:2px solid #e2e8f0;padding-bottom:8px}.m{margin:14px 0;padding:12px 14px;border-radius:12px;line-height:1.55}.u{background:#eef2ff}.a{background:#f8fafc;border:1px solid #e2e8f0}b{display:block;font-size:12px;color:#475569;margin-bottom:4px}</style></head><body><h1>Aether AI by Aayuxd</h1>${body}</body></html>`;
+    const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vexel Chat Export</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:28px auto;padding:0 16px;color:#0f172a}h1{font-size:20px;border-bottom:2px solid #e2e8f0;padding-bottom:8px}.m{margin:14px 0;padding:12px 14px;border-radius:12px;line-height:1.55}.u{background:#eef2ff}.a{background:#f8fafc;border:1px solid #e2e8f0}b{display:block;font-size:12px;color:#475569;margin-bottom:4px}</style></head><body><h1>Vexel by Aayuxd</h1>${body}</body></html>`;
     downloadFile(`aether-chat-${Date.now()}.html`, html, 'text/html');
   };
 

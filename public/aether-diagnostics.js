@@ -159,7 +159,7 @@
   };
 
   document.getElementById('ae-dg-copy').onclick = async () => {
-    const txt = `Aether AI Diagnostic (${new Date().toISOString()})\n` +
+    const txt = `Vexel Diagnostic (${new Date().toISOString()})\n` +
       lastReport.map(r => `- ${r.name}: ${r.badge} (${r.detail})`).join('\n');
     try {
       await navigator.clipboard.writeText(txt);

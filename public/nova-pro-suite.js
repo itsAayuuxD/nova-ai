@@ -285,7 +285,7 @@
         [
           { label: '✨ Explain simpler', act: () => sendQuickPrompt('Explain that more simply in short bullet points.') },
           { label: '📝 Quiz me', act: () => sendQuickPrompt('Make a 5-question interactive MCQ quiz based on your last answer.') },
-          { label: '📄 Save PDF', act: () => window.novaStudyKit ? window.novaStudyKit.exportHtmlAsPdf('Aether AI Notes', content.innerHTML) : window.print() }
+          { label: '📄 Save PDF', act: () => window.novaStudyKit ? window.novaStudyKit.exportHtmlAsPdf('Vexel Notes', content.innerHTML) : window.print() }
         ].forEach((c) => {
           const b = document.createElement('button');
           b.type = 'button';

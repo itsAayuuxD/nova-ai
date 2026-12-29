@@ -122,7 +122,7 @@
           if ('Notification' in window && Notification.permission === 'default') {
             Notification.requestPermission().then((p) => {
               if (p === 'granted') {
-                new Notification('Aether AI', { body: 'Notifications enabled! Ready whenever you are.' });
+                new Notification('Vexel', { body: 'Notifications enabled! Ready whenever you are.' });
               }
             });
           }

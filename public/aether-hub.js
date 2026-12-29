@@ -25,7 +25,7 @@
       // Avoid storing huge raw base64 blobs (>180KB) inside localStorage
       if (src.startsWith('data:image/') && src.length > 180000) return;
       if (lib.some((it) => it.src === src)) return;
-      const prompt = img.getAttribute('alt') || 'Generated with Aether AI';
+      const prompt = img.getAttribute('alt') || 'Generated with Vexel';
       lib.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), src, prompt, ts: Date.now() });
       changed = true;
     });

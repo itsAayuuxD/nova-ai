@@ -62,7 +62,7 @@
         <button class="ae-wi-x" id="ae-wi-x">×</button>
       </div>
       <div class="ae-wi-body">
-        <textarea class="ae-wi-ta" id="ae-wi-q" placeholder="What if I buy a custom domain for Aether AI?"></textarea>
+        <textarea class="ae-wi-ta" id="ae-wi-q" placeholder="What if I buy a custom domain for Vexel?"></textarea>
         <button class="ae-wi-run" id="ae-wi-run">Simulate Outcomes</button>
         <div class="ae-wi-grid" id="ae-wi-out"></div>
       </div>
