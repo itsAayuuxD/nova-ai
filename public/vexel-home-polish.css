@@ -4,7 +4,7 @@
 #chatViewport.chat-viewport {
   display: flex !important;
   flex-direction: column !important;
-  justify-content: flex-end !important;
+  justify-content: flex-start !important;
 }
 #welcomeScreen.welcome-screen {
   margin: auto 0 18px 0 !important;
