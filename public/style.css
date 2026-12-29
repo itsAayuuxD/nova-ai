@@ -2261,6 +2261,8 @@ button:active, .np-chip:active, .nova-mem-row:active {
   overscroll-behavior-y: contain !important;
   scroll-behavior: auto !important;
 }
-main, .main-panel, .main-content, .chat-main, .chat-area {
+main, .main-panel, .main-content, .chat-main, .chat-area, .main-area {
   min-height: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
 }
