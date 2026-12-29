@@ -82,7 +82,7 @@
     if (btn && !btn.__vxClean) {
       btn.__vxClean = true;
       btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openMenu(); };
-      btn.style.cssText = 'cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:transparent;border:none;margin:2px 0;color:#e5e7eb;font-weight:500;';
+      btn.style.cssText = 'cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:transparent;border:none;margin:2px 0;color:inherit;font-family:inherit;font-size:inherit;font-weight:inherit;letter-spacing:inherit;';
       btn.innerHTML = '<span>Vexel Tools</span><span style="color:#a78bfa;font-size:16px;">›</span>';
     }
   }
