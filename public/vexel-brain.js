@@ -6,27 +6,53 @@
     '.vx-inline-img-wrap{margin:10px 0;border-radius:12px;overflow:hidden;border:1px solid rgba(167,139,250,.28);background:rgba(16,16,30,.6);max-width:100%;}' +
     '.vx-inline-img-wrap img{display:block;width:100%;max-height:280px;object-fit:cover;}' +
     '.vx-inline-cap{padding:6px 10px;font:500 11px system-ui,-apple-system,sans-serif;color:#c4b5fd;}' +
-    '.vx-combo-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,.07);}' +
-    '.vx-combo-btn{padding:4px 9px;border-radius:999px;border:1px solid rgba(167,139,250,.28);background:rgba(124,58,237,.14);color:#e9d5ff;font:600 11px system-ui,-apple-system,sans-serif;cursor:pointer;}' +
+    '.vx-combo-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:6px;border-top:1px solid rgba(167,139,250,.12);}' +
+    '.vx-combo-btn{padding:4px 10px;border-radius:999px;border:1px solid rgba(167,139,250,.3);background:rgba(124,58,237,.16);color:#e9d5ff;font:600 11px system-ui,-apple-system,sans-serif;cursor:pointer;}' +
+    '.vx-combo-btn.vx-act{background:linear-gradient(120deg,rgba(124,58,237,.45),rgba(236,72,153,.35));border-color:rgba(244,114,182,.5);color:#fff;}' +
     '.vx-combo-btn:active{transform:scale(.96);}';
   document.head.appendChild(st);
 
-  function buildDynamicInstructions() {
-    const parts = [];
+  function detectUserHint(lastMsg) {
+    const t = (lastMsg || '').toLowerCase();
+    const hints = [];
+    if (/\b(hsc|cbse|icse|board|11th|12th|exam|marks|theorem|derivation|matrices|physics|chemistry|biology|maths)\b/.test(t)) {
+      hints.push('Intent detected: Exam/Board question. Structure clearly for full marks: crisp definition, key formula/steps, and 1 common exam trap.');
+    }
+    if (/\b(typeerror|referenceerror|syntaxerror|bug|debug|fix my code|not working|crash|exception)\b/.test(t)) {
+      hints.push('Intent detected: Debugging/Code. State the exact root cause in 1 line, then give the clean fixed code.');
+    }
+    if (/\b(should i|confused between|vs\b|which is better|dilemma|advice)\b/.test(t)) {
+      hints.push('Intent detected: Decision/Dilemma. Give a direct recommendation first, brief trade-offs, and include [ACTION: OPEN_ARENA] on its own line so the user can debate it with 3 personas.');
+    }
+    if (/\b(bored|mini.?game|timepass|fun game|play something)\b/.test(t)) {
+      hints.push('Intent detected: Fun/Game. Keep it playful and include [ACTION: OPEN_ARCADE] on its own line.');
+    }
+    if (/\b(pomodoro|focus|study timer|countdown|timer for)\b/.test(t)) {
+      hints.push('Intent detected: Focus/Timer. Encourage briefly and include [ACTION: TIMER_300] (or TIMER_60) on its own line.');
+    }
+    return hints.join('\n');
+  }
+
+  function buildDynamicInstructions(lastUserText) {
+    const parts = [
+      'Core intelligence: Lead immediately with the sharpest direct answer—zero filler openers like "Great question!" or "Sure, I can help!". Be concise, accurate, and match the user\'s language/tone naturally.'
+    ];
     try {
       const p = JSON.parse(localStorage.getItem('vexel_prefs') || '{}');
       if (p.nickname) parts.push('Address the user naturally as ' + p.nickname + '.');
-      if (p.tone && p.tone !== 'Default') parts.push('Response tone/style: ' + p.tone + '.');
-      if (p.customInstr) parts.push('User instructions: ' + p.customInstr);
+      if (p.tone && p.tone !== 'Default') parts.push('Preferred style/tone: ' + p.tone + '.');
+      if (p.customInstr) parts.push('Custom instructions: ' + p.customInstr);
       if (p.reverseHook !== false) {
-        parts.push('Reverse Question Hook: For explanations or multi-step answers, end with ONE short, sharp, curiosity-sparking follow-up question tailored to what the user just asked. Skip this for tiny one-word answers or pure code.');
+        parts.push('Reverse Question Hook: For explanations or multi-step answers, end with ONE sharp, curiosity-sparking follow-up question tailored to this exact topic. Skip for greetings, 1-word answers, or pure code.');
       }
       const sp = JSON.parse(localStorage.getItem('vexel_student_profile') || '{}');
       if (sp.class || sp.board) {
-        parts.push('Student context: ' + [sp.class, sp.board].filter(Boolean).join(', ') + '. Tailor exam answers accordingly.');
+        parts.push('Student profile: ' + [sp.class, sp.board].filter(Boolean).join(', ') + '.');
       }
     } catch {}
-    parts.push('Inline Visuals: When a user asks to explain a concrete visual topic (like anatomy, physics setup, architecture, geography, or a real object), you may place AT MOST ONE marker formatted exactly as [IMG: short clear visual prompt] on its own line inside your explanation. Do NOT use it for greetings, pure code, or simple math arithmetic.');
+    const intent = detectUserHint(lastUserText);
+    if (intent) parts.push(intent);
+    parts.push('Inline Visuals: When explaining a concrete visual concept (anatomy, physics diagram, geometry, architecture, geography), you may place AT MOST ONE marker formatted exactly as [IMG: short visual prompt] on its own line. Never use it for greetings or simple arithmetic.');
     return parts.join('\n');
   }
 
@@ -36,7 +62,12 @@
       const url = typeof input === 'string' ? input : (input && input.url) || '';
       if (url.includes('/api/chat') && init && typeof init.body === 'string') {
         const body = JSON.parse(init.body);
-        const extra = buildDynamicInstructions();
+        let lastUser = '';
+        if (Array.isArray(body.contents) && body.contents.length) {
+          const u = [...body.contents].reverse().find(c => c.role === 'user');
+          if (u && Array.isArray(u.parts)) lastUser = u.parts.map(pt => pt.text || '').join(' ');
+        }
+        const extra = buildDynamicInstructions(lastUser);
         if (extra) {
           body.systemInstruction = body.systemInstruction
             ? body.systemInstruction + '\n\n' + extra
@@ -58,7 +89,18 @@
     else inp.focus();
   }
 
+  function openVaultTab(tab) {
+    if (!window.VexelVault || !window.VexelVault.open) return;
+    window.VexelVault.open();
+    setTimeout(() => {
+      const b = document.querySelector('#vx-av-card .vx-tab[data-t="' + tab + '"]');
+      if (b) b.click();
+    }, 35);
+  }
+
   const imgRe = /\[IMG:\s*([^\]]{5,160})\]/i;
+  const actRe = /\[ACTION:\s*(OPEN_ARCADE|OPEN_ARENA|TIMER_60|TIMER_300)\]/gi;
+
   async function generateInlineImage(prompt, container) {
     container.innerHTML = '<div class="vx-inline-cap">Generating visual: ' + prompt.replace(/</g, '&lt;') + '…</div>';
     try {
@@ -70,14 +112,13 @@
       if (!r.ok) throw new Error('img fail');
       const ct = r.headers.get('content-type') || '';
       let src = '';
-      if (ct.includes('image/')) {
-        src = URL.createObjectURL(await r.blob());
-      } else {
+      if (ct.includes('image/')) src = URL.createObjectURL(await r.blob());
+      else {
         const j = await r.json();
         src = j.image || j.url || j.dataUrl || (j.b64 ? 'data:image/png;base64,' + j.b64 : '');
       }
       if (!src) throw new Error('no src');
-      container.innerHTML = '<img alt="' + prompt.replace(/"/g, '') + '" src="' + src + '"><div class="vx-inline-cap">Visual example · ' + prompt.replace(/</g, '&lt;') + '</div>';
+      container.innerHTML = '<img alt="' + prompt.replace(/"/g, '') + '" src="' + src + '"><div class="vx-inline-cap">Visual · ' + prompt.replace(/</g, '&lt;') + '</div>';
     } catch {
       container.remove();
     }
@@ -88,10 +129,11 @@
     const list = bubbles.length ? bubbles : document.querySelectorAll('.msg, .message, .bubble');
     for (let i = 0; i < list.length; i++) {
       const el = list[i];
-      if (el.__vxBrainDone) continue;
+      if (el.__vxBrainV2) continue;
       const txt = (el.textContent || '').trim();
-      if (txt.length < 40) continue;
+      if (txt.length < 30) continue;
 
+      // 1) Inline [IMG: ...]
       const m = txt.match(imgRe);
       if (m) {
         el.innerHTML = el.innerHTML.replace(imgRe, '<div class="vx-inline-img-wrap" data-vx-img="1"></div>');
@@ -99,27 +141,56 @@
         if (slot) generateInlineImage(m[1].trim(), slot);
       }
 
-      if (txt.length >= 220 && !el.querySelector('.vx-combo-strip')) {
-        const topic = txt.slice(0, 80).replace(/[\n\r]+/g, ' ').trim();
+      // 2) Autonomous [ACTION: ...] parsing & tag cleanup
+      const actions = [];
+      let am;
+      actRe.lastIndex = 0;
+      while ((am = actRe.exec(txt)) !== null) actions.push(am[1].toUpperCase());
+      if (actions.length) {
+        el.innerHTML = el.innerHTML.replace(actRe, '');
+        if (actions.includes('TIMER_60') && window.VexelExtras) window.VexelExtras.startTimer(60);
+        if (actions.includes('TIMER_300') && window.VexelExtras) window.VexelExtras.startTimer(300);
+      }
+
+      // 3) Smart contextual strip + combo chaining
+      if ((actions.length || txt.length >= 220) && !el.querySelector('.vx-combo-strip')) {
         const strip = document.createElement('div');
         strip.className = 'vx-combo-strip';
-        strip.innerHTML =
-          '<button class="vx-combo-btn" data-act="pdf" type="button">1-Page PDF</button>' +
-          '<button class="vx-combo-btn" data-act="quiz" type="button">Quiz Me</button>' +
-          '<button class="vx-combo-btn" data-act="simpler" type="button">Simpler</button>' +
-          '<button class="vx-combo-btn" data-act="save" type="button">Save Vault</button>';
-        strip.querySelector('[data-act="pdf"]').onclick = () => sendQuickPrompt('Make a clean 1-page formula/summary PDF sheet for: ' + topic);
-        strip.querySelector('[data-act="quiz"]').onclick = () => sendQuickPrompt('Create a 5-question interactive MCQ quiz based on: ' + topic);
-        strip.querySelector('[data-act="simpler"]').onclick = () => sendQuickPrompt('Explain that last answer much simpler in 4 short points.');
-        strip.querySelector('[data-act="save"]').onclick = () => {
-          if (window.VexelVault && window.VexelVault.saveLatest) window.VexelVault.saveLatest();
-          if (window.VexelMagic) window.VexelMagic.toast('Saved to Offline Vault');
-        };
-        el.appendChild(strip);
+
+        if (actions.includes('OPEN_ARENA')) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'vx-combo-btn vx-act'; b.textContent = 'Debate in Arena ›';
+          b.onclick = () => openVaultTab('arena');
+          strip.appendChild(b);
+        }
+        if (actions.includes('OPEN_ARCADE')) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'vx-combo-btn vx-act'; b.textContent = 'Play in Arcade ›';
+          b.onclick = () => openVaultTab('arcade');
+          strip.appendChild(b);
+        }
+
+        if (txt.length >= 220) {
+          const topic = txt.slice(0, 80).replace(/[\n\r]+/g, ' ').trim();
+          const addBtn = (label, fn) => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'vx-combo-btn'; b.textContent = label;
+            b.onclick = fn; strip.appendChild(b);
+          };
+          addBtn('1-Page PDF', () => sendQuickPrompt('Make a clean 1-page formula/summary PDF sheet for: ' + topic));
+          addBtn('Quiz Me', () => sendQuickPrompt('Create a 5-question interactive MCQ quiz based on: ' + topic));
+          addBtn('Simpler', () => sendQuickPrompt('Explain that last answer much simpler in 4 short points.'));
+          addBtn('Save Vault', () => {
+            if (window.VexelVault && window.VexelVault.saveLatest) window.VexelVault.saveLatest();
+            if (window.VexelMagic) window.VexelMagic.toast('Saved to Offline Vault');
+          });
+        }
+        if (strip.children.length) el.appendChild(strip);
       }
-      el.__vxBrainDone = true;
+
+      el.__vxBrainV2 = true;
     }
   }
 
-  setInterval(scanMessages, 1500);
+  setInterval(scanMessages, 1200);
 })();
