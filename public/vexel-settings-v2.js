@@ -139,7 +139,7 @@
           <div class="vx-s-pills">${['Friendly', 'Professional', 'Creative'].map((x) => `<button class="vx-s-pill ${p.tone === x ? 'on' : ''}" data-tn="${x}">${x}</button>`).join('')}</div>
           <div class="vx-s-lbl">Preferred Language</div>
           <select class="vx-s-sel" id="vx-p-lang">
-            ${['English', 'Hinglish (Roman)', 'Hindi'].map((l) => `<option ${p.lang === l ? 'selected' : ''}>${l}</option>`).join('')}
+            ${['English', 'Hinglish (Roman)', 'Hindi', 'Marathi', 'Gujarati', 'Tamil', 'Telugu', 'Kannada', 'Malayalam', 'Bengali', 'Punjabi', 'Urdu', 'Spanish', 'French', 'German', 'Japanese', 'Korean', 'Arabic'].map((l) => `<option ${p.lang === l ? 'selected' : ''}>${l}</option>`).join('')}
           </select>
           <div class="vx-s-lbl">Nickname</div>
           <input class="vx-s-inp" id="vx-p-nick" placeholder="What should Vexel call you?" value="${p.nick.replace(/"/g, '&quot;')}" />

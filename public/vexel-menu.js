@@ -171,6 +171,46 @@
 
   wire();
   setInterval(wire, 2500);
+  
+  function injectSidebarPolish() {
+    if (document.getElementById('vx-sb-polish')) return;
+    const st = document.createElement('style');
+    st.id = 'vx-sb-polish';
+    st.textContent = `
+      #sidebar, .sidebar, #sidebar button, #sidebar a, #sidebar span, #sidebar div {
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+        letter-spacing: -0.01em;
+      }
+      #sidebar button, #sidebar a {
+        font-size: 13.5px !important;
+        font-weight: 500 !important;
+        border-radius: 12px !important;
+        transition: background .15s, border-color .15s;
+      }
+      #sidebar h3, #sidebar .sidebar-section-title, #sidebar [class*="section-label"] {
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.08em !important;
+        color: rgba(196, 181, 253, 0.7) !important;
+      }
+      #sidebar .new-chat-btn, #sidebar [id*="newChat"] {
+        font-weight: 600 !important;
+        background: linear-gradient(90deg, rgba(76, 29, 149, 0.55), rgba(109, 40, 217, 0.35)) !important;
+        border: 1px solid rgba(167, 139, 250, 0.38) !important;
+      }
+      #sidebar .sidebar-footer {
+        padding-bottom: 14px !important;
+        position: relative !important;
+        z-index: 2 !important;
+      }
+      #sidebar .quota-pill, #sidebar [class*="quota-pill"] {
+        display: none !important;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+  injectSidebarPolish();
+
   window.VexelMenu = { open: openMenu, close: closeMenu };
 
   window.__vxMenuCapture = true;
