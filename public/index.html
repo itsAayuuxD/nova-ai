@@ -757,6 +757,56 @@
     border: 1px solid rgba(192,132,252,0.38) !important;
   }
 </style>
+<style id="vx-globe-color-sync">
+  html {
+    background: #060612 !important;
+  }
+  body {
+    background:
+      radial-gradient(ellipse 68% 48% at 18% 12%, rgba(37,99,235,0.28), transparent 62%),
+      radial-gradient(ellipse 66% 46% at 86% 18%, rgba(192,38,211,0.24), transparent 60%),
+      radial-gradient(ellipse 58% 42% at 50% 44%, rgba(124,58,237,0.16), transparent 65%),
+      radial-gradient(ellipse 65% 48% at 12% 76%, rgba(56,189,248,0.14), transparent 62%),
+      radial-gradient(ellipse 65% 48% at 88% 82%, rgba(168,85,247,0.18), transparent 62%),
+      linear-gradient(180deg, #070716 0%, #050510 55%, #070616 100%) !important;
+    background-attachment: fixed !important;
+  }
+
+  /* Match sticky header tint to cosmic obsidian */
+  header, nav {
+    background: rgba(6,6,18,0.76) !important;
+    border-bottom: 1px solid rgba(168,85,247,0.16) !important;
+  }
+
+  /* Sync globe halo directly to electric blue (left) + magenta-violet (right) */
+  .orb-frame::before {
+    background:
+      radial-gradient(circle at 32% 48%, rgba(56,189,248,0.34), transparent 58%),
+      radial-gradient(circle at 70% 52%, rgba(217,70,239,0.30), transparent 58%) !important;
+    filter: blur(26px) !important;
+  }
+  .orb-frame .orb img {
+    filter: contrast(1.06) saturate(1.10) drop-shadow(-10px 0 28px rgba(56,189,248,0.30)) drop-shadow(10px 0 28px rgba(192,38,211,0.28)) !important;
+  }
+
+  /* Sync top scroll bar & eyebrow accents */
+  #vxScrollBar {
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #e879f9) !important;
+    box-shadow: 0 0 12px rgba(192,38,211,0.55) !important;
+  }
+  .eyebrow, .kicker, .label {
+    color: #c4b5fd !important;
+  }
+
+  /* Crisp primary white button with subtle globe-matched cobalt-violet halo */
+  .btn-primary,
+  a.btn-primary,
+  button.btn-primary {
+    box-shadow:
+      -6px 8px 26px rgba(56,189,248,0.24),
+      6px 8px 26px rgba(192,38,211,0.22) !important;
+  }
+</style>
 </head>
 <body>
   <header>
