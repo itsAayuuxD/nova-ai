@@ -322,6 +322,36 @@
     .dl-pane p { color: #a1a1aa; font-size: 13.5px; margin: 0 0 16px; }
     .dl-sub { font-size: 11.5px; color: #71717a; margin-top: 10px; }
 
+  
+    .plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .plan {
+      position: relative; display: flex; flex-direction: column;
+      background: linear-gradient(170deg, #101019, #0c0c12);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 22px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .plan.live { border-color: rgba(52,211,153,0.42); }
+    .plan.pop { border-color: rgba(167,139,250,0.46); background: linear-gradient(170deg, rgba(76,29,149,0.22), #0c0c12); }
+    .p-badge {
+      display: inline-block; width: fit-content; font-size: 10.5px; font-weight: 700;
+      letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px;
+      margin-bottom: 12px; color: #c4b5fd; background: rgba(139,92,246,0.14); border: 1px solid rgba(167,139,250,0.3);
+    }
+    .plan.live .p-badge { color: #6ee7b7; background: rgba(16,185,129,0.14); border-color: rgba(52,211,153,0.38); }
+    .plan h3 { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
+    .p-price { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 12px; }
+    .p-price small { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .p-list { list-style: none; padding: 0; margin: 0 0 18px; font-size: 13px; color: var(--muted); flex: 1; }
+    .p-list li { padding: 4px 0; }
+    .p-list li::before { content: '✓ '; color: #a78bfa; font-weight: 700; }
+    .plan.live .p-list li::before { color: #34d399; }
+    .p-soon {
+      width: 100%; padding: 10px; border-radius: 99px; font-size: 13px; font-weight: 600;
+      text-align: center; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); color: #a1a1aa;
+    }
+    @media (max-width: 960px) { .plans { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .plans { grid-template-columns: 1fr; } }
+
   </style>
 </head>
 <body>
@@ -337,6 +367,7 @@
         <a href="#preview">Preview</a>
         <a href="#features">Features</a>
         <a href="#how">How it works</a>
+        <a href="#plans">Plans</a>
         <a href="#faq">FAQ</a>
         <a href="/privacy.html">Privacy</a>
       </nav>
@@ -492,6 +523,67 @@
               <tr><td>On-device preferences &amp; Vault</td><td class="yes">✓ Local-first</td><td>Cloud-only defaults</td></tr>
             </tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="sec" id="plans">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="kicker">Plans</div>
+          <h2>Free today. More power soon.</h2>
+          <p>Vexel is currently 100% free while we grow. Future optional tiers are previewed below.</p>
+        </div>
+        <div class="plans">
+          <article class="plan live">
+            <span class="p-badge">Active Now</span>
+            <h3>Free</h3>
+            <div class="p-price">₹0 <small>/ mo</small></div>
+            <ul class="p-list">
+              <li>Daily chat &amp; Hinglish</li>
+              <li>Code help &amp; PDF export</li>
+              <li>Image generation (capped)</li>
+              <li>Voice &amp; Playground</li>
+            </ul>
+            <a class="btn btn-primary" href="/chat.html" style="width:100%">Start Chatting →</a>
+          </article>
+          <article class="plan">
+            <span class="p-badge">Coming Soon</span>
+            <h3>Plus</h3>
+            <div class="p-price">₹199 <small>/ mo</small></div>
+            <ul class="p-list">
+              <li>Higher daily Gemini Flash cap</li>
+              <li>More Flux image generations</li>
+              <li>Faster priority responses</li>
+              <li>Saved workspace sync</li>
+            </ul>
+            <div class="p-soon">Coming Soon</div>
+          </article>
+          <article class="plan pop">
+            <span class="p-badge">Coming Soon</span>
+            <h3>Pro</h3>
+            <div class="p-price">₹499 <small>/ mo</small></div>
+            <ul class="p-list">
+              <li>Gemini Pro / Claude Sonnet</li>
+              <li>Deep coding &amp; long docs</li>
+              <li>Fast Whisper voice mode</li>
+              <li>Expanded creative limits</li>
+            </ul>
+            <div class="p-soon">Coming Soon</div>
+          </article>
+          <article class="plan">
+            <span class="p-badge">Coming Soon</span>
+            <h3>Ultra</h3>
+            <div class="p-price">₹1,499 <small>/ mo</small></div>
+            <ul class="p-list">
+              <li>Flagship reasoning models</li>
+              <li>Highest monthly token budget</li>
+              <li>Early access to new features</li>
+              <li>Priority support</li>
+            </ul>
+            <div class="p-soon">Coming Soon</div>
+          </article>
         </div>
       </div>
     </section>
