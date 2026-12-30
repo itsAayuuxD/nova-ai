@@ -38,6 +38,36 @@
 
   
     if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {})); }
+  
+    const dlModal = document.getElementById('dlModal');
+    const dlBtn = document.getElementById('installBtn');
+    const dlClose = document.getElementById('dlClose');
+    const dlDeskBtn = document.getElementById('dlDeskBtn');
+    if (dlBtn && dlModal) {
+      dlBtn.onclick = () => dlModal.classList.add('open');
+      dlClose.onclick = () => dlModal.classList.remove('open');
+      dlModal.onclick = (e) => { if (e.target === dlModal) dlModal.classList.remove('open'); };
+      dlModal.querySelectorAll('.dl-tab').forEach((t) => {
+        t.onclick = () => {
+          dlModal.querySelectorAll('.dl-tab').forEach((x) => x.classList.remove('on'));
+          dlModal.querySelectorAll('.dl-pane').forEach((x) => x.classList.remove('on'));
+          t.classList.add('on');
+          document.getElementById('dl-' + t.dataset.dl).classList.add('on');
+        };
+      });
+    }
+    if (dlDeskBtn) {
+      dlDeskBtn.onclick = async () => {
+        if (typeof deferredPrompt !== 'undefined' && deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+        } else {
+          alert('In Chrome or Edge, click the Install icon (⊕) in the address bar or menu → Install Vexel.');
+        }
+      };
+    }
+
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -277,6 +307,21 @@
       .ring { animation: none; }
       html { scroll-behavior: auto; }
     }
+  
+    #dlModal { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.78); display: none; align-items: center; justify-content: center; padding: 18px; }
+    #dlModal.open { display: flex; }
+    .dl-card { width: 100%; max-width: 420px; background: #0c0c14; border: 1px solid rgba(167,139,250,.32); border-radius: 22px; padding: 20px; box-shadow: 0 24px 70px rgba(0,0,0,.7); }
+    .dl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .dl-head h3 { margin: 0; font-size: 18px; font-weight: 800; }
+    .dl-x { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #fff; font-size: 18px; cursor: pointer; }
+    .dl-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 99px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); margin-bottom: 16px; }
+    .dl-tab { padding: 7px 6px; border: none; border-radius: 99px; font-size: 12.5px; font-weight: 600; background: transparent; color: #a1a1aa; cursor: pointer; }
+    .dl-tab.on { background: #fff; color: #09090b; }
+    .dl-pane { display: none; text-align: center; }
+    .dl-pane.on { display: block; }
+    .dl-pane p { color: #a1a1aa; font-size: 13.5px; margin: 0 0 16px; }
+    .dl-sub { font-size: 11.5px; color: #71717a; margin-top: 10px; }
+
   </style>
 </head>
 <body>
@@ -530,5 +575,31 @@
       try { await navigator.clipboard.writeText(document.getElementById('pvCode').textContent); copyBtn.textContent = 'Copied ✓'; setTimeout(() => copyBtn.textContent = 'Copy', 1500); } catch {}
     };
   </script>
+
+  <div id="dlModal" role="dialog" aria-modal="true" aria-label="Get Vexel">
+    <div class="dl-card">
+      <div class="dl-head"><h3>Get Vexel</h3><button class="dl-x" id="dlClose" aria-label="Close">×</button></div>
+      <div class="dl-tabs">
+        <button class="dl-tab on" data-dl="android">Android</button>
+        <button class="dl-tab" data-dl="desktop">Windows / Mac</button>
+        <button class="dl-tab" data-dl="ios">iPhone</button>
+      </div>
+      <div class="dl-pane on" id="dl-android">
+        <p>Direct 1-tap APK download straight to your phone's Files &amp; Downloads folder.</p>
+        <a class="btn btn-primary" href="https://github.com/itsAayuuxD/nova-ai/releases/latest/download/Vexel.apk" style="width:100%;padding:13px 18px;font-size:14.5px">↓ Download Vexel.apk (3.2 MB)</a>
+        <div class="dl-sub">Uninstall any old Aether app first if Android asks.</div>
+      </div>
+      <div class="dl-pane" id="dl-desktop">
+        <p>Install Vexel as a fast desktop app using Chrome or Microsoft Edge.</p>
+        <button class="btn btn-primary" id="dlDeskBtn" type="button" style="width:100%;padding:13px 18px;font-size:14.5px">↓ Install Desktop App</button>
+        <div class="dl-sub">Or click the Install icon in your browser's address bar.</div>
+      </div>
+      <div class="dl-pane" id="dl-ios">
+        <p>On iPhone, open <strong>nova-ai-6c4s.onrender.com</strong> in <strong>Safari</strong>, tap the <strong>Share</strong> button, then choose <strong>Add to Home Screen</strong>.</p>
+        <a class="btn btn-ghost" href="/chat.html" style="width:100%;padding:12px 18px">Open Vexel Web App →</a>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
