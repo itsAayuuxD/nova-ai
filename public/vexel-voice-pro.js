@@ -178,7 +178,7 @@
     sheet.id = 'vx-voice-sheet';
     sheet.innerHTML =
       '<div class="vx-vhead"><h3>Vexel Voice</h3><button class="vx-vclose" type="button">×</button></div>' +
-      '<p class="vx-vsub">Gemini 3.8 TTS primary • Groq Orpheus fallback • Browser backup</p>' +
+      '<p class="vx-vsub">Vexel HD Voice · Instant neural fallback · Browser backup</p>' +
       '<div class="vx-vgrid">' +
       VOICES.map(v =>
         '<div class="vx-vcard' + (v.id === currentVoice ? ' active' : '') + '" data-v="' + v.id + '">' +
