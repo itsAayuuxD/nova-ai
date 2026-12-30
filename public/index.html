@@ -807,6 +807,85 @@
       6px 8px 26px rgba(192,38,211,0.22) !important;
   }
 </style>
+<style id="vx-aura-motion">
+  /* Faint drifting cosmic stardust layer */
+  #vxStars {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+  }
+  body > *:not(#vxStars):not(#vxScrollBar):not(header):not(nav) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Breathing dual-tone electric blue + magenta energy halo behind the globe */
+  .orb-frame::before {
+    animation: vxHaloBreath 5.2s ease-in-out infinite !important;
+  }
+  @keyframes vxHaloBreath {
+    0%, 100% { transform: scale(0.94) rotate(0deg); opacity: 0.72; }
+    50%      { transform: scale(1.08) rotate(8deg); opacity: 1; }
+  }
+
+  /* Subtle hero load-in stagger */
+  .hero h1 {
+    animation: vxRise 0.7s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .hero p {
+    animation: vxRise 0.7s 0.1s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .hero div:has(> #installBtn) {
+    animation: vxRise 0.7s 0.2s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .orb-frame {
+    animation: vxRise 0.9s 0.18s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  @keyframes vxRise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Soft luxury shimmer sweep on primary CTA & Pro card */
+  .btn-primary,
+  .vx-plan-pro {
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  .btn-primary::after,
+  .vx-plan-pro::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -60%;
+    width: 42%;
+    height: 180%;
+    transform: rotate(22deg);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+    pointer-events: none;
+    animation: vxSheen 5.8s ease-in-out infinite;
+  }
+  .vx-plan-pro::after {
+    background: linear-gradient(90deg, transparent, rgba(216,180,254,0.14), transparent);
+    animation-duration: 7s;
+  }
+  @keyframes vxSheen {
+    0%, 72% { left: -65%; }
+    100%    { left: 135%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #vxStars { display: none; }
+    .orb-frame::before, .hero h1, .hero p, .hero div:has(> #installBtn), .orb-frame,
+    .btn-primary::after, .vx-plan-pro::after {
+      animation: none !important;
+    }
+  }
+</style>
 </head>
 <body>
   <header>
@@ -1287,6 +1366,63 @@
     const btn = e.target.closest('.vx-cur-btn');
     if (btn) applyCur(btn.dataset.cur);
   }, true);
+})();
+</script>
+<script id="vx-aura-motion-js">
+(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (document.getElementById('vxStars')) return;
+
+  const c = document.createElement('canvas');
+  c.id = 'vxStars';
+  document.body.prepend(c);
+  const ctx = c.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  let W = 0, H = 0;
+
+  const resize = () => {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    c.width = W * dpr;
+    c.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+
+  const colors = ['56,189,248', '192,132,252', '232,121,249', '255,255,255'];
+  const stars = Array.from({ length: 32 }, (_, i) => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: 0.7 + Math.random() * 1.4,
+    vy: 0.12 + Math.random() * 0.24,
+    vx: (Math.random() - 0.5) * 0.12,
+    a: 0.18 + Math.random() * 0.45,
+    ph: Math.random() * Math.PI * 2,
+    col: colors[i % colors.length]
+  }));
+
+  let t = 0;
+  const tick = () => {
+    if (!document.hidden) {
+      t += 0.02;
+      ctx.clearRect(0, 0, W, H);
+      for (const s of stars) {
+        s.y -= s.vy;
+        s.x += s.vx;
+        if (s.y < -6) { s.y = H + 6; s.x = Math.random() * W; }
+        if (s.x < -6) s.x = W + 6;
+        if (s.x > W + 6) s.x = -6;
+        const alpha = s.a * (0.65 + 0.35 * Math.sin(t * 1.6 + s.ph));
+        ctx.fillStyle = `rgba(${s.col},${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 })();
 </script>
 </body>
