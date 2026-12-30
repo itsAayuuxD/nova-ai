@@ -206,6 +206,7 @@
       
       /* Keep sidebar above floating quota pill & unclip recent chat row */
       #sidebar, .sidebar { z-index: 9000 !important; }
+      #npUsagePill { z-index: 10 !important; }
       #historyList, .history-list, #recentChats { padding-top: 8px !important; }
       #vx-quota-pill, .vx-quota-pill, #quotaPill, [id*="quota"][style*="fixed"], [class*="quota"][style*="fixed"] {
         z-index: 50 !important;
