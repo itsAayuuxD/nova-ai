@@ -59,7 +59,7 @@
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
     fileInput.hidden = true;
-    fileInput.removeAttribute('accept'); // Open full Android file manager
+    fileInput.accept = 'application/pdf,text/plain,text/markdown,text/csv,application/json,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.pdf,.txt,.md,.csv,.json,.doc,.docx,.js,.py,.html,.css';
     document.body.appendChild(fileInput);
 
     fileInput.addEventListener('change', (e) => {
