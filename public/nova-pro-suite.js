@@ -49,7 +49,7 @@
       .np-btn.active{background:rgba(99,102,241,.22);border-color:#818cf8;color:#c7d2fe;opacity:1}
       .np-preview-btn{position:relative;display:inline-flex;align-items:center;gap:5px;margin:8px 0 4px;padding:6px 12px;border-radius:10px;border:1px solid rgba(99,102,241,.48);background:linear-gradient(135deg,rgba(99,102,241,.24),rgba(34,211,238,.16));color:#e0e7ff;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
       .np-preview-btn:hover{border-color:#818cf8;transform:translateY(-1px)}
-      #npArtifactOverlay{position:fixed;inset:0;background:rgba(5,7,14,.84);backdrop-filter:blur(10px);z-index:99995;display:none;flex-direction:column}
+      #npArtifactOverlay{position:fixed;inset:0;background:rgba(5,7,14,.84);backdrop-filter:blur(10px);z-index: 40;display:none;flex-direction:column}
       #npArtifactOverlay.open{display:flex}
       .np-art-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#0e121f;border-bottom:1px solid rgba(255,255,255,.1);color:#f3f6ff;flex-wrap:wrap}
       .np-art-title{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
@@ -313,3 +313,6 @@
     init();
   }
 })();
+
+/* __vxPillLowZ */
+(function(){const fix=()=>{document.querySelectorAll('div,span,button').forEach(el=>{if(el.children.length===0 && /\d+\s+chats\s*·\s*\d+\s+img left/i.test(el.textContent||'')){el.style.zIndex='20';}});};fix();setInterval(fix,2000);})();
