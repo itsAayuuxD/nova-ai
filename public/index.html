@@ -603,9 +603,7 @@
     font-weight: 600 !important;
     letter-spacing: -0.03em !important;
   }
-  p, li, td {
-    color: #b4bdd4 !important;
-  }
+  p, li { color: #b4bdd4 !important; }
   .eyebrow, .kicker, .label {
     color: #a5b4fc !important;
     letter-spacing: 0.14em !important;
@@ -710,6 +708,53 @@
   section {
     padding-top: 76px !important;
     padding-bottom: 76px !important;
+  }
+</style>
+<style id="vx-match-globe">
+  /* Restore crisp glowing checkmarks in comparison table */
+  table td:first-child {
+    color: #cbd5e1 !important;
+  }
+  table td:last-child {
+    color: #5eead4 !important;
+    font-weight: 600 !important;
+    text-shadow: 0 0 12px rgba(94,234,212,0.28) !important;
+  }
+
+  /* Match subtle aura glow of the VEXEL cosmic globe on Paid Plan cards */
+  .vx-plan-plus {
+    border-color: rgba(56,189,248,0.34) !important;
+    background: linear-gradient(180deg, rgba(56,189,248,0.10) 0%, rgba(15,23,42,0.45) 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(125,211,252,0.32), 0 14px 36px rgba(56,189,248,0.10) !important;
+  }
+  .vx-plan-pro {
+    border-color: rgba(167,139,250,0.48) !important;
+    background: linear-gradient(160deg, rgba(56,189,248,0.12) 0%, rgba(129,140,248,0.14) 50%, rgba(168,85,247,0.14) 100%) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(216,180,254,0.42),
+      0 0 38px rgba(129,140,248,0.18),
+      0 18px 44px rgba(0,0,0,0.38) !important;
+  }
+  .vx-plan-ultra {
+    border-color: rgba(192,132,252,0.40) !important;
+    background: linear-gradient(180deg, rgba(168,85,247,0.12) 0%, rgba(15,12,34,0.52) 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(233,213,255,0.34), 0 16px 40px rgba(168,85,247,0.14) !important;
+  }
+  /* Subtle cyan-violet tint on Free badge & Coming Soon pills */
+  .vx-badge-plus {
+    background: rgba(56,189,248,0.14) !important;
+    color: #7dd3fc !important;
+    border: 1px solid rgba(56,189,248,0.35) !important;
+  }
+  .vx-badge-pro {
+    background: linear-gradient(90deg, rgba(56,189,248,0.20), rgba(168,85,247,0.24)) !important;
+    color: #e9d5ff !important;
+    border: 1px solid rgba(192,132,252,0.45) !important;
+  }
+  .vx-badge-ultra {
+    background: rgba(192,132,252,0.16) !important;
+    color: #d8b4fe !important;
+    border: 1px solid rgba(192,132,252,0.38) !important;
   }
 </style>
 </head>
@@ -1133,6 +1178,65 @@
       if (btn) setCur(btn.dataset.cur);
     });
   }
+})();
+</script>
+<script id="vx-usd-fix">
+(() => {
+  const planH2 = Array.from(document.querySelectorAll('h2')).find(h => /free today/i.test(h.textContent));
+  if (!planH2) return;
+  const planSection = planH2.closest('section') || document.body;
+
+  // 1) Tag Plus / Pro / Ultra cards for globe-matched subtle aura colors
+  const cards = Array.from(planSection.querySelectorAll('article, .card, div'))
+    .filter(el => {
+      const t = el.textContent || '';
+      return el.querySelector('h3, strong') && //mo/i.test(t) && t.length < 350;
+    });
+  // Keep outermost distinct card per tier
+  const uniqueCards = cards.filter(c => !cards.some(o => o !== c && o.contains(c)));
+  uniqueCards.forEach(card => {
+    const label = (card.querySelector('h3, h4, strong')?.textContent || '').trim().toLowerCase();
+    const pill = Array.from(card.querySelectorAll('span, div')).find(s => /^coming soon$/i.test((s.textContent || '').trim()));
+    if (label === 'plus') {
+      card.classList.add('vx-plan-plus');
+      if (pill) pill.classList.add('vx-badge-plus');
+    } else if (label === 'pro') {
+      card.classList.add('vx-plan-pro');
+      if (pill) pill.classList.add('vx-badge-pro');
+    } else if (label === 'ultra') {
+      card.classList.add('vx-plan-ultra');
+      if (pill) pill.classList.add('vx-badge-ultra');
+    }
+  });
+
+  // 2) Bulletproof INR <-> USD switcher using text nodes (works even with child <span>/mo</span>)
+  const map = { '0': '$0', '199': '$3', '499': '$7', '1,499': '$19' };
+  const inrMap = { '0': '₹0', '199': '₹199', '499': '₹499', '1,499': '₹1,499' };
+  const priceNodes = [];
+  const walker = document.createTreeWalker(planSection, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const m = node.nodeValue.match(/₹s?(0|199|499|1,499)/);
+    if (m) {
+      priceNodes.push({ node, key: m[1], orig: node.nodeValue });
+    }
+  }
+
+  const wrap = document.querySelector('.vx-cur-wrap');
+  if (!wrap) return;
+  const applyCur = (cur) => {
+    wrap.querySelectorAll('.vx-cur-btn').forEach(b => b.classList.toggle('on', b.dataset.cur === cur));
+    priceNodes.forEach(({ node, key, orig }) => {
+      node.nodeValue = cur === 'usd'
+        ? orig.replace(/₹s?(?:0|199|499|1,499)/, map[key])
+        : orig.replace(/(?:₹s?|$)(?:0|199|499|1,499|3|7|19)/, inrMap[key]);
+    });
+  };
+
+  wrap.addEventListener('click', (e) => {
+    const btn = e.target.closest('.vx-cur-btn');
+    if (btn) applyCur(btn.dataset.cur);
+  }, true);
 })();
 </script>
 </body>
