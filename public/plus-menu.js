@@ -5,7 +5,7 @@
   const BASE_KEY = 'nova_persona_base_sys_v1';
 
   const MODES = [
-    { id: 'normal', icon: '✨', label: 'Normal', desc: 'Balanced default NOVA', prompt: '' },
+    { id: 'normal', icon: '✨', label: 'Normal', desc: 'Balanced default Vexel', prompt: '' },
     { id: 'study', icon: '📚', label: 'Study Tutor', desc: 'Simple step-by-step teaching', prompt: 'You are a patient, crystal-clear study tutor. Break concepts into simple steps, use everyday examples, and keep answers easy to revise.' },
     { id: 'coder', icon: '💻', label: 'Coder', desc: 'Clean, copy-ready code', prompt: 'You are a senior software engineer. Give clean, bug-free, copy-paste-ready code with concise explanations.' },
     { id: 'hinglish', icon: '🇮🇳', label: 'Hinglish', desc: 'Casual Indian friend vibe', prompt: 'Reply in natural, friendly Hinglish (mix of casual Hindi and English in Roman script, like texting an Indian friend).' },
@@ -59,7 +59,7 @@
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
     fileInput.hidden = true;
-    fileInput.accept = '.txt,.md,.js,.mjs,.ts,.py,.json,.csv,.html,.css,.xml,.yaml,.yml,.log,.c,.cpp,.java';
+    fileInput.removeAttribute('accept'); // Open full Android file manager
     document.body.appendChild(fileInput);
 
     fileInput.addEventListener('change', (e) => {
@@ -104,9 +104,9 @@
         <div class="nova-pm-handle"></div>
         <div class="nova-pm-sec">Attach &amp; Create</div>
         <div class="nova-pm-grid">
-          <button type="button" class="nova-pm-tile" data-act="camera"><span>📷</span><b>Camera</b></button>
-          <button type="button" class="nova-pm-tile" data-act="photo"><span>🖼️</span><b>Photos</b></button>
-          <button type="button" class="nova-pm-tile" data-act="file"><span>📄</span><b>Files</b></button>
+          <button type="button" class="nova-pm-tile" data-act="camera"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 4px"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg><b>Camera</b></button>
+          <button type="button" class="nova-pm-tile" data-act="photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e879f9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 4px"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><b>Photos</b></button>
+          <button type="button" class="nova-pm-tile" data-act="file"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 4px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg><b>Files</b></button>
           <button type="button" class="nova-pm-tile" data-act="image"><span>🎨</span><b>Image</b></button>
         </div>
         <div class="nova-pm-sec" style="margin-top:14px;">Modes &amp; Personas</div>
