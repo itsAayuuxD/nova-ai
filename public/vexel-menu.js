@@ -203,6 +203,14 @@
         position: relative !important;
         z-index: 2 !important;
       }
+      
+      /* Keep sidebar above floating quota pill & unclip recent chat row */
+      #sidebar, .sidebar { z-index: 9000 !important; }
+      #historyList, .history-list, #recentChats { padding-top: 8px !important; }
+      #vx-quota-pill, .vx-quota-pill, #quotaPill, [id*="quota"][style*="fixed"], [class*="quota"][style*="fixed"] {
+        z-index: 50 !important;
+      }
+
       #sidebar .quota-pill, #sidebar [class*="quota-pill"] {
         display: none !important;
       }
