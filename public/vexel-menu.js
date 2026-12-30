@@ -260,49 +260,70 @@
 
 })();
 
-  /* __vxVoiceChime v3 - Warm filtered open & close chimes */
+  /* __vxVoiceChime v4 - Pre-unlocked AudioContext + reliable greeting pill */
   window.__vxVoiceChime = true;
   let __vxAudioCtx = null;
   let __vxLastChime = 0;
 
-  function playToneSet(notes) {
+  function ensureAudio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!__vxAudioCtx || __vxAudioCtx.state === 'closed') __vxAudioCtx = new AC();
+    if (__vxAudioCtx.state === 'suspended') __vxAudioCtx.resume().catch(() => {});
+    return __vxAudioCtx;
+  }
+
+  // Unlock speaker hardware on the very first touch anywhere in the app
+  document.addEventListener('pointerdown', () => { try { ensureAudio(); } catch {} }, { once: true, capture: true });
+
+  function showVoiceToast(text) {
+    const old = document.getElementById('vx-v-toast');
+    if (old) old.remove();
+    const t = document.createElement('div');
+    t.id = 'vx-v-toast';
+    t.textContent = text;
+    t.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:99999;padding:7px 16px;border-radius:99px;background:rgba(20,14,42,.95);border:1px solid rgba(167,139,250,.48);color:#f5f3ff;font-size:12.5px;font-weight:600;font-family:"Plus Jakarta Sans",system-ui,sans-serif;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45);';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 1700);
+  }
+
+  async function playToneSet(notes, label) {
+    if (label) showVoiceToast(label);
     if (localStorage.getItem('vx_wake_on') === '0') return;
     const nowMs = Date.now();
-    if (nowMs - __vxLastChime < 300) return;
+    if (nowMs - __vxLastChime < 280) return;
     __vxLastChime = nowMs;
     try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!__vxAudioCtx || __vxAudioCtx.state === 'closed') __vxAudioCtx = new AC();
-      if (__vxAudioCtx.state === 'suspended') __vxAudioCtx.resume();
-      const ctx = __vxAudioCtx;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') await ctx.resume();
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(1400, ctx.currentTime);
       filter.connect(ctx.destination);
-      const now = ctx.currentTime;
+      const start = ctx.currentTime + 0.04;
       notes.forEach(([freq, d, dur, vol]) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + d);
-        gain.gain.setValueAtTime(0.0001, now + d);
-        gain.gain.linearRampToValueAtTime(vol, now + d + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + d + dur);
+        osc.frequency.setValueAtTime(freq, start + d);
+        gain.gain.setValueAtTime(0.0001, start + d);
+        gain.gain.linearRampToValueAtTime(vol, start + d + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + d + dur);
         osc.connect(gain);
         gain.connect(filter);
-        osc.start(now + d);
-        osc.stop(now + d + dur + 0.03);
+        osc.start(start + d);
+        osc.stop(start + d + dur + 0.03);
       });
     } catch {}
   }
 
-  function playOpenChime() { playToneSet([[392.0, 0, 0.22, 0.2], [587.33, 0.085, 0.34, 0.18]]); }
-  function playCloseChime() { playToneSet([[523.25, 0, 0.2, 0.16], [349.23, 0.085, 0.3, 0.15]]); }
+  function playOpenChime() { playToneSet([[392.0, 0, 0.22, 0.22], [587.33, 0.085, 0.34, 0.2]], "Hey, I'm listening"); }
+  function playCloseChime() { playToneSet([[523.25, 0, 0.2, 0.18], [349.23, 0.085, 0.3, 0.16]], 'Voice closed'); }
   window.vxPlayVoiceChime = playOpenChime;
   window.vxPlayCloseChime = playCloseChime;
 
-  function handleVoiceTap(e) {
+  document.addEventListener('pointerdown', (e) => {
     const btn = e.target.closest('button, a, [role="button"], [role="menuitem"]');
     if (!btn || btn.closest('#vx-s-ov') || btn.closest('#vx-m-bd') || btn.closest('#vx-lab-ov')) return;
     const meta = ((btn.getAttribute('aria-label') || '') + ' ' + (btn.title || '') + ' ' + (btn.id || '') + ' ' + (btn.className || '') + ' ' + (btn.textContent || '')).toLowerCase();
@@ -312,5 +333,4 @@
     } else if (/live voice|voice|mic|speak|orb/.test(meta)) {
       playOpenChime();
     }
-  }
-  document.addEventListener('pointerdown', handleVoiceTap, true);
+  }, true);
