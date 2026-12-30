@@ -556,6 +556,114 @@
     box-shadow: 0 2px 12px rgba(99,102,241,0.4);
   }
 </style>
+<style id="vx-aura-theme">
+  :root {
+    --bg: #030305 !important;
+    --card: rgba(255,255,255,0.025) !important;
+    --line: rgba(255,255,255,0.085) !important;
+    --text: #f4f4f6 !important;
+    --muted: #8b8b96 !important;
+  }
+
+  html, body {
+    background: #030305 !important;
+    color: #f4f4f6 !important;
+    -webkit-font-smoothing: antialiased !important;
+    text-rendering: optimizeLegibility !important;
+  }
+
+  /* Quiet matte sticky header */
+  header, nav {
+    background: rgba(3,3,5,0.78) !important;
+    backdrop-filter: blur(18px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.07) !important;
+  }
+
+  /* Primary CTA: Crisp Apple/Vercel pure white button */
+  .btn-primary,
+  a.btn-primary,
+  button.btn-primary {
+    background: #ffffff !important;
+    color: #050507 !important;
+    border: 1px solid #ffffff !important;
+    box-shadow: 0 8px 30px rgba(255,255,255,0.12) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+  }
+  .btn-primary:hover {
+    background: #e4e4e7 !important;
+    box-shadow: 0 10px 34px rgba(255,255,255,0.18) !important;
+  }
+
+  /* Secondary ghost buttons: quiet matte hairline */
+  .btn-ghost,
+  a.btn-ghost,
+  button.btn-ghost,
+  #installBtn {
+    background: rgba(255,255,255,0.03) !important;
+    color: #e4e4e7 !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    box-shadow: none !important;
+  }
+
+  /* Refined luxury display typography */
+  h1 {
+    font-weight: 600 !important;
+    letter-spacing: -0.045em !important;
+    line-height: 1.04 !important;
+    color: #fafafa !important;
+  }
+  h2 {
+    font-weight: 600 !important;
+    letter-spacing: -0.035em !important;
+    color: #f4f4f6 !important;
+  }
+
+  /* Subtle monochrome section eyebrow instead of loud purple */
+  .eyebrow, .kicker, .label {
+    color: #a1a1aa !important;
+    letter-spacing: 0.14em !important;
+    font-size: 11px !important;
+  }
+
+  /* Matte luxury cards with ultra-thin hairline borders */
+  section .card,
+  section article,
+  .step,
+  details,
+  .trust,
+  table {
+    background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.012)) !important;
+    border-color: rgba(255,255,255,0.08) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06) !important;
+  }
+
+  /* Tone down neon purple borders on Plans cards to clean obsidian */
+  .vx-cur-btn.on {
+    background: #ffffff !important;
+    color: #050507 !important;
+    box-shadow: none !important;
+  }
+
+  /* Scroll bar: razor-thin silver hairline instead of rainbow neon */
+  #vxScrollBar {
+    background: linear-gradient(90deg, rgba(255,255,255,0.45), #ffffff) !important;
+    box-shadow: 0 0 8px rgba(255,255,255,0.35) !important;
+    height: 1.5px !important;
+  }
+
+  /* Generous breathing room between sections */
+  section {
+    padding-top: 72px !important;
+    padding-bottom: 72px !important;
+  }
+
+  /* Keep hero calm so the cosmic globe holds ALL the aura */
+  .orb-frame .orb img {
+    filter: contrast(1.06) saturate(1.08) drop-shadow(0 0 42px rgba(129,140,248,0.28)) !important;
+  }
+</style>
 </head>
 <body>
   <header>
