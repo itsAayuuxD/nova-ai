@@ -5,289 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vexel — Your AI, designed for the way you think</title>
   <meta name="description" content="Chat, create, code, and talk with Vexel — a fast, free AI assistant built by Aayuxd." />
-  <link rel="icon" type="image/png" sizes="192x192" href="/aether-192.png?v=2" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #07060f;
-      --surface: rgba(18, 14, 34, 0.78);
-      --surface-solid: #110d22;
-      --border: rgba(167, 139, 250, 0.16);
-      --border-hi: rgba(196, 181, 253, 0.36);
-      --text: #f5f3ff;
-      --muted: rgba(216, 210, 240, 0.7);
-      --violet: #8b5cf6;
-      --cyan: #38bdf8;
-      --green: #34d399;
-      --radius: 18px;
-      --max: 1120px;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(ellipse 65% 45% at 78% 8%, rgba(124, 58, 237, 0.22), transparent 62%),
-        radial-gradient(ellipse 50% 40% at 15% 22%, rgba(56, 189, 248, 0.12), transparent 60%),
-        var(--bg);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-    a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; }
-    .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 20px; }
-
-    /* Nav */
-    header.nav {
-      position: sticky; top: 0; z-index: 100;
-      background: #07060f;
-      border-bottom: 1px solid rgba(167, 139, 250, 0.12);
-    }
-    .nav-in {
-      display: flex; align-items: center; justify-content: space-between;
-      height: 66px; gap: 16px;
-    }
-    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
-    .brand img { width: 30px; height: 30px; border-radius: 9px; }
-    .nav-links { display: flex; align-items: center; gap: 26px; font-size: 14px; font-weight: 500; color: var(--muted); }
-    .nav-links a:hover, .nav-links a:focus-visible { color: var(--text); }
-    .nav-right { display: flex; align-items: center; gap: 10px; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 18px; border-radius: 99px; font-size: 14px; font-weight: 600;
-      border: 1px solid transparent; cursor: pointer; transition: transform .15s, border-color .15s, background .15s;
-    }
-    .btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-    .btn-primary {
-      background: linear-gradient(95deg, #6366f1, #8b5cf6 55%, #38bdf8);
-      color: #fff; box-shadow: 0 8px 26px rgba(99, 102, 241, 0.34);
-    }
-    .btn-primary:hover { transform: translateY(-1px); }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.04); border-color: var(--border-hi); color: var(--text);
-    }
-    .btn-ghost:hover { background: rgba(139, 92, 246, 0.12); }
-    .menu-btn {
-      display: none; width: 40px; height: 40px; border-radius: 10px;
-      border: 1px solid var(--border); background: rgba(255,255,255,.04); color: var(--text);
-      font-size: 20px; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .mobile-menu { display: none; padding: 8px 20px 18px; border-top: 1px solid var(--border); background: #0a0816; }
-    .mobile-menu.open { display: flex; flex-direction: column; gap: 12px; }
-    .mobile-menu a { font-size: 15px; font-weight: 500; color: var(--muted); padding: 4px 0; }
-
-    /* Hero */
-    .hero { padding: 54px 0 38px; }
-    .hero-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; align-items: center; gap: 40px; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 13px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
-      color: #ddd6fe; background: rgba(139, 92, 246, 0.12); border: 1px solid var(--border-hi);
-      margin-bottom: 18px;
-    }
-    .badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
-    h1 {
-      margin: 0 0 16px; font-size: clamp(34px, 5.4vw, 56px);
-      font-weight: 800; line-height: 1.07; letter-spacing: -0.03em;
-    }
-    h1 span {
-      background: linear-gradient(95deg, #c4b5fd, #38bdf8);
-      -webkit-background-clip: text; color: transparent;
-    }
-    .hero p { margin: 0 0 26px; font-size: 17px; color: var(--muted); max-width: 520px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
-
-    /* Orb Scene */
-    .orb-stage {
-      position: relative; aspect-ratio: 1 / 1; max-width: 390px; width: 100%; margin: 0 auto;
-      display: grid; place-items: center;
-      border-radius: 28px;
-      background: radial-gradient(circle at 50% 50%, rgba(124, 58, 237, 0.2), rgba(11, 8, 24, 0.65) 68%);
-      border: 1px solid var(--border);
-    }
-    .orb-ring {
-      position: absolute; border-radius: 50%; border: 1px solid rgba(196, 181, 253, 0.24);
-      animation: spin 18s linear infinite;
-    }
-    .orb-ring.r1 { width: 74%; height: 74%; border-top-color: rgba(56, 189, 248, 0.72); }
-    .orb-ring.r2 { width: 86%; height: 42%; transform: rotate(-18deg); border-right-color: rgba(167, 139, 250, 0.78); animation-duration: 24s; animation-direction: reverse; }
-    .orb-core {
-      position: relative; width: 48%; height: 48%; border-radius: 50%;
-      background:
-        radial-gradient(circle at 32% 28%, rgba(255,255,255,0.85), rgba(167,139,250,0.45) 26%, rgba(76,29,149,0.92) 62%, #0c061d 100%);
-      box-shadow: 0 0 60px rgba(139, 92, 246, 0.48), 0 0 28px rgba(56, 189, 248, 0.28), inset 0 0 24px rgba(56, 189, 248, 0.35);
-      display: grid; place-items: center;
-    }
-    .orb-core img { width: 52%; height: 52%; border-radius: 16px; opacity: 0.94; }
-    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-    /* Trust Row */
-    .trust {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
-      padding: 20px; margin: 14px 0 64px;
-      background: rgba(17, 13, 34, 0.65); border: 1px solid var(--border); border-radius: 16px;
-      text-align: center; font-size: 13.5px; font-weight: 600; color: #ddd6fe;
-    }
-
-    /* Sections */
-    section.block { padding: 48px 0; }
-    .sec-head { max-width: 620px; margin: 0 auto 30px; text-align: center; }
-    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan); margin-bottom: 8px; }
-    h2 { margin: 0 0 10px; font-size: clamp(26px, 3.8vw, 38px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
-    .sec-head p { margin: 0; color: var(--muted); font-size: 15.5px; }
-
-    /* Bento Features */
-    .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 22px; transition: transform .16s, border-color .16s;
-    }
-    .card:hover { transform: translateY(-2px); border-color: var(--border-hi); }
-    .ic {
-      width: 40px; height: 40px; border-radius: 12px; margin-bottom: 14px;
-      background: rgba(139, 92, 246, 0.14); border: 1px solid rgba(167, 139, 250, 0.28);
-      display: grid; place-items: center; color: #c4b5fd;
-    }
-    .card h3 { margin: 0 0 6px; font-size: 16.5px; font-weight: 700; }
-    .card p { margin: 0; font-size: 14px; color: var(--muted); }
-
-    /* Product Preview */
-    .preview {
-      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px;
-      background: linear-gradient(160deg, rgba(22, 16, 44, 0.9), rgba(10, 8, 22, 0.95));
-      border: 1px solid var(--border-hi); border-radius: 22px; padding: 20px;
-    }
-    .pv-chat, .pv-code {
-      background: rgba(7, 6, 15, 0.78); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
-    }
-    .pv-label { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; }
-    .bubble { padding: 11px 14px; border-radius: 14px; font-size: 13.5px; margin-bottom: 10px; line-height: 1.5; }
-    .b-user { background: rgba(139, 92, 246, 0.22); border: 1px solid rgba(167, 139, 250, 0.32); margin-left: 14%; }
-    .b-ai { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); margin-right: 6%; color: #e9d5ff; }
-    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
-    .chip { font-size: 12px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--border); color: #ddd6fe; background: rgba(255,255,255,.03); }
-    pre.code-box {
-      margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.65;
-      color: #c4b5fd; overflow-x: auto;
-    }
-    .voice-bar {
-      margin-top: 14px; padding: 10px 12px; border-radius: 12px;
-      border: 1px solid rgba(56, 189, 248, 0.28); background: rgba(56, 189, 248, 0.07);
-      display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: #bae6fd;
-    }
-
-    /* Steps */
-    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .step-num {
-      display: inline-flex; width: 32px; height: 32px; border-radius: 50%;
-      align-items: center; justify-content: center; font-weight: 800; font-size: 13px;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6); margin-bottom: 12px;
-    }
-
-    /* Table */
-    .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
-    th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid rgba(167, 139, 250, 0.1); }
-    th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-    tr:last-child td { border-bottom: none; }
-    .ok { color: var(--green); font-weight: 700; }
-
-    /* FAQ */
-    .faq { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-    details {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 4px 18px;
-    }
-    summary {
-      list-style: none; cursor: pointer; padding: 14px 0; font-weight: 600; font-size: 15px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    summary::-webkit-details-marker { display: none; }
-    summary::after { content: '+'; color: #c4b5fd; font-size: 20px; font-weight: 500; }
-    details[open] summary::after { content: '−'; }
-    details p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
-
-    /* Footer */
-    footer {
-      margin-top: 48px; border-top: 1px solid var(--border); padding: 28px 0 36px;
-      font-size: 13.5px; color: var(--muted);
-    }
-    .foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
-    .foot-links { display: flex; flex-wrap: wrap; gap: 20px; }
-    .foot-links a:hover { color: var(--text); }
-
-    @media (max-width: 860px) {
-      .nav-links, .nav-right .btn-primary { display: none; }
-      .menu-btn { display: inline-flex; }
-      .hero-grid, .preview { grid-template-columns: 1fr; }
-      .hero { padding-top: 34px; }
-      .orb-stage { max-width: 300px; }
-      .bento, .steps { grid-template-columns: 1fr; }
-      .trust { grid-template-columns: repeat(2, 1fr); margin-bottom: 42px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .orb-ring { animation: none; }
-      html { scroll-behavior: auto; }
-    }
-  
-    /* Enhanced cosmic depth & interactivity */
-    body {
-      background:
-        radial-gradient(rgba(167, 139, 250, 0.14) 1px, transparent 1px),
-        radial-gradient(ellipse 70% 48% at 80% 6%, rgba(124, 58, 237, 0.28), transparent 62%),
-        radial-gradient(ellipse 55% 42% at 10% 18%, rgba(56, 189, 248, 0.16), transparent 60%),
-        radial-gradient(ellipse 60% 45% at 50% 82%, rgba(192, 38, 211, 0.14), transparent 65%),
-        #07060f;
-      background-size: 26px 26px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
-    }
-    .orb-stage {
-      background: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.26), rgba(14, 10, 30, 0.72) 68%);
-      box-shadow: 0 24px 70px rgba(76, 29, 149, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    }
-    .orb-pill {
-      position: absolute; z-index: 4; padding: 6px 12px; border-radius: 99px;
-      font-size: 12px; font-weight: 600; color: #f5f3ff;
-      background: rgba(15, 11, 32, 0.92); border: 1px solid rgba(196, 181, 253, 0.36);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
-    }
-    .op-1 { top: 14%; left: 6%; }
-    .op-2 { top: 20%; right: 6%; border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
-    .op-3 { bottom: 13%; left: 50%; transform: translateX(-50%); border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0; }
-    .card {
-      background: linear-gradient(165deg, rgba(24, 18, 46, 0.88), rgba(12, 9, 26, 0.92));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 28px rgba(0, 0, 0, 0.28);
-    }
-    .card:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 36px rgba(109, 40, 217, 0.24); }
-    .bento .card:nth-child(2) .ic { background: rgba(99,102,241,.18); border-color: rgba(129,140,248,.38); color: #a5b4fc; }
-    .bento .card:nth-child(3) .ic { background: rgba(217,70,239,.16); border-color: rgba(240,171,252,.36); color: #f0abfc; }
-    .bento .card:nth-child(4) .ic { background: rgba(56,189,248,.16); border-color: rgba(125,211,252,.38); color: #7dd3fc; }
-    .bento .card:nth-child(5) .ic { background: rgba(16,185,129,.15); border-color: rgba(110,231,183,.34); color: #6ee7b7; }
-    .bento .card:nth-child(6) .ic { background: rgba(245,158,11,.15); border-color: rgba(252,211,77,.35); color: #fcd34d; }
-    .pv-tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; }
-    .pv-tab {
-      padding: 8px 18px; border-radius: 99px; font-size: 13px; font-weight: 600;
-      color: var(--muted); background: rgba(255,255,255,.04); border: 1px solid var(--border);
-      cursor: pointer; transition: all .15s;
-    }
-    .pv-tab.on {
-      color: #fff; background: linear-gradient(95deg, #6366f1, #8b5cf6);
-      border-color: rgba(216,180,254,.65); box-shadow: 0 4px 18px rgba(124,58,237,.4);
-    }
-    .cta-band {
-      margin: 26px 0 8px; padding: 38px 24px; text-align: center; border-radius: 24px;
-      background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.36), rgba(16, 12, 34, 0.94) 72%);
-      border: 1px solid rgba(196, 181, 253, 0.38);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 18px 48px rgba(76, 29, 149, 0.28);
-    }
-    .cta-band h2 { margin-bottom: 8px; }
-    .cta-band p { margin: 0 auto 22px; max-width: 480px; color: var(--muted); font-size: 15px; }
-
-  </style>
   <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/aether-192.png?v=2" />
   <link rel="shortcut icon" href="/favicon.ico" />
   <meta property="og:site_name" content="Vexel" />
   <meta property="og:title" content="Vexel — Your AI, designed for the way you think" />
@@ -297,26 +16,267 @@
   <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"WebSite","name":"Vexel","alternateName":"Vexel by Aayuxd","url":"https://nova-ai-6c4s.onrender.com/"}
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050508;
+      --card: #0c0c12;
+      --card-2: #101019;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-hi: rgba(167, 139, 250, 0.34);
+      --fg: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #8b5cf6;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --max: 1120px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--fg);
+      background:
+        radial-gradient(ellipse 75% 42% at 50% -6%, rgba(124, 58, 237, 0.24), transparent 64%),
+        radial-gradient(ellipse 40% 34% at 86% 14%, rgba(56, 189, 248, 0.1), transparent 62%),
+        var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+
+    /* Solid sticky navbar */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: #050508;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 17px; letter-spacing: -0.025em; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6 60%, #38bdf8);
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.42);
+    }
+    .links { display: flex; gap: 28px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+    .links a:hover { color: var(--fg); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 99px; font-size: 13.5px; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; transition: transform .15s, background .15s, border-color .15s;
+    }
+    .btn-white { background: #fff; color: #09090b; }
+    .btn-white:hover { transform: translateY(-1px); background: #e4e4e7; }
+    .btn-primary {
+      background: linear-gradient(95deg, #6366f1, #8b5cf6 58%, #38bdf8);
+      color: #fff; box-shadow: 0 8px 30px rgba(124, 58, 237, 0.35);
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-ghost { background: rgba(255,255,255,.04); border-color: var(--line); color: var(--fg); }
+    .btn-ghost:hover { border-color: var(--line-hi); background: rgba(139,92,246,.08); }
+    .burger { display: none; width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font-size: 18px; cursor: pointer; }
+    .drawer { display: none; flex-direction: column; gap: 12px; padding: 12px 22px 18px; border-top: 1px solid var(--line); background: #050508; }
+    .drawer.open { display: flex; }
+    .drawer a { font-size: 15px; color: var(--muted); }
+
+    /* Hero */
+    .hero { padding: 64px 0 40px; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; align-items: center; gap: 48px; }
+    .eyebrow-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px;
+      font-size: 12px; font-weight: 600; color: #e4e4e7; background: var(--card); border: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    h1 {
+      margin: 0 0 18px; font-size: clamp(36px, 5.6vw, 60px);
+      font-weight: 800; line-height: 1.04; letter-spacing: -0.04em;
+    }
+    h1 span {
+      background: linear-gradient(95deg, #c4b5fd 10%, #7dd3fc 90%);
+      -webkit-background-clip: text; color: transparent;
+    }
+    .lead { margin: 0 0 28px; font-size: 16.5px; color: var(--muted); max-width: 500px; line-height: 1.65; }
+    .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* Specular glass orb */
+    .orb-frame {
+      position: relative; aspect-ratio: 1 / 1; max-width: 390px; width: 100%; margin: 0 auto;
+      border-radius: 30px; display: grid; place-items: center;
+      background:
+        radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, rgba(124,58,237,0.22), #0a0a11 70%);
+      background-size: 20px 20px, 100% 100%;
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.09), 0 30px 70px rgba(0,0,0,0.55);
+    }
+    .ring {
+      position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,0.09);
+      animation: orbit 22s linear infinite;
+    }
+    .ring-a { width: 76%; height: 76%; border-top-color: rgba(125,211,252,0.7); }
+    .ring-b { width: 88%; height: 40%; border-right-color: rgba(196,181,253,0.72); animation-duration: 30s; animation-direction: reverse; }
+    .orb {
+      width: 50%; height: 50%; border-radius: 50%; position: relative; display: grid; place-items: center;
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255,255,255,0.92), rgba(196,181,253,0.38) 24%, rgba(76,29,149,0.92) 60%, #090612 100%);
+      box-shadow: 0 0 64px rgba(139,92,246,0.42), 0 0 28px rgba(56,189,248,0.25), inset 0 -16px 32px rgba(0,0,0,0.6), inset 0 0 22px rgba(125,211,252,0.3);
+    }
+    .orb-tag {
+      position: absolute; z-index: 3; padding: 5px 11px; border-radius: 99px;
+      font-size: 11.5px; font-weight: 600; background: #0d0d16; border: 1px solid var(--line);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    }
+    .t1 { top: 12%; left: 7%; color: #e4e4e7; }
+    .t2 { bottom: 13%; right: 7%; color: #bae6fd; border-color: rgba(56,189,248,0.35); }
+    @keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* Trust strip */
+    .trust {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      margin: 42px 0 18px; padding: 16px 18px; border-radius: 14px;
+      border: 1px solid var(--line); background: var(--card);
+      text-align: center; font-size: 13px; font-weight: 500; color: #d4d4d8;
+    }
+    .trust b { color: var(--green); font-weight: 700; margin-right: 4px; }
+
+    /* Sections */
+    section.sec { padding: 62px 0; }
+    .sec-head { max-width: 580px; margin-bottom: 34px; }
+    .sec-head.center { margin: 0 auto 34px; text-align: center; }
+    .kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #a78bfa; margin-bottom: 8px; }
+    h2 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+    .sec-head p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+    /* Interactive App Window */
+    .window {
+      border: 1px solid var(--line); border-radius: 20px; background: var(--card);
+      overflow: hidden; box-shadow: 0 28px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07);
+    }
+    .win-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px; border-bottom: 1px solid var(--line); background: #09090f; flex-wrap: wrap;
+    }
+    .dots { display: flex; gap: 7px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.14); }
+    .tabs { display: flex; gap: 4px; padding: 3px; border-radius: 99px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); }
+    .tab {
+      padding: 5px 14px; border: none; border-radius: 99px; font-size: 12.5px; font-weight: 600;
+      background: transparent; color: var(--muted); cursor: pointer;
+    }
+    .tab.on { background: #fff; color: #09090b; }
+    .win-body { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 16px; padding: 20px; }
+    .pane { background: #07070b; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .pane-h { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .msg { padding: 11px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.55; margin-bottom: 10px; }
+    .msg-u { background: rgba(139,92,246,0.16); border: 1px solid rgba(167,139,250,0.28); margin-left: 12%; }
+    .msg-a { background: rgba(255,255,255,0.035); border: 1px solid var(--line); margin-right: 6%; color: #e4e4e7; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip { font-size: 11.5px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+    pre.code { margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.65; color: #c4b5fd; overflow-x: auto; }
+    .copy-btn {
+      font-size: 11.5px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04); color: var(--fg); cursor: pointer;
+    }
+
+    /* Asymmetric Bento Grid */
+    .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .tile {
+      background: linear-gradient(170deg, var(--card-2), var(--card));
+      border: 1px solid var(--line); border-radius: 18px; padding: 24px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+      transition: transform .15s, border-color .15s;
+    }
+    .tile:hover { transform: translateY(-2px); border-color: var(--line-hi); }
+    .tile.wide { grid-column: span 2; }
+    .ti {
+      width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+      margin-bottom: 16px; border: 1px solid var(--line); background: rgba(139,92,246,0.12); color: #c4b5fd;
+    }
+    .tile h3 { margin: 0 0 6px; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+    .tile p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .step-n { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #a78bfa; font-weight: 600; margin-bottom: 10px; display: block; }
+
+    /* Table */
+    .tbl-box { border: 1px solid var(--line); border-radius: 18px; background: var(--card); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
+    th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); background: #09090f; }
+    tr:last-child td { border-bottom: none; }
+    .yes { color: var(--green); font-weight: 600; }
+
+    /* FAQ */
+    .faq { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0 18px; }
+    summary {
+      list-style: none; cursor: pointer; padding: 16px 0; font-weight: 600; font-size: 15px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; color: var(--muted); font-size: 20px; }
+    details[open] summary::after { content: '−'; color: var(--fg); }
+    details p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+
+    /* CTA Band */
+    .cta-box {
+      padding: 46px 26px; text-align: center; border-radius: 24px;
+      background: radial-gradient(circle at 50% 0%, rgba(139,92,246,0.32), #0c0c14 70%);
+      border: 1px solid var(--line-hi);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+    .cta-box p { color: var(--muted); max-width: 460px; margin: 0 auto 24px; font-size: 15.5px; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--line); padding: 28px 0 38px; margin-top: 40px; font-size: 13px; color: var(--muted); }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    .flinks { display: flex; flex-wrap: wrap; gap: 22px; }
+    .flinks a:hover { color: var(--fg); }
+
+    @media (max-width: 860px) {
+      .links, .nav > .btn-white { display: none; }
+      .burger { display: inline-grid; place-items: center; }
+      .hero { padding-top: 38px; }
+      .hero-grid, .win-body, .bento, .steps { grid-template-columns: 1fr; }
+      .tile.wide { grid-column: auto; }
+      .trust { grid-template-columns: repeat(2, 1fr); }
+      .orb-frame { max-width: 300px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ring { animation: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
 </head>
 <body>
-  <header class="nav">
-    <div class="wrap nav-in">
+  <header>
+    <div class="wrap nav">
       <a class="brand" href="/">
-        <img src="/aether-192.png?v=2" alt="Vexel logo" />
+        <span class="brand-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>
+        </span>
         <span>Vexel</span>
       </a>
-      <nav class="nav-links" aria-label="Primary">
+      <nav class="links" aria-label="Primary">
+        <a href="#preview">Preview</a>
         <a href="#features">Features</a>
         <a href="#how">How it works</a>
         <a href="#faq">FAQ</a>
         <a href="/privacy.html">Privacy</a>
       </nav>
-      <div class="nav-right">
-        <a class="btn btn-primary" href="/chat.html">Start Chatting</a>
-        <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
-      </div>
+      <a class="btn btn-white" href="/chat.html">Start Chatting</a>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
     </div>
-    <div class="mobile-menu" id="mobileMenu">
+    <div class="drawer" id="drawer">
+      <a href="#preview">Preview</a>
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
@@ -327,182 +287,176 @@
 
   <main>
     <section class="hero">
-      <div class="wrap hero-grid">
-        <div>
-          <div class="badge"><i></i> Built by Aayuxd</div>
-          <h1>Your AI, designed for the way <span>you think.</span></h1>
-          <p>Chat, create, code, and talk with one intelligent assistant built to help you move faster — free to start, right in your browser.</p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="/chat.html">Start Chatting →</a>
-            <a class="btn btn-ghost" href="#preview">Explore Vexel</a>
-          </div>
-        </div>
-        <div class="orb-stage" aria-hidden="true">
-          <div class="orb-ring r1"></div>
-          <div class="orb-ring r2"></div>
-          <div class="orb-core">
-            <svg viewBox="0 0 64 64" width="56%" height="56%" fill="none" style="filter:drop-shadow(0 0 18px rgba(232,121,249,.65))"><path d="M32 6l6.2 19.8L58 32l-19.8 6.2L32 58l-6.2-19.8L6 32l19.8-6.2L32 6z" fill="url(#vxStar)"/><defs><linearGradient id="vxStar" x1="10" y1="10" x2="54" y2="54"><stop offset="0%" stop-color="#f5d0fe"/><stop offset="50%" stop-color="#c084fc"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs></svg>
-          </div>
-        </div>
-      </div>
       <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow-pill"><span class="dot"></span> Built by Aayuxd</div>
+            <h1>Your AI, designed for the way <span>you think.</span></h1>
+            <p class="lead">Chat, create, code, and talk with one fast assistant built to help you move from idea to done — free to start right in your browser.</p>
+            <div class="ctas">
+              <a class="btn btn-primary" href="/chat.html">Start Chatting →</a>
+              <a class="btn btn-ghost" href="#preview">Explore Vexel</a>
+            </div>
+          </div>
+          <div class="orb-frame" aria-hidden="true">
+            <span class="orb-tag t1">✦ Chat &amp; Code</span>
+            <span class="orb-tag t2">● Voice Ready</span>
+            <div class="ring ring-a"></div>
+            <div class="ring ring-b"></div>
+            <div class="orb">
+              <svg viewBox="0 0 64 64" width="54%" height="54%" fill="none" style="filter:drop-shadow(0 0 18px rgba(240,171,252,.72))">
+                <path d="M32 6l6.2 19.8L58 32l-19.8 6.2L32 58l-6.2-19.8L6 32l19.8-6.2L32 6z" fill="url(#sg)"/>
+                <defs><linearGradient id="sg" x1="10" y1="10" x2="54" y2="54"><stop stop-color="#fff"/><stop offset=".5" stop-color="#d8b4fe"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+              </svg>
+            </div>
+          </div>
+        </div>
         <div class="trust">
-          <span>✓ Free to start</span>
-          <span>✓ Private by design</span>
-          <span>✓ Built for creators</span>
-          <span>✓ No card required</span>
+          <span><b>✓</b> Free to start</span>
+          <span><b>✓</b> Private by design</span>
+          <span><b>✓</b> Built for creators</span>
+          <span><b>✓</b> No card required</span>
         </div>
       </div>
     </section>
 
-    <section class="block" id="features">
+    <section class="sec" id="preview">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="kicker">Product preview</div>
+          <h2>One focused space for every workflow</h2>
+          <p>Switch effortlessly between chat, clean code, and natural voice.</p>
+        </div>
+        <div class="window">
+          <div class="win-top">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <div class="tabs" role="tablist">
+              <button class="tab on" data-mode="chat">Chat</button>
+              <button class="tab" data-mode="code">Code</button>
+              <button class="tab" data-mode="voice">Voice</button>
+            </div>
+            <span style="font-size:12px;color:var(--muted)">Vexel Flash Lite</span>
+          </div>
+          <div class="win-body">
+            <div class="pane">
+              <div class="pane-h"><span>Conversation</span><span style="color:var(--green)">● Ready</span></div>
+              <div class="msg msg-u" id="pvUser">Explain recursion like I'm 16 with a real-life example.</div>
+              <div class="msg msg-a" id="pvAi">It's when a function solves a big problem by calling itself on a smaller version — like opening nested boxes until you hit the smallest one (your base case).</div>
+              <div class="chips">
+                <span class="chip">Step by step</span>
+                <span class="chip">Export PDF</span>
+                <span class="chip">Try Hinglish</span>
+              </div>
+            </div>
+            <div class="pane">
+              <div class="pane-h"><span>Live snippet</span><button class="copy-btn" id="copyBtn">Copy</button></div>
+              <pre class="code" id="pvCode">function countdown(n) {
+  if (n &lt;= 0) return 'Done';
+  console.log(n);
+  return countdown(n - 1);
+}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="features">
       <div class="wrap">
         <div class="sec-head">
-          <div class="eyebrow">Capabilities</div>
-          <h2>Everything you need in one focused space</h2>
-          <p>Fast answers, practical creation tools, and a calm interface built for daily thinking.</p>
+          <div class="kicker">Features</div>
+          <h2>Built for speed, clarity, and daily use</h2>
         </div>
         <div class="bento">
-          <article class="card">
-            <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
-            <h3>Intelligent chat</h3>
-            <p>Ask questions, study step by step, summarize notes, and brainstorm in plain language or Hinglish.</p>
+          <article class="tile wide">
+            <div class="ti"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+            <h3>Intelligent chat in your style</h3>
+            <p>Ask anything, study step by step, summarize long notes, or switch naturally between English, Hinglish, and 18 languages.</p>
           </article>
-          <article class="card">
-            <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></div>
+          <article class="tile">
+            <div class="ti" style="color:#7dd3fc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></div>
             <h3>Code assistance</h3>
-            <p>Write, explain, and debug HTML, JavaScript, Python, and more with copy-ready formatting.</p>
+            <p>Write, explain, and debug HTML, JS, and Python with clean copy-ready blocks.</p>
           </article>
-          <article class="card">
-            <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg></div>
+          <article class="tile">
+            <div class="ti" style="color:#f0abfc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg></div>
             <h3>Creative generation</h3>
-            <p>Turn quick ideas into images, study packs, structured PDFs, and sharp writing drafts.</p>
+            <p>Create images, clean PDF exports, study packs, and sharper writing drafts.</p>
           </article>
-          <article class="card">
-            <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4"/></svg></div>
-            <h3>Live voice interaction</h3>
-            <p>Speak naturally and hear spoken replies when typing slows you down.</p>
+          <article class="tile">
+            <div class="ti" style="color:#6ee7b7"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4"/></svg></div>
+            <h3>Live voice mode</h3>
+            <p>Speak hands-free and hear quick spoken responses right in your browser.</p>
           </article>
-          <article class="card">
-            <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 3v6c0 5-3 8.5-7 10-4-1.5-7-5-7-10V5l7-3z"/></svg></div>
-            <h3>Private on-device memory</h3>
-            <p>Store your preferred tone, language, nickname, and offline Vault notes right in your browser.</p>
-          </article>
-          <article class="card">
-            <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
-            <h3>Fast &amp; simple workspace</h3>
-            <p>Open instantly on phone or desktop with zero clutter, smooth scrolling, and installable PWA support.</p>
+          <article class="tile">
+            <div class="ti" style="color:#fcd34d"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 3v6c0 5-3 8.5-7 10-4-1.5-7-5-7-10V5l7-3z"/></svg></div>
+            <h3>Local-first privacy</h3>
+            <p>Preferences, tone, and offline Vault notes stay saved directly on your device.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="block" id="preview">
+    <section class="sec" id="how">
       <div class="wrap">
         <div class="sec-head">
-          <div class="eyebrow">Product preview</div>
-          <h2>From question to working output in seconds</h2>
-          <p>Switch seamlessly between conversation, code, and voice inside one clean workspace.</p>
-        </div>
-        <div class="preview">
-          <div class="pv-chat">
-            <div class="pv-label"><span>Vexel Chat</span><span>Vexel Flash Lite</span></div>
-            <div class="bubble b-user">Build a quick countdown timer function in JS I can drop into my site.</div>
-            <div class="bubble b-ai">Here's a clean zero-dependency timer that updates every second and stops cleanly at zero.</div>
-            <div class="chips">
-              <span class="chip">Explain step by step</span>
-              <span class="chip">Export as PDF</span>
-              <span class="chip">Generate visual</span>
-            </div>
-          </div>
-          <div class="pv-code">
-            <div class="pv-label"><span>Code preview</span><span>JavaScript</span></div>
-            <pre class="code-box">function startTimer(sec, onTick) {
-  const id = setInterval(() =&gt; {
-    onTick(sec);
-    if (--sec &lt; 0) clearInterval(id);
-  }, 1000);
-  return () =&gt; clearInterval(id);
-}</pre>
-            <div class="voice-bar">
-              <span>● Live voice ready</span>
-              <a href="/chat.html" style="font-weight:700;color:#fff">Try it →</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="block" id="how">
-      <div class="wrap">
-        <div class="sec-head">
-          <div class="eyebrow">How it works</div>
-          <h2>Three simple steps</h2>
+          <div class="kicker">How it works</div>
+          <h2>From idea to done in three steps</h2>
         </div>
         <div class="steps">
-          <div class="card"><div class="step-num">1</div><h3>Ask anything</h3><p>Type or speak a question, attach a file or photo, and pick your preferred tone.</p></div>
-          <div class="card"><div class="step-num">2</div><h3>Create and collaborate</h3><p>Generate code, visuals, PDFs, study packs, or iterate on drafts with Vexel.</p></div>
-          <div class="card"><div class="step-num">3</div><h3>Get things done faster</h3><p>Copy clean outputs, save offline Vault notes, and pick up right where you left off.</p></div>
+          <div class="tile"><span class="step-n">01</span><h3>Ask anything</h3><p>Type or speak a prompt, attach a document or photo, and pick your tone.</p></div>
+          <div class="tile"><span class="step-n">02</span><h3>Create &amp; collaborate</h3><p>Iterate on code, visuals, PDFs, or study material without leaving the chat.</p></div>
+          <div class="tile"><span class="step-n">03</span><h3>Move faster</h3><p>Copy clean outputs, save Vault notes offline, and reopen anytime on mobile or desktop.</p></div>
         </div>
       </div>
     </section>
 
-    <section class="block">
+    <section class="sec">
       <div class="wrap">
-        <div class="sec-head">
-          <div class="eyebrow">What you get</div>
-          <h2>Designed to stay accessible</h2>
-        </div>
-        <div class="tbl-wrap">
+        <div class="tbl-box">
           <table>
-            <thead>
-              <tr><th>Capability</th><th>Vexel</th><th>Typical paid-only tools</th></tr>
-            </thead>
+            <thead><tr><th>What matters</th><th>Vexel</th><th>Typical paid-only tools</th></tr></thead>
             <tbody>
-              <tr><td>Free to start without a card</td><td class="ok">✓ Included</td><td>Often requires sign-up gate</td></tr>
-              <tr><td>Chat, coding &amp; image generation</td><td class="ok">✓ All in one</td><td>Split across separate plans</td></tr>
-              <tr><td>Voice &amp; mobile-first PWA</td><td class="ok">✓ Ready in browser</td><td>Varies by platform</td></tr>
-              <tr><td>Local-first preferences &amp; notes</td><td class="ok">✓ Stored on device</td><td>Cloud-only defaults</td></tr>
+              <tr><td>Free to start, no card required</td><td class="yes">✓ Included</td><td>Often gated upfront</td></tr>
+              <tr><td>Chat, code, images &amp; voice together</td><td class="yes">✓ All in one</td><td>Split across plans</td></tr>
+              <tr><td>Mobile-first installable PWA</td><td class="yes">✓ Works instantly</td><td>Varies by device</td></tr>
+              <tr><td>On-device preferences &amp; Vault</td><td class="yes">✓ Local-first</td><td>Cloud-only defaults</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <section class="block" id="faq">
+    <section class="sec" id="faq">
       <div class="wrap">
-        <div class="sec-head">
-          <div class="eyebrow">FAQ</div>
-          <h2>Common questions</h2>
+        <div class="sec-head center">
+          <div class="kicker">FAQ</div>
+          <h2>Quick answers</h2>
         </div>
         <div class="faq">
-          <details>
-            <summary>Is Vexel free to use?</summary>
-            <p>Yes. Vexel is free to start right in your browser with no credit card required.</p>
-          </details>
-          <details>
-            <summary>Can I install Vexel on my phone?</summary>
-            <p>Yes. Open Vexel in Chrome on Android and tap Add to Home Screen to use it like an app.</p>
-          </details>
-          <details>
-            <summary>Where are my preferences and Vault notes stored?</summary>
-            <p>Your tone, language, nickname, and offline Vault notes are stored locally on your device. See our <a href="/privacy.html" style="color:#c4b5fd;text-decoration:underline">Privacy Policy</a> for details.</p>
-          </details>
-          <details>
-            <summary>What can Vexel help with?</summary>
-            <p>Chatting, studying step by step, writing and debugging code, generating images, exporting PDFs, and quick voice conversations.</p>
-          </details>
+          <details><summary>Is Vexel really free to start?</summary><p>Yes — open Vexel directly in your browser with no credit card required.</p></details>
+          <details><summary>Can I install it like an app on Android?</summary><p>Yes. Open it in Chrome on Android and tap Add to Home Screen.</p></details>
+          <details><summary>Where are my preferences and Vault notes stored?</summary><p>Locally in your browser on your device. Read the full <a href="/privacy.html" style="color:#c4b5fd;text-decoration:underline">Privacy Policy</a>.</p></details>
+          <details><summary>Who built Vexel?</summary><p>Vexel is independently built and maintained by Aayuxd.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" style="padding-top:20px">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Ready to think faster?</h2>
+          <p>Start chatting, coding, and creating with Vexel right now — free in your browser.</p>
+          <a class="btn btn-primary" href="/chat.html" style="padding:13px 28px;font-size:15px">Start Chatting →</a>
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="wrap foot-in">
-      <div>
-        <strong style="color:#f5f3ff">Vexel</strong> — Fast AI assistant for chatting, creating, coding &amp; voice.
-      </div>
-      <div class="foot-links">
+    <div class="wrap foot">
+      <div><strong style="color:#fff">Vexel</strong> — Fast AI assistant for chat, code, creation &amp; voice.</div>
+      <div class="flinks">
         <a href="/chat.html">Start Chatting</a>
         <a href="#features">Features</a>
         <a href="#faq">FAQ</a>
@@ -513,18 +467,44 @@
   </footer>
 
   <script>
-    const btn = document.getElementById('menuBtn');
-    const menu = document.getElementById('mobileMenu');
-    if (btn && menu) {
-      btn.addEventListener('click', () => {
-        const open = menu.classList.toggle('open');
-        btn.setAttribute('aria-expanded', String(open));
-      });
-      menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
-        menu.classList.remove('open');
-        btn.setAttribute('aria-expanded', 'false');
-      }));
-    }
+    const burger = document.getElementById('burger');
+    const drawer = document.getElementById('drawer');
+    burger.onclick = () => {
+      const o = drawer.classList.toggle('open');
+      burger.setAttribute('aria-expanded', String(o));
+    };
+    drawer.querySelectorAll('a').forEach((a) => a.onclick = () => { drawer.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); });
+
+    const data = {
+      chat: {
+        u: "Explain recursion like I'm 16 with a real-life example.",
+        a: "It's when a function solves a big problem by calling itself on a smaller version — like opening nested boxes until you hit the smallest one (your base case).",
+        c: "function countdown(n) {\n  if (n <= 0) return 'Done';\n  console.log(n);\n  return countdown(n - 1);\n}"
+      },
+      code: {
+        u: "Write a clean zero-dependency JS timer.",
+        a: "Here's a minimal timer helper that ticks once per second and returns a cancel function.",
+        c: "function startTimer(sec, onTick) {\n  const id = setInterval(() => {\n    onTick(sec);\n    if (--sec < 0) clearInterval(id);\n  }, 1000);\n  return () => clearInterval(id);\n}"
+      },
+      voice: {
+        u: "“Hey Vexel, quiz me on Newton's first law.”",
+        a: "Question 1: What keeps a moving object in motion unless a net external force acts on it?",
+        c: "// Voice mode active\ninput:  'quiz me on Newton\\'s first law'\nreply:  'spoken in real time'"
+      }
+    };
+    document.querySelectorAll('.tab').forEach((t) => t.onclick = () => {
+      document.querySelectorAll('.tab').forEach((x) => x.classList.remove('on'));
+      t.classList.add('on');
+      const d = data[t.dataset.mode];
+      document.getElementById('pvUser').textContent = d.u;
+      document.getElementById('pvAi').textContent = d.a;
+      document.getElementById('pvCode').textContent = d.c;
+    });
+
+    const copyBtn = document.getElementById('copyBtn');
+    copyBtn.onclick = async () => {
+      try { await navigator.clipboard.writeText(document.getElementById('pvCode').textContent); copyBtn.textContent = 'Copied ✓'; setTimeout(() => copyBtn.textContent = 'Copy', 1500); } catch {}
+    };
   </script>
 </body>
 </html>
