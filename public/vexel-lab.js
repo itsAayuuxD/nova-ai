@@ -1,6 +1,6 @@
-/* Vexel Lab v2 - Error Memory + Quality Gate (0ms, zero background loops, 100% Free) */
+/* Vexel Lab v3 - Error Memory + Quality Gate (0ms, zero background loops, 100% Free) */
 (function () {
-  if (window.__vxLabV2) return;
+  if (window.__vxLabV3) return;
   window.__vxLabV2 = true;
 
   const KEY = 'vx_err_mem_v1';
@@ -126,6 +126,33 @@
             </div>
           `).join('')}
         `;
+      } else if (tab === 'manual') {
+        const errs = load();
+        const savedNotes = (() => { try { return JSON.parse(localStorage.getItem('vx_vault_notes') || '[]'); } catch { return []; } })();
+        body = `
+          <div class="vl-card">
+            <div style="font-weight:700;font-size:13.5px;margin-bottom:8px">Generate Project Manual (.md)</div>
+            <input class="vl-inp" id="vl-m-name" placeholder="Project name (e.g. Vexel)" value="Vexel" />
+            <input class="vl-inp" id="vl-m-desc" placeholder="One-line summary" value="Fast, free AI assistant built by Aayuxd." />
+            <textarea class="vl-ta" id="vl-m-feat" placeholder="Key features (one per line)">Chat & Hinglish support
+Code assistance
+Image generation
+Live voice mode
+Offline Vault notes</textarea>
+            <button class="vl-btn" id="vl-m-gen">Generate Manual</button>
+            <div class="vl-row" style="margin-top:8px">
+              <button class="vl-sm" id="vl-m-copy" style="flex:1">Copy .md</button>
+              <button class="vl-sm" id="vl-m-dl" style="flex:1">Download .md</button>
+            </div>
+          </div>
+          <div class="vl-card">
+            <div style="font-size:11.5px;color:#c4b5fd;font-weight:700;margin-bottom:6px">AUTO-INCLUDED FROM DEVICE</div>
+            <div style="font-size:12.5px;color:#d4d4d8">• ${errs.length} saved Error Memory fix(es)<br>• ${savedNotes.length} offline Vault note(s)</div>
+          </div>
+          <div class="vl-card" id="vl-m-out-card" style="display:none">
+            <pre id="vl-m-out" style="margin:0;white-space:pre-wrap;font-family:monospace;font-size:12px;color:#e9d5ff"></pre>
+          </div>
+        `;
       } else {
         body = `
           <div class="vl-card">
@@ -151,6 +178,7 @@
         <div class="vl-tabs">
           <button class="vl-tab ${tab === 'errors' ? 'on' : ''}" data-vt="errors">Error Memory</button>
           <button class="vl-tab ${tab === 'gate' ? 'on' : ''}" data-vt="gate">Quality Gate</button>
+          <button class="vl-tab ${tab === 'manual' ? 'on' : ''}" data-vt="manual">Manual</button>
         </div>
         <div class="vl-body">${body}</div>
       `;
@@ -176,6 +204,48 @@
         ov.querySelectorAll('[data-del]').forEach((b) => {
           b.onclick = () => { save(load().filter((x) => String(x.id) !== b.dataset.del)); render(); };
         });
+      
+      } else if (tab === 'manual') {
+        let lastMd = '';
+        const buildMd = () => {
+          const name = (ov.querySelector('#vl-m-name').value || 'Project').trim();
+          const desc = (ov.querySelector('#vl-m-desc').value || '').trim();
+          const feats = (ov.querySelector('#vl-m-feat').value || '').split('\n').map((x) => x.trim()).filter(Boolean);
+          const errs = load();
+          const notes = (() => { try { return JSON.parse(localStorage.getItem('vx_vault_notes') || '[]'); } catch { return []; } })();
+          lastMd = [
+            '# ' + name + ' — Project Manual',
+            '',
+            desc,
+            '',
+            '## Features',
+            ...feats.map((f) => '- ' + f),
+            '',
+            '## Common Fixes (from Error Memory)',
+            ...(errs.length ? errs.map((e) => '- **' + e.err + '**: ' + e.fix) : ['- No saved errors yet.']),
+            '',
+            '## Saved Notes (from Vault)',
+            ...(notes.length ? notes.map((n) => '- ' + n) : ['- No Vault notes yet.'])
+          ].join('\n');
+          return lastMd;
+        };
+        ov.querySelector('#vl-m-gen').onclick = () => {
+          const md = buildMd();
+          ov.querySelector('#vl-m-out').textContent = md;
+          ov.querySelector('#vl-m-out-card').style.display = 'block';
+        };
+        ov.querySelector('#vl-m-copy').onclick = async () => {
+          const md = lastMd || buildMd();
+          try { await navigator.clipboard.writeText(md); ov.querySelector('#vl-m-copy').textContent = 'Copied ✓'; setTimeout(() => ov.querySelector('#vl-m-copy').textContent = 'Copy .md', 1200); } catch {}
+        };
+        ov.querySelector('#vl-m-dl').onclick = () => {
+          const md = lastMd || buildMd();
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+          a.download = 'project-manual.md';
+          a.click();
+        };
+
       } else {
         ov.querySelector('#vl-run').onclick = () => {
           codeDraft = ov.querySelector('#vl-code').value;

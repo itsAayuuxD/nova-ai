@@ -155,6 +155,7 @@
           </div>
           <button class="vx-s-btn" id="vx-d-exp">Export Backup (JSON)</button>
           <button class="vx-s-btn" id="vx-d-vault">Open Offline Vault</button>
+          <button class="vx-s-btn" id="vx-d-lab">Open Vexel Lab (Error Memory • Quality Gate • Manual)</button>
           <button class="vx-s-btn" id="vx-d-share">Share on WhatsApp (+10 Chats)</button>
           <button class="vx-s-btn" id="vx-d-clear" style="color:#fca5a5;border-color:rgba(248,113,113,.35)">Reset Saved Preferences</button>
         `;
@@ -213,6 +214,8 @@
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'vexel-backup.json'; a.click();
         toast('Backup downloaded');
       };
+      const dl = ov.querySelector('#vx-d-lab');
+      if (dl) dl.onclick = () => { close(); if (window.VexelLab && window.VexelLab.open) window.VexelLab.open('errors'); };
       const dv = ov.querySelector('#vx-d-vault');
       if (dv) dv.onclick = () => { close(); if (window.VexelVault && window.VexelVault.open) window.VexelVault.open(); };
       const ds = ov.querySelector('#vx-d-share');
