@@ -444,8 +444,8 @@
     object-fit: contain !important;
     border-radius: 0 !important;
     /* Feather all 4 edges into the #050508 page background */
-    -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 49%, #000 56%, transparent 98%) !important;
-    mask-image: radial-gradient(ellipse 68% 66% at 50% 49%, #000 56%, transparent 98%) !important;
+    -webkit-mask-image: radial-gradient(ellipse 49% 46% at 50% 50%, #000 54%, rgba(0,0,0,0.45) 76%, transparent 97%) !important;
+    mask-image: radial-gradient(ellipse 49% 46% at 50% 50%, #000 54%, rgba(0,0,0,0.45) 76%, transparent 97%) !important;
     filter: drop-shadow(0 0 36px rgba(139,92,246,0.34)) !important;
   }
   /* Move badges cleanly off the artwork instead of pasting over it */
@@ -477,6 +477,83 @@
       justify-content: center !important;
       white-space: nowrap !important;
     }
+  }
+</style>
+<style id="vx-max-polish">
+  /* 2px top scroll progress line */
+  #vxScrollBar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    width: 0%;
+    z-index: 9999;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+    box-shadow: 0 0 10px rgba(129,140,248,0.6);
+    pointer-events: none;
+    transition: width 80ms linear;
+  }
+
+  /* Kill any stray top edge clipping on the globe */
+  .orb-frame {
+    overflow: hidden !important;
+  }
+  .orb-frame .orb {
+    padding: 4px 0 !important;
+  }
+
+  /* Smooth scroll reveal */
+  .vx-rev {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.55s cubic-bezier(0.22,1,0.36,1), transform 0.55s cubic-bezier(0.22,1,0.36,1);
+    will-change: opacity, transform;
+  }
+  .vx-rev.in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vx-rev { opacity: 1; transform: none; transition: none; }
+  }
+
+  /* Subtle tactile hover / tap lift on cards & buttons */
+  .btn, button.btn {
+    transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+  }
+  .btn:active, button.btn:active {
+    transform: scale(0.97) !important;
+  }
+
+  /* Currency toggle pill above Plans */
+  .vx-cur-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 18px auto 8px;
+  }
+  .vx-cur-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .vx-cur-btn {
+    border: 0;
+    background: transparent;
+    color: rgba(255,255,255,0.68);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .vx-cur-btn.on {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(99,102,241,0.4);
   }
 </style>
 </head>
@@ -816,5 +893,91 @@
     </div>
   </div>
 
+<script id="vx-max-polish-js">
+(() => {
+  // 1) Top scroll progress bar
+  const bar = document.createElement('div');
+  bar.id = 'vxScrollBar';
+  document.body.appendChild(bar);
+  const updateBar = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = max > 0 ? ((h.scrollTop / max) * 100).toFixed(1) + '%' : '0%';
+  };
+  window.addEventListener('scroll', updateBar, { passive: true });
+  updateBar();
+
+  // 2) Scroll reveal on cards, steps, faq items, table
+  const targets = document.querySelectorAll('section .card, section article, .step, details, table');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+    targets.forEach((el, i) => {
+      if (el.getBoundingClientRect().top > window.innerHeight * 0.92) {
+        el.classList.add('vx-rev');
+        el.style.transitionDelay = ((i % 4) * 55) + 'ms';
+        io.observe(el);
+      }
+    });
+  }
+
+  // 3) Single-open FAQ accordion
+  const faqs = document.querySelectorAll('details');
+  faqs.forEach((d) => {
+    d.addEventListener('toggle', () => {
+      if (!d.open) return;
+      faqs.forEach((o) => { if (o !== d) o.open = false; });
+    });
+  });
+
+  // 4) Currency toggle (₹ INR / $ USD) for Plans section
+  const planMap = [
+    { inr: '₹0',     usd: '$0'  },
+    { inr: '₹199',   usd: '$3'  },
+    { inr: '₹499',   usd: '$7'  },
+    { inr: '₹1,499', usd: '$19' }
+  ];
+  const headings = Array.from(document.querySelectorAll('h2'));
+  const planH2 = headings.find(h => /free today/i.test(h.textContent));
+  if (planH2) {
+    const wrap = document.createElement('div');
+    wrap.className = 'vx-cur-wrap';
+    wrap.innerHTML =
+      '<div class="vx-cur-pill" role="group" aria-label="Currency">' +
+      '<button type="button" class="vx-cur-btn on" data-cur="inr">₹ INR</button>' +
+      '<button type="button" class="vx-cur-btn" data-cur="usd">$ USD</button>' +
+      '</div>';
+    // Insert right after the subtitle paragraph under the Plans heading
+    const afterEl = planH2.nextElementSibling && planH2.nextElementSibling.tagName === 'P'
+      ? planH2.nextElementSibling
+      : planH2;
+    afterEl.insertAdjacentElement('afterend', wrap);
+
+    const planSection = planH2.closest('section') || document;
+    const priceEls = Array.from(planSection.querySelectorAll('*'))
+      .filter(el => el.children.length === 0 && /^₹(?:0|199|499|1,499)$/.test(el.textContent.trim()));
+
+    const setCur = (cur) => {
+      wrap.querySelectorAll('.vx-cur-btn').forEach(b => b.classList.toggle('on', b.dataset.cur === cur));
+      priceEls.forEach(el => {
+        const raw = el.dataset.vxInr || el.textContent.trim();
+        el.dataset.vxInr = raw;
+        const m = planMap.find(x => x.inr === raw);
+        if (m) el.textContent = cur === 'usd' ? m.usd : m.inr;
+      });
+    };
+    wrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('.vx-cur-btn');
+      if (btn) setCur(btn.dataset.cur);
+    });
+  }
+})();
+</script>
 </body>
 </html>
