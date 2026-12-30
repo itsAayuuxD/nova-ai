@@ -260,37 +260,47 @@
 
 })();
 
-  /* __vxVoiceChime - 0ms Gemini-style Web Audio chime on voice/mic tap */
+  /* __vxVoiceChime v2 - Instant audible Gemini-style touch chime */
   window.__vxVoiceChime = true;
+  let __vxAudioCtx = null;
+  let __vxLastChime = 0;
+
   function playVoiceChime() {
     if (localStorage.getItem('vx_wake_on') === '0') return;
+    const nowMs = Date.now();
+    if (nowMs - __vxLastChime < 350) return;
+    __vxLastChime = nowMs;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      const ctx = new AC();
+      if (!__vxAudioCtx || __vxAudioCtx.state === 'closed') __vxAudioCtx = new AC();
+      if (__vxAudioCtx.state === 'suspended') __vxAudioCtx.resume();
+      const ctx = __vxAudioCtx;
       const now = ctx.currentTime;
-      [[659.25, 0, 0.14], [987.77, 0.065, 0.22]].forEach(([freq, delay, dur]) => {
+      [[659.25, 0, 0.16, 0.28], [987.77, 0.075, 0.28, 0.24], [1318.51, 0.12, 0.24, 0.12]].forEach(([freq, d, dur, vol]) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + delay);
-        gain.gain.setValueAtTime(0.0001, now + delay);
-        gain.gain.exponentialRampToValueAtTime(0.08, now + delay + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+        osc.frequency.setValueAtTime(freq, now + d);
+        gain.gain.setValueAtTime(0.0001, now + d);
+        gain.gain.exponentialRampToValueAtTime(vol, now + d + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + d + dur);
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(now + delay);
-        osc.stop(now + delay + dur + 0.02);
+        osc.start(now + d);
+        osc.stop(now + d + dur + 0.03);
       });
-      setTimeout(() => { try { ctx.close(); } catch {} }, 500);
     } catch {}
   }
+
   window.vxPlayVoiceChime = playVoiceChime;
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button, [role="button"]');
-    if (!btn) return;
-    const label = ((btn.getAttribute('aria-label') || '') + ' ' + (btn.title || '') + ' ' + (btn.id || '') + ' ' + (btn.className || '')).toLowerCase();
-    if (/voice|mic|live/.test(label) && !btn.closest('#vx-s-ov') && !btn.closest('#vx-m-bd')) {
+  function handleVoiceTap(e) {
+    const btn = e.target.closest('button, a, [role="button"], [role="menuitem"]');
+    if (!btn || btn.closest('#vx-s-ov') || btn.closest('#vx-m-bd') || btn.closest('#vx-lab-ov')) return;
+    const meta = ((btn.getAttribute('aria-label') || '') + ' ' + (btn.title || '') + ' ' + (btn.id || '') + ' ' + (btn.className || '') + ' ' + (btn.textContent || '')).toLowerCase();
+    if (/live voice|voice|mic|speak|orb/.test(meta)) {
       playVoiceChime();
     }
-  }, true);
+  }
+  document.addEventListener('pointerdown', handleVoiceTap, true);
+  document.addEventListener('click', handleVoiceTap, true);
