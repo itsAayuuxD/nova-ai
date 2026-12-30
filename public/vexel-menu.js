@@ -259,3 +259,38 @@
   setInterval(addTopToolsPill, 2000);
 
 })();
+
+  /* __vxVoiceChime - 0ms Gemini-style Web Audio chime on voice/mic tap */
+  window.__vxVoiceChime = true;
+  function playVoiceChime() {
+    if (localStorage.getItem('vx_wake_on') === '0') return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      [[659.25, 0, 0.14], [987.77, 0.065, 0.22]].forEach(([freq, delay, dur]) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + delay);
+        gain.gain.setValueAtTime(0.0001, now + delay);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + delay);
+        osc.stop(now + delay + dur + 0.02);
+      });
+      setTimeout(() => { try { ctx.close(); } catch {} }, 500);
+    } catch {}
+  }
+  window.vxPlayVoiceChime = playVoiceChime;
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, [role="button"]');
+    if (!btn) return;
+    const label = ((btn.getAttribute('aria-label') || '') + ' ' + (btn.title || '') + ' ' + (btn.id || '') + ' ' + (btn.className || '')).toLowerCase();
+    if (/voice|mic|live/.test(label) && !btn.closest('#vx-s-ov') && !btn.closest('#vx-m-bd')) {
+      playVoiceChime();
+    }
+  }, true);
