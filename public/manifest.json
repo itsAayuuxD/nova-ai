@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Vexel",
   "short_name": "Vexel",
-  "description": "Vexel by Aayuxd — Fast, private assistant with live 3D voice, code preview, document reader, and on-device memory.",
+  "description": "Chat, create, code, and talk with Vexel — a fast, free AI assistant built by Aayuxd.",
   "start_url": "/chat.html",
   "scope": "/",
   "display": "standalone",
