@@ -3,72 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vexel — Your AI, designed for the way you think</title>
+  <title>Vexel — AI Assistant by Aayuxd</title>
   <meta name="description" content="Chat, create, code, and talk with Vexel — a fast, free AI assistant built by Aayuxd." />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#050508" />
-  <link rel="icon" href="/favicon.ico" sizes="any" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/aether-192.png?v=2" />
-  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="icon" href="/vexel-logo.png?v=4" sizes="any" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/vexel-logo.png?v=4" />
+  <link rel="shortcut icon" href="/vexel-logo.png?v=4" />
   <meta property="og:site_name" content="Vexel" />
   <meta property="og:title" content="Vexel — Your AI, designed for the way you think" />
   <meta property="og:description" content="Chat, create, code, and talk with Vexel — a fast, free AI assistant built by Aayuxd." />
   <meta property="og:url" content="https://nova-ai-6c4s.onrender.com/" />
-  <meta property="og:image" content="https://nova-ai-6c4s.onrender.com/aether-512.png" />
+  <meta property="og:image" content="https://nova-ai-6c4s.onrender.com/vexel-logo.png?v=4" />
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"WebSite","name":"Vexel","alternateName":"Vexel by Aayuxd","url":"https://nova-ai-6c4s.onrender.com/"}
-  
-    let deferredPrompt = null;
-    const installBtn = document.getElementById('installBtn');
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
-    if (installBtn) {
-      installBtn.addEventListener('click', async () => {
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-          deferredPrompt = null;
-        } else {
-          alert('Open this site in full Chrome (⋮ → Open in Chrome), then tap ⋮ → Install app / Add to Home screen.');
-        }
-      });
-    }
-
-  
-    if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {})); }
-  
-    const dlModal = document.getElementById('dlModal');
-    const dlBtn = document.getElementById('installBtn');
-    const dlClose = document.getElementById('dlClose');
-    const dlDeskBtn = document.getElementById('dlDeskBtn');
-    if (dlBtn && dlModal) {
-      dlBtn.onclick = () => dlModal.classList.add('open');
-      dlClose.onclick = () => dlModal.classList.remove('open');
-      dlModal.onclick = (e) => { if (e.target === dlModal) dlModal.classList.remove('open'); };
-      dlModal.querySelectorAll('.dl-tab').forEach((t) => {
-        t.onclick = () => {
-          dlModal.querySelectorAll('.dl-tab').forEach((x) => x.classList.remove('on'));
-          dlModal.querySelectorAll('.dl-pane').forEach((x) => x.classList.remove('on'));
-          t.classList.add('on');
-          document.getElementById('dl-' + t.dataset.dl).classList.add('on');
-        };
-      });
-    }
-    if (dlDeskBtn) {
-      dlDeskBtn.onclick = async () => {
-        if (typeof deferredPrompt !== 'undefined' && deferredPrompt) {
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-          deferredPrompt = null;
-        } else {
-          alert('In Chrome or Edge, click the Install icon (⊕) in the address bar or menu → Install Vexel.');
-        }
-      };
-    }
-
-  </script>
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Vexel",
+  "alternateName": "Vexel by Aayuxd",
+  "url": "https://nova-ai-6c4s.onrender.com/"
+}
+</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -892,7 +847,7 @@
     <div class="wrap nav">
       <a class="brand" href="/">
         <span class="brand-mark">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>
+          <img src="/vexel-logo.png?v=4" alt="Vexel" style="width:32px;height:32px;border-radius:9px;object-fit:cover;display:block;box-shadow:0 0 14px rgba(139,92,246,0.45);">
         </span>
         <span>Vexel</span>
       </a>
