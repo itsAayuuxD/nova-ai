@@ -1,252 +1,291 @@
+/* Vexel Vault & Arcade v5 - Cosmic Indigo Interactive Playground (100% Free) */
 (function () {
-  const VAULT_KEY = 'vexel_offline_vault';
-  const STREAK_KEY = 'vexel_streak_data';
-  const BEST_KEY = 'vexel_reflex_best';
+  if (window.__vxVaultV5) return;
+  window.__vxVaultV5 = true;
 
-  const loadVault = () => { try { return JSON.parse(localStorage.getItem(VAULT_KEY) || '[]'); } catch { return []; } };
-  const saveVault = (arr) => localStorage.setItem(VAULT_KEY, JSON.stringify(arr.slice(0, 60)));
+  const LS = {
+    coins: () => Number(localStorage.getItem('vx_coins') || 0),
+    setCoins: (v) => localStorage.setItem('vx_coins', String(v)),
+    xp: () => Number(localStorage.getItem('vx_xp') || 100),
+    setXp: (v) => localStorage.setItem('vx_xp', String(v)),
+    streak: () => Number(localStorage.getItem('vx_streak') || 1),
+    lastDrop: () => localStorage.getItem('vx_last_drop') || '',
+    notes: () => { try { return JSON.parse(localStorage.getItem('vx_vault_notes') || '[]'); } catch { return []; } },
+    setNotes: (a) => localStorage.setItem('vx_vault_notes', JSON.stringify(a))
+  };
 
-  function updateStreak() {
-    const today = new Date().toISOString().slice(0, 10);
-    let d = { count: 0, last: '' };
-    try { d = JSON.parse(localStorage.getItem(STREAK_KEY) || '{"count":0,"last":""}'); } catch {}
-    if (d.last === today) return d.count;
-    const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    d.count = d.last === yest ? (d.count || 0) + 1 : 1;
-    d.last = today;
-    localStorage.setItem(STREAK_KEY, JSON.stringify(d));
-    return d.count;
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
   }
 
-  const DAILY_TOOLS = [
-    { name: 'Exam Panic Cheat-Sheet', prompt: 'Give me a super crisp 1-page last-minute revision sheet with key formulas & common exam traps for: ' },
-    { name: 'Savage Code Reviewer', prompt: 'Roast and fix this code in 3 crisp bullets with the clean fixed version: ' },
-    { name: '30-Second Pitch Builder', prompt: 'Turn this idea into a punchy 30-second pitch with hook, problem, and CTA: ' },
-    { name: 'Reply Coach Pro', prompt: 'Give me 4 natural replies (1 Witty, 1 Short, 1 Calm, 1 Bold) to: ' },
-    { name: 'ELI12 Concept Crusher', prompt: 'Explain this like I am 12 with 1 real-life Indian analogy and 1 quick check question: ' }
-  ];
-
-  function getDailyTool() {
-    const dayIdx = Math.floor(Date.now() / 86400000) % DAILY_TOOLS.length;
-    return DAILY_TOOLS[dayIdx];
+  function auraScore() {
+    return LS.xp() + LS.streak() * 50 + LS.notes().length * 30 + Math.floor(LS.coins() / 2);
   }
 
-  function midnightCountdown() {
-    const now = new Date();
-    const end = new Date(now);
-    end.setHours(24, 0, 0, 0);
-    const ms = Math.max(0, end - now);
-    const h = Math.floor(ms / 3600000);
-    const m = Math.floor((ms % 3600000) / 60000);
-    return h + 'h ' + m + 'm';
+  function auraRank(score) {
+    if (score >= 1000) return 'Cosmic Architect';
+    if (score >= 500) return 'Rising Builder';
+    if (score >= 250) return 'Spark Explorer';
+    return 'Nova Starter';
   }
 
-  function saveLatestToVault() {
-    const els = document.querySelectorAll('.assistant-msg, .ai-msg, .msg.assistant, .msg.ai, .bubble.ai, .msg, .message');
-    const last = els.length ? (els[els.length - 1].textContent || '').trim() : '';
-    if (!last || last.length < 10) return false;
-    const arr = loadVault();
-    arr.unshift({ text: last.slice(0, 3000), date: new Date().toLocaleDateString() });
-    saveVault(arr);
-    return true;
+  function injectCSS() {
+    if (document.getElementById('vx-vault-v5-css')) return;
+    const s = document.createElement('style');
+    s.id = 'vx-vault-v5-css';
+    s.textContent = `
+      #vx-vault-modal { position: fixed; inset: 0; z-index: 99988; background: radial-gradient(circle at 50% 0%, rgba(139,92,246,.32), transparent 46%), linear-gradient(180deg, #0b0719 0%, #05030d 100%); color: #f5f3ff; font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; }
+      .vv-bar { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
+      .vv-icbtn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(167,139,250,.28); background: rgba(255,255,255,.05); color: #f5f3ff; font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+      .vv-title { font-size: 18px; font-weight: 700; flex: 1; margin: 0; letter-spacing: -.015em; }
+      .vv-tabs { display: flex; gap: 6px; padding: 0 14px 12px; overflow-x: auto; }
+      .vv-tab { flex: 1; text-align: center; padding: 7px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; color: rgba(221,214,254,.72); background: rgba(255,255,255,.04); border: 1px solid rgba(167,139,250,.2); cursor: pointer; white-space: nowrap; }
+      .vv-tab.on { background: linear-gradient(90deg, #6d28d9, #a855f7); color: #fff; border-color: rgba(216,180,254,.7); box-shadow: 0 0 16px rgba(139,92,246,.5); }
+      .vv-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 14px 28px; }
+      .vv-hero { background: radial-gradient(circle at 50% 25%, rgba(124,58,237,.52), rgba(24,14,52,.94) 68%); border: 1px solid rgba(196,181,253,.38); border-radius: 22px; padding: 20px 16px; text-align: center; margin-bottom: 16px; box-shadow: 0 10px 30px rgba(88,28,135,.32); }
+      .vv-hero h2 { margin: 8px 0 4px; font-size: 24px; font-weight: 800; letter-spacing: .02em; line-height: 1.08; }
+      .vv-hero p { margin: 0 0 14px; font-size: 12.5px; color: rgba(233,213,255,.8); }
+      .vv-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border: none; border-radius: 99px; background: linear-gradient(90deg, #ec4899, #8b5cf6, #3b82f6); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 24px rgba(139,92,246,.5); }
+      .vv-cta.full { width: 100%; }
+      .vv-sec { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 10px; font-size: 14.5px; font-weight: 700; }
+      .vv-games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 14px; }
+      .vv-game { background: linear-gradient(160deg, rgba(36,24,68,.9), rgba(14,10,30,.95)); border: 1px solid rgba(167,139,250,.28); border-radius: 16px; padding: 14px 6px 11px; text-align: center; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+      .vv-game span { display: block; margin-top: 6px; line-height: 1.2; }
+      .vv-game.gold { border-color: rgba(251,191,36,.45); background: linear-gradient(160deg, rgba(120,53,15,.72), rgba(28,16,12,.95)); }
+      .vv-stage { background: rgba(18,12,38,.92); border: 1px solid rgba(167,139,250,.32); border-radius: 18px; padding: 16px; text-align: center; }
+      .vv-aura-score { font-size: 46px; font-weight: 800; line-height: 1.05; margin: 6px 0 2px; background: linear-gradient(90deg, #fff, #e9d5ff); -webkit-background-clip: text; color: transparent; }
+      .vv-pill { display: inline-block; background: rgba(255,255,255,.06); border: 1px solid rgba(167,139,250,.26); border-radius: 99px; padding: 6px 14px; font-size: 12px; color: #e9d5ff; margin: 10px 0 16px; }
+      .vv-rewards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 16px; }
+      .vv-rw { background: rgba(26,18,52,.9); border: 1px solid rgba(167,139,250,.26); border-radius: 14px; padding: 12px 6px; text-align: center; }
+      .vv-rw strong { display: block; font-size: 13px; margin-top: 6px; color: #fff; }
+      .vv-rw span { font-size: 11px; color: rgba(221,214,254,.7); }
+      .vv-inp, .vv-ta { width: 100%; box-sizing: border-box; background: rgba(14,10,30,.92); border: 1px solid rgba(167,139,250,.35); border-radius: 14px; padding: 11px 12px; color: #fff; font-size: 13.5px; font-family: inherit; outline: none; }
+      .vv-ta { min-height: 82px; resize: vertical; margin-bottom: 10px; }
+      .vv-note { background: rgba(24,16,50,.85); border: 1px solid rgba(167,139,250,.22); border-radius: 14px; padding: 11px 12px; margin-top: 8px; display: flex; justify-content: space-between; gap: 10px; font-size: 13px; text-align: left; }
+      .vv-del { background: none; border: none; color: #fca5a5; font-size: 16px; cursor: pointer; padding: 0 4px; }
+      .vv-deb { background: rgba(24,16,50,.88); border: 1px solid rgba(167,139,250,.26); border-radius: 14px; padding: 12px; margin-top: 10px; text-align: left; font-size: 13px; line-height: 1.45; }
+      .vv-deb b { color: #c4b5fd; display: block; margin-bottom: 4px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+    `;
+    document.head.appendChild(s);
   }
 
-  function sendToChat(text) {
-    const bd = document.getElementById('vx-av-bd');
-    if (bd) bd.style.display = 'none';
-    const inp = document.querySelector('#msg-input, textarea[placeholder], input[type="text"][placeholder*="Ask" i], textarea');
-    if (!inp) return;
-    inp.value = text;
-    inp.dispatchEvent(new Event('input', { bubbles: true }));
-    const sendBtn = document.querySelector('#send-btn, button[type="submit"], button[aria-label*="send" i]');
-    if (sendBtn && !sendBtn.disabled) sendBtn.click();
-    else inp.focus();
+  function close() {
+    const el = document.getElementById('vx-vault-modal');
+    if (el) el.remove();
   }
 
-  const st = document.createElement('style');
-  st.textContent =
-    '#vx-av-bd{position:fixed;inset:0;z-index:10080;background:rgba(4,4,12,.78);display:none;align-items:flex-end;justify-content:center;font-family:system-ui,-apple-system,sans-serif;}' +
-    '#vx-av-card{width:100%;max-width:460px;max-height:84vh;overflow:auto;background:linear-gradient(180deg,#151029,#090712);border:1px solid rgba(167,139,250,.32);border-radius:20px 20px 0 0;padding:14px;color:#fff;box-sizing:border-box;}' +
-    '.vx-tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 12px;padding-bottom:2px;}' +
-    '.vx-tab{flex:1;min-width:60px;padding:7px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#cbd5e1;font:600 11.5px system-ui;cursor:pointer;}' +
-    '.vx-tab.on{background:rgba(124,58,237,.35);border-color:#a78bfa;color:#fff;}' +
-    '.vx-btn{width:100%;padding:10px;border-radius:12px;border:none;background:linear-gradient(120deg,#7c3aed,#ec4899);color:#fff;font:700 13px system-ui;cursor:pointer;}' +
-    '.vx-inp{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font-size:13px;margin-bottom:8px;}' +
-    '.vx-bubble{padding:9px 11px;border-radius:12px;margin-bottom:7px;font-size:12.5px;line-height:1.4;}';
-  document.head.appendChild(st);
-
-  let activeTab = 'arcade';
-  let reflexTimer = null, reflexStart = 0, reflexState = 'idle';
-
-  function renderAura(canvas) {
-    const ctx = canvas.getContext('2d');
-    const streak = updateStreak();
-    const saved = loadVault().length;
-    const score = Math.min(999, 420 + streak * 45 + saved * 18 + Math.floor((localStorage.getItem('vx_bonus_chats') || 0) * 3));
-    const badge = streak >= 7 ? 'Cosmic Legend' : streak >= 3 ? 'Night Sprinter' : 'Rising Builder';
-
-    const g = ctx.createLinearGradient(0, 0, 540, 720);
-    g.addColorStop(0, '#1e1040'); g.addColorStop(0.5, '#0b0618'); g.addColorStop(1, '#2b0d38');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 540, 720);
-
-    const orb = ctx.createRadialGradient(270, 260, 12, 270, 260, 170);
-    orb.addColorStop(0, 'rgba(236,72,153,.85)'); orb.addColorStop(0.5, 'rgba(124,58,237,.55)'); orb.addColorStop(1, 'rgba(124,58,237,0)');
-    ctx.fillStyle = orb; ctx.beginPath(); ctx.arc(270, 260, 170, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = '#c4b5fd'; ctx.font = '700 22px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText('VEXEL AURA CARD', 270, 78);
-    ctx.fillStyle = '#fff'; ctx.font = '800 92px system-ui'; ctx.fillText(String(score), 270, 290);
-    ctx.fillStyle = '#f9a8d4'; ctx.font = '700 24px system-ui'; ctx.fillText(badge, 270, 345);
-    ctx.fillStyle = '#cbd5e1'; ctx.font = '600 18px system-ui';
-    ctx.fillText('Streak: Day ' + streak + '  ·  Vault Notes: ' + saved, 270, 460);
-    ctx.fillStyle = '#94a3b8'; ctx.font = '500 15px system-ui';
-    ctx.fillText('nova-ai-6c4s.onrender.com', 270, 665);
+  function downloadAuraPNG() {
+    const c = document.createElement('canvas');
+    c.width = 720; c.height = 960;
+    const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 720, 960);
+    bg.addColorStop(0, '#1e1042'); bg.addColorStop(0.55, '#0b0719'); bg.addColorStop(1, '#3b0764');
+    g.fillStyle = bg; g.fillRect(0, 0, 720, 960);
+    g.strokeStyle = 'rgba(196,181,253,0.45)'; g.lineWidth = 4;
+    g.strokeRect(36, 36, 648, 888);
+    const score = auraScore();
+    g.fillStyle = '#e9d5ff'; g.font = 'bold 34px sans-serif'; g.textAlign = 'center';
+    g.fillText('VEXEL AURA CARD', 360, 140);
+    g.fillStyle = '#ffffff'; g.font = 'bold 138px sans-serif';
+    g.fillText(String(score), 360, 480);
+    g.fillStyle = '#facc15'; g.font = 'bold 38px sans-serif';
+    g.fillText(auraRank(score), 360, 555);
+    g.fillStyle = '#c4b5fd'; g.font = '28px sans-serif';
+    g.fillText(`Streak: Day ${LS.streak()}  •  Vault Notes: ${LS.notes().length}`, 360, 650);
+    g.fillStyle = 'rgba(221,214,254,0.75)'; g.font = '24px sans-serif';
+    g.fillText('Build. Create. Explore. — with VEXEL', 360, 845);
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/png');
+    a.download = `vexel-aura-${score}.png`;
+    a.click();
   }
 
-  function openModal() {
-    let bd = document.getElementById('vx-av-bd');
-    if (!bd) {
-      bd = document.createElement('div');
-      bd.id = 'vx-av-bd';
-      bd.onclick = (e) => { if (e.target === bd) bd.style.display = 'none'; };
-      document.body.appendChild(bd);
-    }
-    const streak = updateStreak();
-    const daily = getDailyTool();
-    const vault = loadVault();
-    const best = localStorage.getItem(BEST_KEY) || '--';
+  function open(startTab) {
+    injectCSS();
+    close();
+    let tab = startTab || 'arcade';
+    let game = null;
 
-    let bodyHtml = '';
-    if (activeTab === 'arcade') {
-      bodyHtml =
-        '<div style="padding:14px;border-radius:14px;background:rgba(124,58,237,.16);border:1px solid rgba(167,139,250,.3);text-align:center;margin-bottom:12px;">' +
-          '<div style="font-weight:700;margin-bottom:6px;">Reflex Tap · Best: <span id="vx-rx-best">' + best + '</span> ms</div>' +
-          '<button id="vx-rx-pad" type="button" style="width:100%;height:110px;border-radius:12px;border:none;background:#312e81;color:#fff;font:700 16px system-ui;cursor:pointer;">Tap to Start</button>' +
-        '</div>' +
-        '<input id="vx-gm-inp" class="vx-inp" placeholder="Game idea (e.g. dodge neon lasers)">' +
-        '<button id="vx-gm-go" class="vx-btn" type="button">Generate Playable HTML Game</button>';
-    } else if (activeTab === 'arena') {
-      bodyHtml =
-        '<div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Drop any dilemma — 3 personas debate it live:</div>' +
-        '<input id="vx-ar-inp" class="vx-inp" placeholder="e.g. Should I study tonight or sleep?">' +
-        '<button id="vx-ar-go" class="vx-btn" type="button">Start Group Debate</button>' +
-        '<div id="vx-ar-out" style="margin-top:10px;"></div>';
-    } else if (activeTab === 'aura') {
-      bodyHtml =
-        '<canvas id="vx-aura-cv" width="540" height="720" style="width:100%;max-height:360px;object-fit:contain;border-radius:14px;margin-bottom:10px;border:1px solid rgba(255,255,255,.12);"></canvas>' +
-        '<button id="vx-aura-dl" class="vx-btn" type="button">Download Aura Card PNG</button>';
-    } else if (activeTab === 'drop') {
-      bodyHtml =
-        '<div style="padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(236,72,153,.22),rgba(124,58,237,.22));border:1px solid rgba(244,114,182,.35);margin-bottom:10px;">' +
-          '<div style="font-size:11px;color:#f9a8d4;font-weight:700;letter-spacing:.04em;">DAY ' + streak + ' STREAK · RESETS IN ' + midnightCountdown() + '</div>' +
-          '<div style="font-size:16px;font-weight:800;margin:6px 0;">' + daily.name + '</div>' +
-          '<input id="vx-dr-inp" class="vx-inp" placeholder="Topic / code / message...">' +
-          '<button id="vx-dr-go" class="vx-btn" type="button">Unlock Today’s Secret Tool</button>' +
-        '</div>';
-    } else {
-      bodyHtml =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-          '<span style="font-size:12px;color:#c4b5fd;">' + vault.length + ' saved offline</span>' +
-          '<button id="vx-vl-save" type="button" style="padding:5px 10px;border-radius:8px;border:1px solid #7c3aed;background:rgba(124,58,237,.25);color:#fff;font-size:11.5px;font-weight:600;cursor:pointer;">+ Save Latest</button>' +
-        '</div>' +
-        (vault.length ? vault.map((it, i) =>
-          '<div style="padding:9px;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:6px;font-size:12px;display:flex;justify-content:space-between;gap:8px;">' +
-            '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + it.text.replace(/</g, '&lt;') + '</span>' +
-            '<button data-del="' + i + '" type="button" style="border:none;background:transparent;color:#f87171;cursor:pointer;">×</button>' +
-          '</div>'
-        ).join('') : '<div style="font-size:12px;color:#94a3b8;padding:12px 0;">No offline notes yet. Tap Save Latest anytime.</div>');
-    }
+    const m = document.createElement('div');
+    m.id = 'vx-vault-modal';
+    document.body.appendChild(m);
 
-    bd.innerHTML =
-      '<div id="vx-av-card">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-          '<div style="font-size:16px;font-weight:800;">Vault & Arcade</div>' +
-          '<button id="vx-av-x" type="button" style="border:none;background:rgba(255,255,255,.1);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;">×</button>' +
-        '</div>' +
-        '<div class="vx-tabs">' +
-          ['arcade','arena','aura','drop','vault'].map(t =>
-            '<button class="vx-tab ' + (activeTab === t ? 'on' : '') + '" data-t="' + t + '" type="button">' + t.charAt(0).toUpperCase() + t.slice(1) + '</button>'
-          ).join('') +
-        '</div>' +
-        bodyHtml +
-      '</div>';
+    function render() {
+      const score = auraScore();
+      const claimed = LS.lastDrop() === todayKey();
+      const tabs = [['arcade', 'Arcade'], ['arena', 'Arena'], ['aura', 'Aura'], ['drop', 'Drop'], ['vault', 'Vault']];
+      let body = '';
 
-    bd.querySelector('#vx-av-x').onclick = () => { clearTimeout(reflexTimer); bd.style.display = 'none'; };
-    bd.querySelectorAll('.vx-tab').forEach(b => b.onclick = () => { clearTimeout(reflexTimer); activeTab = b.getAttribute('data-t'); openModal(); });
+      if (tab === 'arcade') {
+        body = `
+          <div class="vv-hero">
+            <svg width="58" height="40" viewBox="0 0 64 42" fill="none"><rect x="4" y="6" width="56" height="30" rx="15" fill="rgba(79,70,229,.45)" stroke="#93c5fd" stroke-width="2.6"/><path d="M20 15v12M14 21h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="43" cy="18" r="2.8" fill="#f0abfc"/><circle cx="49" cy="23" r="2.8" fill="#60a5fa"/></svg>
+            <h2>VEXEL<br>ARCADE</h2>
+            <p>Play • Learn • Have Fun</p>
+            <button class="vv-cta" id="vv-play-main">▶ Start Playing</button>
+          </div>
+          <div class="vv-sec"><span>Popular Games</span><span style="font-size:12px;color:#c4b5fd">${LS.coins()} Coins</span></div>
+          <div class="vv-games">
+            <button class="vv-game" data-g="reflex"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#a78bfa" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#e879f9"/></svg><span>Reflex<br>Tap</span></button>
+            <button class="vv-game" data-g="math"><span style="font-size:18px;font-weight:800;color:#93c5fd;margin:0">2+2</span><span>Math<br>Rush</span></button>
+            <button class="vv-game gold" data-t="arena"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fbbf24"><path d="M7 4h10v5a5 5 0 01-10 0V4zM12 14v4M8 20h8"/></svg><span>Arena<br>Challenge</span></button>
+          </div>
+          <div class="vv-stage" id="vv-stage">Tap <b>Start Playing</b> or pick a game to earn free Coins & Aura XP.</div>
+        `;
+      } else if (tab === 'arena') {
+        body = `
+          <div class="vv-hero" style="padding:16px">
+            <h2 style="font-size:20px;margin:0 0 4px">Arena Challenge</h2>
+            <p style="margin:0 0 12px">Get 3 sharp viewpoints on any idea</p>
+            <input class="vv-inp" id="vv-arena-q" placeholder="e.g. Should I learn Python or JS first?" />
+            <button class="vv-cta full" style="margin-top:10px" id="vv-arena-go">Run 3-Perspective Debate</button>
+          </div>
+          <div id="vv-arena-out"></div>
+        `;
+      } else if (tab === 'aura') {
+        body = `
+          <div class="vv-hero" style="padding:26px 16px">
+            <div style="font-size:13px;font-weight:700;letter-spacing:.12em;color:#e9d5ff;margin-bottom:14px">VEXEL AURA CARD</div>
+            <svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+              <ellipse cx="50" cy="54" rx="44" ry="16" stroke="#c084fc" stroke-width="2.2" opacity=".7"/>
+              <rect x="24" y="14" width="52" height="68" rx="12" fill="rgba(76,29,149,.65)" stroke="#d8b4fe" stroke-width="3"/>
+              <path d="M50 30l4.5 13.5L68 48l-13.5 4.5L50 66l-4.5-13.5L32 48l13.5-4.5L50 30z" fill="#f0abfc"/>
+            </svg>
+            <div class="vv-aura-score">${score}</div>
+            <div style="font-size:15px;font-weight:700;color:#facc15">${auraRank(score)}</div>
+            <div class="vv-pill">Streak: Day ${LS.streak()}  •  Vault Notes: ${LS.notes().length}</div>
+            <button class="vv-cta full" id="vv-aura-dl">Download Aura Card PNG</button>
+          </div>
+        `;
+      } else if (tab === 'drop') {
+        body = `
+          <div class="vv-hero" style="padding:24px 16px">
+            <svg width="68" height="68" viewBox="0 0 24 24" fill="none"><rect x="3" y="9" width="18" height="12" rx="2.5" fill="rgba(168,85,247,.42)" stroke="#e879f9" stroke-width="1.8"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-3-5-1s3 1 5 1zm0 0c2-4 6-3 5-1s-3 1-5 1z" stroke="#f5d0fe" stroke-width="1.8"/></svg>
+            <h2 style="font-size:22px">Daily Drop</h2>
+            <p>Claim your free daily rewards!</p>
+            <div class="vv-rewards">
+              <div class="vv-rw"><strong style="color:#facc15">+100</strong><span>Coins</span></div>
+              <div class="vv-rw"><strong style="color:#c4b5fd">+50</strong><span>Aura XP</span></div>
+              <div class="vv-rw"><strong style="color:#6ee7b7">+5</strong><span>Bonus Chats</span></div>
+            </div>
+            <button class="vv-cta full" id="vv-drop-btn" ${claimed ? 'style="opacity:.6"' : ''}>${claimed ? '✓ Claimed Today' : 'Claim Reward'}</button>
+            <div style="font-size:11.5px;color:rgba(221,214,254,.68);margin-top:10px">${claimed ? 'Come back tomorrow for more!' : 'Available now • 100% Free'}</div>
+          </div>
+        `;
+      } else {
+        const notes = LS.notes();
+        body = `
+          <div class="vv-stage" style="text-align:left">
+            <div style="font-weight:700;font-size:14px;margin-bottom:8px">Offline Vault Notes</div>
+            <textarea class="vv-ta" id="vv-note-in" placeholder="Save ideas, formulas, or prompts offline..."></textarea>
+            <button class="vv-cta full" id="vv-note-save">Save Note (+30 Aura)</button>
+            <div id="vv-notes-list">
+              ${notes.map((n, i) => `<div class="vv-note"><span>${n.replace(/</g, '&lt;')}</span><button class="vv-del" data-del="${i}">×</button></div>`).join('')}
+            </div>
+          </div>
+        `;
+      }
 
-    if (activeTab === 'arcade') {
-      const pad = bd.querySelector('#vx-rx-pad');
-      reflexState = 'idle';
-      pad.onclick = () => {
-        if (reflexState === 'idle') {
-          reflexState = 'wait';
-          pad.style.background = '#991b1b'; pad.textContent = 'Wait for green…';
-          reflexTimer = setTimeout(() => {
-            reflexState = 'go'; reflexStart = performance.now();
-            pad.style.background = '#059669'; pad.textContent = 'TAP NOW!';
-          }, 1200 + Math.random() * 2200);
-        } else if (reflexState === 'wait') {
-          clearTimeout(reflexTimer); reflexState = 'idle';
-          pad.style.background = '#312e81'; pad.textContent = 'Too soon! Tap again';
-        } else {
-          const ms = Math.round(performance.now() - reflexStart);
-          reflexState = 'idle';
-          const prev = Number(localStorage.getItem(BEST_KEY) || '99999');
-          if (ms < prev) { localStorage.setItem(BEST_KEY, String(ms)); bd.querySelector('#vx-rx-best').textContent = String(ms); }
-          pad.style.background = '#312e81'; pad.textContent = ms + ' ms! Tap to replay';
-        }
+      m.innerHTML = `
+        <div class="vv-bar">
+          <button class="vv-icbtn" id="vv-close" aria-label="Back">←</button>
+          <h3 class="vv-title">Vault & Arcade</h3>
+          <button class="vv-icbtn" id="vv-x" aria-label="Close">×</button>
+        </div>
+        <div class="vv-tabs">${tabs.map(([k, l]) => `<button class="vv-tab ${tab === k ? 'on' : ''}" data-vt="${k}">${l}</button>`).join('')}</div>
+        <div class="vv-body">${body}</div>
+      `;
+
+      m.querySelector('#vv-close').onclick = close;
+      m.querySelector('#vv-x').onclick = close;
+      m.querySelectorAll('[data-vt]').forEach((b) => { b.onclick = () => { tab = b.getAttribute('data-vt'); game = null; render(); }; });
+      m.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { tab = b.getAttribute('data-t'); render(); }; });
+
+      function startReflex() {
+        const st = m.querySelector('#vv-stage');
+        if (!st) return;
+        let pts = 0; let left = 10;
+        st.innerHTML = `<div style="font-size:14px;margin-bottom:10px">Tap the glowing circle fast! <b id="vv-t">${left}s</b> • <b id="vv-p">0</b> pts</div><button id="vv-dot" style="width:74px;height:74px;border-radius:50%;border:none;background:radial-gradient(#f0abfc,#7c3aed);color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 0 24px #a855f7">TAP!</button>`;
+        const dot = st.querySelector('#vv-dot');
+        dot.onclick = () => { pts++; st.querySelector('#vv-p').textContent = pts; dot.style.transform = `translate(${Math.floor(Math.random()*80-40)}px, ${Math.floor(Math.random()*16-8)}px)`; };
+        const iv = setInterval(() => {
+          left--;
+          const tEl = st.querySelector('#vv-t');
+          if (!tEl) { clearInterval(iv); return; }
+          tEl.textContent = left + 's';
+          if (left <= 0) {
+            clearInterval(iv);
+            const reward = pts * 5;
+            LS.setCoins(LS.coins() + reward); LS.setXp(LS.xp() + pts * 2);
+            st.innerHTML = `<div style="font-size:17px;font-weight:800">Score: ${pts} taps</div><p style="color:#facc15;margin:6px 0">+${reward} Coins • +${pts * 2} Aura XP</p><button class="vv-cta" id="vv-again">Play Again</button>`;
+            st.querySelector('#vv-again').onclick = startReflex;
+          }
+        }, 1000);
+      }
+
+      function startMath() {
+        const st = m.querySelector('#vv-stage');
+        if (!st) return;
+        const a = Math.floor(Math.random() * 15) + 4;
+        const b = Math.floor(Math.random() * 15) + 3;
+        const ans = a + b;
+        const opts = [ans, ans + 2, ans - 1, ans + 5].sort(() => Math.random() - 0.5);
+        st.innerHTML = `<div style="font-size:24px;font-weight:800;margin-bottom:12px">${a} + ${b} = ?</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${opts.map((o) => `<button class="vv-game" data-ans="${o}">${o}</button>`).join('')}</div>`;
+        st.querySelectorAll('[data-ans]').forEach((btn) => {
+          btn.onclick = () => {
+            if (Number(btn.getAttribute('data-ans')) === ans) {
+              LS.setCoins(LS.coins() + 15); LS.setXp(LS.xp() + 10);
+              st.innerHTML = `<div style="font-size:16px;font-weight:700;color:#6ee7b7">Correct! +15 Coins • +10 XP</div><button class="vv-cta" style="margin-top:10px" id="vv-next-m">Next Question</button>`;
+            } else {
+              st.innerHTML = `<div style="font-size:16px;font-weight:700;color:#fca5a5">Answer was ${ans}</div><button class="vv-cta" style="margin-top:10px" id="vv-next-m">Try Another</button>`;
+            }
+            st.querySelector('#vv-next-m').onclick = startMath;
+          };
+        });
+      }
+
+      const pm = m.querySelector('#vv-play-main'); if (pm) pm.onclick = startReflex;
+      m.querySelectorAll('[data-g]').forEach((b) => {
+        b.onclick = () => { if (b.getAttribute('data-g') === 'reflex') startReflex(); else startMath(); };
+      });
+
+      const ar = m.querySelector('#vv-arena-go');
+      if (ar) ar.onclick = () => {
+        const q = (m.querySelector('#vv-arena-q').value || 'your idea').trim();
+        m.querySelector('#vv-arena-out').innerHTML = `
+          <div class="vv-deb"><b>Builder</b>Start small on "${q}" today — ship a working v1 first, then polish based on real feedback.</div>
+          <div class="vv-deb"><b>Skeptic</b>Before committing to "${q}", list the one biggest bottleneck and test it in 10 minutes so you don't waste hours.</div>
+          <div class="vv-deb"><b>Wildcard</b>Combine "${q}" with a completely different skill or audience — that's usually where standout projects come from.</div>
+        `;
       };
-      bd.querySelector('#vx-gm-go').onclick = () => {
-        const idea = (bd.querySelector('#vx-gm-inp').value || 'dodge neon lasers').trim();
-        sendToChat('Make a playable single-file HTML mini-game where I ' + idea + ', with score tracking and touch controls.');
+
+      const ad = m.querySelector('#vv-aura-dl'); if (ad) ad.onclick = downloadAuraPNG;
+
+      const db = m.querySelector('#vv-drop-btn');
+      if (db && !claimed) db.onclick = () => {
+        localStorage.setItem('vx_last_drop', todayKey());
+        LS.setCoins(LS.coins() + 100);
+        LS.setXp(LS.xp() + 50);
+        render();
       };
-    } else if (activeTab === 'arena') {
-      bd.querySelector('#vx-ar-go').onclick = async () => {
-        const q = (bd.querySelector('#vx-ar-inp').value || 'Should I study tonight or sleep?').trim();
-        const out = bd.querySelector('#vx-ar-out');
-        out.innerHTML = '<div style="font-size:12px;color:#c4b5fd;">Debating live…</div>';
-        try {
-          const r = await fetch('/api/chat', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: 'Return ONLY JSON array of 3 objects: [{"p":"Genius","t":"..."},{"p":"Savage Friend","t":"..."},{"p":"Overthinker","t":"..."}]. Keep each reply under 18 words, fun & punchy.',
-              contents: [{ role: 'user', parts: [{ text: q }] }]
-            })
-          });
-          const j = await r.json();
-          const raw = (j.text || j.reply || j.response || '').match(/\[[\s\S]*\]/);
-          const arr = raw ? JSON.parse(raw[0]) : [];
-          const colors = ['rgba(56,189,248,.16)', 'rgba(236,72,153,.18)', 'rgba(167,139,250,.18)'];
-          out.innerHTML = arr.length ? arr.map((m, i) =>
-            '<div class="vx-bubble" style="background:' + colors[i % 3] + ';"><b>' + String(m.p).replace(/</g, '&lt;') + ':</b> ' + String(m.t).replace(/</g, '&lt;') + '</div>'
-          ).join('') : '<div class="vx-bubble" style="background:rgba(255,255,255,.08);">Try asking in main chat for a full debate!</div>';
-        } catch {
-          out.innerHTML = '<div class="vx-bubble" style="background:rgba(239,68,68,.18);">Network busy — try again in a second.</div>';
-        }
+
+      const ns = m.querySelector('#vv-note-save');
+      if (ns) ns.onclick = () => {
+        const val = m.querySelector('#vv-note-in').value.trim();
+        if (!val) return;
+        const arr = LS.notes(); arr.unshift(val); LS.setNotes(arr);
+        render();
       };
-    } else if (activeTab === 'aura') {
-      const cv = bd.querySelector('#vx-aura-cv');
-      renderAura(cv);
-      bd.querySelector('#vx-aura-dl').onclick = () => {
-        const a = document.createElement('a');
-        a.href = cv.toDataURL('image/png');
-        a.download = 'vexel-aura-card.png';
-        a.click();
-      };
-    } else if (activeTab === 'drop') {
-      bd.querySelector('#vx-dr-go').onclick = () => {
-        const topic = (bd.querySelector('#vx-dr-inp').value || 'today’s toughest problem').trim();
-        sendToChat(daily.prompt + topic);
-      };
-    } else {
-      bd.querySelector('#vx-vl-save').onclick = () => { saveLatestToVault(); openModal(); };
-      bd.querySelectorAll('[data-del]').forEach(d => d.onclick = () => {
-        const arr = loadVault(); arr.splice(Number(d.getAttribute('data-del')), 1); saveVault(arr); openModal();
+      m.querySelectorAll('[data-del]').forEach((b) => {
+        b.onclick = () => {
+          const arr = LS.notes(); arr.splice(Number(b.getAttribute('data-del')), 1); LS.setNotes(arr);
+          render();
+        };
       });
     }
-
-    bd.style.display = 'flex';
+    render();
   }
 
-  window.VexelVault = { open: openModal, saveLatest: saveLatestToVault };
+  window.VexelVault = { open, close };
 })();
