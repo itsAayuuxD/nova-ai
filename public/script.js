@@ -1011,7 +1011,7 @@ async function loadServerInfo() {
     if (health.apiKeyConfigured) {
       els.apiStatusDot.className = 'status-dot online';
       els.modalStatusDot.className = 'status-dot online';
-      els.modalStatusText.textContent = 'Connected to Vexel Cloud · Gemini API key configured';
+      els.modalStatusText.textContent = 'Connected to Vexel Cloud · Fast routing active';
       els.apiConfigBanner.classList.add('hidden');
     } else {
       els.apiStatusDot.className = 'status-dot warning';
