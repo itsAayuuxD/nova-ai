@@ -353,6 +353,54 @@
     @media (max-width: 560px) { .plans { grid-template-columns: 1fr; } }
 
   </style>
+<style id="vx-mobile-polish">
+  @media (max-width: 600px) {
+    .hero .cta,
+    .cta {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px !important;
+      width: 100% !important;
+      margin-top: 18px !important;
+    }
+    .hero .cta > *:first-child,
+    .cta > *:first-child {
+      grid-column: 1 / -1 !important;
+      width: 100% !important;
+      justify-content: center !important;
+    }
+    .hero .cta > *:not(:first-child),
+    .cta > *:not(:first-child) {
+      width: 100% !important;
+      justify-content: center !important;
+      text-align: center !important;
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+      white-space: nowrap !important;
+    }
+    .hero {
+      gap: 24px !important;
+      padding-bottom: 24px !important;
+    }
+    .trust {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px 14px !important;
+      padding: 16px 14px !important;
+      align-items: center !important;
+    }
+    .trust > * {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 7px !important;
+      text-align: left !important;
+      font-size: 13px !important;
+      padding: 2px 4px !important;
+      white-space: nowrap !important;
+    }
+  }
+</style>
 </head>
 <body>
   <header>
