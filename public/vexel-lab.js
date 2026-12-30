@@ -1,6 +1,6 @@
 /* Vexel Lab v3 - Error Memory + Quality Gate (0ms, zero background loops, 100% Free) */
 (function () {
-  if (window.__vxLabV3) return;
+  if (window.__vxLabV4) return;
   window.__vxLabV2 = true;
 
   const KEY = 'vx_err_mem_v1';
@@ -258,4 +258,61 @@ Offline Vault notes</textarea>
   }
 
   window.VexelLab = { open, close };
+
+  /* __vxThinkPill - Lightweight live status indicator while Vexel responds */
+  window.__vxThinkPill = true;
+  (function () {
+    const STEPS = [
+      'Understanding your prompt...',
+      'Drafting response...',
+      'Organizing key points...',
+      'Almost ready...'
+    ];
+    let el = null;
+    let iv = null;
+    let stopTo = null;
+
+    function hide() {
+      if (iv) { clearInterval(iv); iv = null; }
+      if (stopTo) { clearTimeout(stopTo); stopTo = null; }
+      if (el) { el.remove(); el = null; }
+    }
+
+    function show() {
+      hide();
+      const vp = document.getElementById('chatViewport');
+      if (!vp) return;
+      el = document.createElement('div');
+      el.id = 'vx-think-pill';
+      el.style.cssText = 'display:inline-flex;align-items:center;gap:8px;margin:8px 16px;padding:7px 14px;border-radius:99px;background:rgba(28,18,58,.92);border:1px solid rgba(167,139,250,.38);color:#e9d5ff;font-size:12.5px;font-weight:600;font-family:"Plus Jakarta Sans",system-ui,sans-serif;box-shadow:0 4px 16px rgba(109,40,217,.28);';
+      let i = 0;
+      el.innerHTML = '<span style="width:8px;height:8px;border-radius:50%;background:#a855f7;box-shadow:0 0 10px #c084fc"></span><span id="vx-think-txt">' + STEPS[0] + '</span>';
+      vp.appendChild(el);
+      iv = setInterval(() => {
+        i = (i + 1) % STEPS.length;
+        const t = document.getElementById('vx-think-txt');
+        if (t) t.textContent = STEPS[i];
+      }, 2200);
+      stopTo = setTimeout(hide, 12000);
+    }
+
+    // Wrap fetch only for /api/chat to show while waiting and hide immediately on response
+    const origFetch = window.fetch;
+    if (origFetch && !window.__vxThinkFetch) {
+      window.__vxThinkFetch = true;
+      window.fetch = function (input, init) {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        const isChat = url.includes('/api/chat');
+        if (isChat) show();
+        return origFetch.apply(this, arguments).then((res) => {
+          if (isChat) hide();
+          return res;
+        }).catch((err) => {
+          if (isChat) hide();
+          throw err;
+        });
+      };
+    }
+  })();
+
 })();
