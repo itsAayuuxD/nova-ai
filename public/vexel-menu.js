@@ -260,15 +260,15 @@
 
 })();
 
-  /* __vxVoiceChime v2 - Instant audible Gemini-style touch chime */
+  /* __vxVoiceChime v3 - Warm filtered open & close chimes */
   window.__vxVoiceChime = true;
   let __vxAudioCtx = null;
   let __vxLastChime = 0;
 
-  function playVoiceChime() {
+  function playToneSet(notes) {
     if (localStorage.getItem('vx_wake_on') === '0') return;
     const nowMs = Date.now();
-    if (nowMs - __vxLastChime < 350) return;
+    if (nowMs - __vxLastChime < 300) return;
     __vxLastChime = nowMs;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -276,31 +276,41 @@
       if (!__vxAudioCtx || __vxAudioCtx.state === 'closed') __vxAudioCtx = new AC();
       if (__vxAudioCtx.state === 'suspended') __vxAudioCtx.resume();
       const ctx = __vxAudioCtx;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1400, ctx.currentTime);
+      filter.connect(ctx.destination);
       const now = ctx.currentTime;
-      [[659.25, 0, 0.16, 0.28], [987.77, 0.075, 0.28, 0.24], [1318.51, 0.12, 0.24, 0.12]].forEach(([freq, d, dur, vol]) => {
+      notes.forEach(([freq, d, dur, vol]) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, now + d);
         gain.gain.setValueAtTime(0.0001, now + d);
-        gain.gain.exponentialRampToValueAtTime(vol, now + d + 0.018);
+        gain.gain.linearRampToValueAtTime(vol, now + d + 0.025);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + d + dur);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(filter);
         osc.start(now + d);
         osc.stop(now + d + dur + 0.03);
       });
     } catch {}
   }
 
-  window.vxPlayVoiceChime = playVoiceChime;
+  function playOpenChime() { playToneSet([[392.0, 0, 0.22, 0.2], [587.33, 0.085, 0.34, 0.18]]); }
+  function playCloseChime() { playToneSet([[523.25, 0, 0.2, 0.16], [349.23, 0.085, 0.3, 0.15]]); }
+  window.vxPlayVoiceChime = playOpenChime;
+  window.vxPlayCloseChime = playCloseChime;
+
   function handleVoiceTap(e) {
     const btn = e.target.closest('button, a, [role="button"], [role="menuitem"]');
     if (!btn || btn.closest('#vx-s-ov') || btn.closest('#vx-m-bd') || btn.closest('#vx-lab-ov')) return;
     const meta = ((btn.getAttribute('aria-label') || '') + ' ' + (btn.title || '') + ' ' + (btn.id || '') + ' ' + (btn.className || '') + ' ' + (btn.textContent || '')).toLowerCase();
-    if (/live voice|voice|mic|speak|orb/.test(meta)) {
-      playVoiceChime();
+    const inVoice = !!btn.closest('[id*="voice" i], [class*="voice" i], [id*="live" i], [class*="live" i]');
+    if (inVoice && /close|end|stop|exit|cancel|dismiss|×/.test(meta)) {
+      playCloseChime();
+    } else if (/live voice|voice|mic|speak|orb/.test(meta)) {
+      playOpenChime();
     }
   }
   document.addEventListener('pointerdown', handleVoiceTap, true);
-  document.addEventListener('click', handleVoiceTap, true);
