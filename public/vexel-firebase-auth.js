@@ -166,6 +166,16 @@
       const p = document.createElement('div'); p.className = 'vx-auth-sub'; p.textContent = currentUser.email || 'Signed in with Google';
       const so = document.createElement('button'); so.type = 'button'; so.className = 'vx-signout-btn'; so.textContent = 'Sign out';
       so.addEventListener('click', signOut);
+    if (so.parentNode && !so.parentNode.querySelector('#vxSwitchAcBtn')) {
+      const sw = document.createElement('button');
+      sw.id = 'vxSwitchAcBtn';
+      sw.type = 'button';
+      sw.textContent = 'Switch account';
+      sw.className = so.className || '';
+      sw.style.cssText = 'margin-right:8px;padding:8px 14px;border-radius:10px;border:1px solid rgba(167,139,250,0.45);background:rgba(139,92,246,0.16);color:#e9d5ff;font-weight:600;font-size:13px;cursor:pointer;';
+      sw.addEventListener('click', switchAccount);
+      so.parentNode.insertBefore(sw, so);
+    }
       body.appendChild(h); body.appendChild(p); body.appendChild(so);
     } else {
       body.innerHTML = `<div class="vx-auth-title">Sign in to Vexel</div><div class="vx-auth-sub">Use your Google account — fast, secure, and free. Or keep chatting as a guest.</div><button type="button" class="vx-google-btn" id="vx-g-btn">${googleSvg}<span>Continue with Google</span></button><button type="button" class="vx-guest-btn" id="vx-guest-btn">Continue as Guest</button><div class="vx-auth-err"></div>`;
@@ -198,7 +208,12 @@
     }
   }
 
-  window.VexelAuth = { open: openModal, signIn: signInGoogle, signOut };
+  async function switchAccount() {
+    try { await signOut(); } catch (_) {}
+    await new Promise(r => setTimeout(r, 150));
+    await signInGoogle();
+  }
+  window.VexelAuth = { open: openModal, signIn: signInGoogle, signOut, switchAccount };
 
   function boot() {
     mountUI();
