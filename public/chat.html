@@ -48,6 +48,53 @@
     scroll-behavior: auto !important;
   }
 </style>
+<style id="vx-sidebar-clean">
+  #sidebar {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  /* Compact sidebar top bar */
+  #sidebar .sidebar-header,
+  #sidebar > header,
+  #sidebar > div:first-child {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    flex-shrink: 0 !important;
+  }
+  /* Compact every tool/action button & link inside sidebar */
+  #sidebar button,
+  #sidebar a {
+    min-height: 32px !important;
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+    font-size: 13px !important;
+  }
+  /* Let the Recent Conversations list breathe & scroll freely */
+  #sidebar .chat-list,
+  #sidebar .history-list,
+  #sidebar .conversations,
+  #sidebar #chatList,
+  #sidebar #historyList,
+  #sidebar [class*="history"],
+  #sidebar [class*="recent"] {
+    flex: 1 1 auto !important;
+    min-height: 180px !important;
+    overflow-y: auto !important;
+  }
+  /* Compact footer actions & account card */
+  #sidebar .sidebar-footer,
+  #sidebar footer,
+  #sidebar > div:last-child {
+    padding-top: 6px !important;
+    padding-bottom: 8px !important;
+    gap: 2px !important;
+    flex-shrink: 0 !important;
+  }
+  #sidebar #vxSwitchAcBtn {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
   <div id="novaSplash" class="nova-splash" aria-hidden="true">
