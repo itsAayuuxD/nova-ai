@@ -76,7 +76,7 @@
   }
 
   /* Slim cosmic scrollbars */
-  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar { width: 3px; height: 3px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
     background: linear-gradient(180deg, rgba(56,189,248,0.35), rgba(168,85,247,0.35));
@@ -118,16 +118,22 @@
   #sidebar a:active {
     transform: scale(0.97) !important;
   }
-  #sidebar .chat-list,
   #sidebar .history-list,
-  #sidebar .conversations,
-  #sidebar #chatList,
+  #sidebar .chat-list,
   #sidebar #historyList,
-  #sidebar [class*="history"],
-  #sidebar [class*="recent"] {
+  #sidebar #chatList {
     flex: 1 1 auto !important;
-    min-height: 185px !important;
+    min-height: 0 !important;
     overflow-y: auto !important;
+  }
+  #sidebar .history-item,
+  #sidebar [class*="history-item"],
+  #sidebar [class*="chat-item"],
+  #sidebar [class*="conv-item"] {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 9px 12px !important;
   }
   #sidebar .active,
   #sidebar [aria-current="true"] {
