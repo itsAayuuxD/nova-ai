@@ -738,5 +738,80 @@
   });
 })();
 </script>
+<script id="vx-notify-js">
+(() => {
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
+
+  let activeReq = false;
+  let askedOnce = false;
+
+  async function showNotif(title, body, silent) {
+    if (Notification.permission !== 'granted') return;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && reg.showNotification) {
+        await reg.showNotification(title, {
+          body,
+          icon: '/vexel-logo.png?v=4',
+          badge: '/vexel-logo.png?v=4',
+          tag: 'vexel-task',
+          renotify: !silent,
+          silent: !!silent,
+          data: { url: '/chat.html' }
+        });
+      }
+    } catch (_) {}
+  }
+
+  async function clearNotif() {
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const list = await reg.getNotifications({ tag: 'vexel-task' });
+      list.forEach(n => n.close());
+    } catch (_) {}
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && activeReq) {
+      showNotif('Your task is in progress', 'Vexel is working on your request', true);
+    } else if (!document.hidden) {
+      clearNotif();
+    }
+  });
+
+  // Wrap fetch cleanly only for /api/chat
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    const isChat = url.includes('/api/chat');
+    if (!isChat) return origFetch(input, init);
+
+    if (!askedOnce && Notification.permission === 'default') {
+      askedOnce = true;
+      try { Notification.requestPermission(); } catch (_) {}
+    }
+
+    activeReq = true;
+    if (document.hidden) {
+      showNotif('Your task is in progress', 'Vexel is working on your request', true);
+    }
+
+    try {
+      const res = await origFetch(input, init);
+      activeReq = false;
+      if (document.hidden) {
+        showNotif('Response ready', 'Vexel finished your request — tap to view', false);
+      }
+      return res;
+    } catch (err) {
+      activeReq = false;
+      if (document.hidden) {
+        showNotif('Request stopped', 'Tap to return to Vexel and retry', false);
+      }
+      throw err;
+    }
+  };
+})();
+</script>
 </body>
 </html>
