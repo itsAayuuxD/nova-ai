@@ -705,7 +705,56 @@ if (isMainModule) {
   mountVexelVoice(app);
 mountVexelPDF(app);
 mountVexelStudy(app);
-const _vxServer = app.listen(PORT, () => {
+const _vxServer = 
+// --- Vexel Supabase Image Storage (Free 1GB bucket: vexel-images) ---
+app.post('/api/upload-image', async (req, res) => {
+  try {
+    const { dataUrl, uid } = req.body || {};
+    if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+      return res.status(400).json({ error: 'Valid image dataUrl required' });
+    }
+    const m = dataUrl.match(/^data:(image\/(?:png|jpeg|jpg|webp|gif));base64,(.+)$/i);
+    if (!m) return res.status(400).json({ error: 'Unsupported image format' });
+
+    const mime = m[1].toLowerCase();
+    const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : mime.includes('gif') ? 'gif' : 'jpg';
+    const buf = Buffer.from(m[2], 'base64');
+    if (buf.length > 4 * 1024 * 1024) {
+      return res.status(413).json({ error: 'Image too large (max 4 MB)' });
+    }
+
+    const safeUid = String(uid || 'anon').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || 'anon';
+    const objPath = `${safeUid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const sbUrl = _AE_SB_URL;
+    const sbKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || _AE_SB_KEY || '').trim();
+    if (!sbUrl || !sbKey) {
+      return res.status(500).json({ error: 'Supabase Storage not configured' });
+    }
+
+    const up = await fetch(`${sbUrl}/storage/v1/object/vexel-images/${objPath}`, {
+      method: 'POST',
+      headers: {
+        'apikey': sbKey,
+        'Authorization': `Bearer ${sbKey}`,
+        'Content-Type': mime,
+        'x-upsert': 'false'
+      },
+      body: buf
+    });
+
+    if (!up.ok) {
+      const errText = await up.text().catch(() => '');
+      return res.status(502).json({ error: 'Storage upload failed', detail: errText.slice(0, 200) });
+    }
+
+    const publicUrl = `${sbUrl}/storage/v1/object/public/vexel-images/${objPath}`;
+    return res.json({ ok: true, url: publicUrl });
+  } catch (e) {
+    return res.status(500).json({ error: e.message || 'Upload error' });
+  }
+});
+
+app.listen(PORT, () => {
     console.log(`\n  Vexel is running at http://localhost:${PORT}`);
 mountVexelLiveWS(_vxServer);
     if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === 'your_gemini_api_key_here') {
