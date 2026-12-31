@@ -928,6 +928,21 @@
     will-change: transform;
   }
 </style>
+<style id="vx-install-fix">
+  #dlModal,
+  [role="dialog"],
+  .modal-backdrop,
+  #drawer {
+    position: fixed !important;
+    z-index: 10000 !important;
+  }
+  #installBtn {
+    position: relative !important;
+    z-index: 5 !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+  }
+</style>
 </head>
 <body>
   <header>
@@ -1465,6 +1480,39 @@
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
+})();
+</script>
+<script id="vx-install-fix-js">
+(() => {
+  const APK_URL = 'https://github.com/itsAayuuxD/nova-ai/releases/latest/download/Vexel.apk';
+  const btn = document.getElementById('installBtn');
+  if (!btn) return;
+
+  btn.addEventListener('click', (e) => {
+    const modal = document.getElementById('dlModal') || document.querySelector('[role="dialog"]');
+    if (modal) {
+      // Ensure modal is visible and clickable above everything
+      modal.classList.add('open');
+      modal.style.display = 'flex';
+      modal.style.opacity = '1';
+      modal.style.pointerEvents = 'auto';
+      return;
+    }
+    // Fallback: direct download on Android if modal doesn't exist
+    window.location.href = APK_URL;
+  }, false);
+
+  // Also ensure modal close button always closes cleanly
+  const closeBtn = document.getElementById('dlClose') || document.querySelector('[aria-label="Close"]');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      const modal = document.getElementById('dlModal') || document.querySelector('[role="dialog"]');
+      if (modal) {
+        modal.classList.remove('open');
+        modal.style.display = 'none';
+      }
+    });
+  }
 })();
 </script>
 </body>
