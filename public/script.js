@@ -1038,7 +1038,15 @@ function populateModelSelect() {
 
 function updateActiveModelLabel() {
   const found = state.models.find((m) => m.id === state.settings.model);
-  els.activeModelLabel.textContent = found ? found.name : state.settings.model;
+  const _vxNames = {
+    'gemini-3.5-flash-lite': 'Vexel Flash Lite',
+    'gemini-3.8-flash': 'Vexel Turbo',
+    'gemini-4-hydrogen': 'Vexel Turbo Max',
+    'gemini-helium': 'Vexel Turbo Max',
+    'gemini-2.5-flash': 'Vexel Flash Lite',
+    'gemini-2.5-flash-lite': 'Vexel Flash Lite'
+  };
+  els.activeModelLabel.textContent = found ? found.name : (_vxNames[state.settings.model] || 'Vexel Flash Lite');
 }
 
 function openSettings() {
