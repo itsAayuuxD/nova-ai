@@ -813,5 +813,23 @@
   };
 })();
 </script>
+<script id="vx-ac-open-fix">
+document.addEventListener('click', (e) => {
+  const sb = document.getElementById('sidebar');
+  if (!sb || !sb.contains(e.target)) return;
+  const hit = e.target.closest('button, a, div');
+  if (!hit) return;
+  const txt = (hit.textContent || '').trim();
+  if ((/cloud sync active/i.test(txt) || /@gmail.com/i.test(txt)) && txt.length < 90) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (window.VexelAuth && typeof window.VexelAuth.open === 'function') {
+      window.VexelAuth.open();
+    } else if (window.VexelAuth && typeof window.VexelAuth.switchAccount === 'function') {
+      window.VexelAuth.switchAccount();
+    }
+  }
+}, true);
+</script>
 </body>
 </html>
