@@ -931,16 +931,31 @@
 <style id="vx-install-fix">
   #dlModal,
   [role="dialog"],
-  .modal-backdrop,
   #drawer {
     position: fixed !important;
     z-index: 10000 !important;
+  }
+  #dlModal {
+    background: rgba(4,4,12,0.82) !important;
+    backdrop-filter: none !important;
+  }
+  #dlModal .dl-box,
+  #dlModal > div {
+    background: linear-gradient(180deg, #10122a 0%, #090a18 100%) !important;
+    border: 1px solid rgba(167,139,250,0.30) !important;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65) !important;
   }
   #installBtn {
     position: relative !important;
     z-index: 5 !important;
     pointer-events: auto !important;
     cursor: pointer !important;
+  }
+  #dlModal .dl-pane { display: none !important; }
+  #dlModal .dl-pane.on { display: block !important; }
+  #dlModal .dl-tab.on {
+    background: #ffffff !important;
+    color: #090c18 !important;
   }
 </style>
 </head>
@@ -1265,8 +1280,8 @@
       </div>
       <div class="dl-pane on" id="dl-android">
         <p>Direct 1-tap APK download straight to your phone's Files &amp; Downloads folder.</p>
-        <a class="btn btn-primary" href="https://github.com/itsAayuuxD/nova-ai/releases/latest/download/Vexel.apk" style="width:100%;padding:13px 18px;font-size:14.5px">↓ Download Vexel.apk (3.2 MB)</a>
-        <div class="dl-sub">Uninstall any old Aether app first if Android asks.</div>
+        <a class="btn btn-primary" href="https://github.com/itsAayuuxD/nova-ai/releases/latest/download/Vexel.apk" style="width:100%;padding:13px 18px;font-size:14.5px">↓ Download Vexel.apk</a>
+        <div class="dl-sub">Uninstall any older Vexel or Aether version first if Android asks.</div>
       </div>
       <div class="dl-pane" id="dl-desktop">
         <p>Install Vexel as a fast desktop app using Chrome or Microsoft Edge.</p>
@@ -1486,28 +1501,49 @@
 (() => {
   const APK_URL = 'https://github.com/itsAayuuxD/nova-ai/releases/latest/download/Vexel.apk';
   const btn = document.getElementById('installBtn');
-  if (!btn) return;
+  const modal = document.getElementById('dlModal') || document.querySelector('[role="dialog"]');
 
-  btn.addEventListener('click', (e) => {
-    const modal = document.getElementById('dlModal') || document.querySelector('[role="dialog"]');
-    if (modal) {
-      // Ensure modal is visible and clickable above everything
-      modal.classList.add('open');
-      modal.style.display = 'flex';
-      modal.style.opacity = '1';
-      modal.style.pointerEvents = 'auto';
-      return;
-    }
-    // Fallback: direct download on Android if modal doesn't exist
-    window.location.href = APK_URL;
-  }, false);
-
-  // Also ensure modal close button always closes cleanly
-  const closeBtn = document.getElementById('dlClose') || document.querySelector('[aria-label="Close"]');
-  if (closeBtn) {
-    closeBtn.addEventListener('click', () => {
-      const modal = document.getElementById('dlModal') || document.querySelector('[role="dialog"]');
+  if (btn) {
+    btn.addEventListener('click', () => {
       if (modal) {
+        modal.classList.add('open');
+        modal.style.display = 'flex';
+        modal.style.opacity = '1';
+        modal.style.pointerEvents = 'auto';
+      } else {
+        window.location.href = APK_URL;
+      }
+    });
+  }
+
+  if (modal) {
+    const tabs = modal.querySelectorAll('[data-d], .dl-tab, .tab');
+    const panes = modal.querySelectorAll('.dl-pane, [id^="d-"]');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const key = tab.getAttribute('data-d')
+          || (/win|mac/i.test(tab.textContent) ? 'desktop' : /iphone|ios/i.test(tab.textContent) ? 'ios' : 'android');
+        tabs.forEach(t => t.classList.remove('on'));
+        tab.classList.add('on');
+        panes.forEach(p => {
+          const match = p.id === 'd-' + key || p.dataset.pane === key;
+          p.classList.toggle('on', match);
+          p.style.display = match ? 'block' : 'none';
+        });
+      }, true);
+    });
+
+    const closeBtn = document.getElementById('dlClose') || modal.querySelector('[aria-label="Close"]');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        modal.classList.remove('open');
+        modal.style.display = 'none';
+      });
+    }
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
         modal.classList.remove('open');
         modal.style.display = 'none';
       }
