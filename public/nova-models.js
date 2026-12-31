@@ -5,7 +5,7 @@
     // removed broken gemini-3.8-flash from default picker
     'gemini-3.5-flash-lite': { name: 'Vexel Flash Lite', desc: 'Fastest everyday Vexel engine with high free quota.' },
     'openai/gpt-oss-120b': { name: 'Vexel Turbo Max', desc: 'Ultra-fast 120B engine for code & instant replies.' },
-    'gemini-4-carbon': { name: 'Vexel 3.0 Ultra', desc: 'Deep thinking for complex math, logic & architecture.' },
+    'gemini-4-carbon': { name: 'Vexel Turbo', desc: 'Deep thinking for complex math, logic & architecture.' },
     'openai/gpt-oss-20b': { name: 'Vexel Turbo Mini', desc: 'Lightning-fast lightweight everyday chat.' }
   };
   const DEFAULT_MODEL = 'openai/gpt-oss-120b';

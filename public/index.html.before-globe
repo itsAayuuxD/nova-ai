@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vexel — Your AI, designed for the way you think</title>
+  <meta name="description" content="Chat, create, code, and talk with Vexel — a fast, free AI assistant built by Aayuxd." />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#050508" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/aether-192.png?v=2" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <meta property="og:site_name" content="Vexel" />
+  <meta property="og:title" content="Vexel — Your AI, designed for the way you think" />
+  <meta property="og:description" content="Chat, create, code, and talk with Vexel — a fast, free AI assistant built by Aayuxd." />
+  <meta property="og:url" content="https://nova-ai-6c4s.onrender.com/" />
+  <meta property="og:image" content="https://nova-ai-6c4s.onrender.com/aether-512.png" />
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebSite","name":"Vexel","alternateName":"Vexel by Aayuxd","url":"https://nova-ai-6c4s.onrender.com/"}
+  
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+        } else {
+          alert('Open this site in full Chrome (⋮ → Open in Chrome), then tap ⋮ → Install app / Add to Home screen.');
+        }
+      });
+    }
+
+  
+    if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {})); }
+  
+    const dlModal = document.getElementById('dlModal');
+    const dlBtn = document.getElementById('installBtn');
+    const dlClose = document.getElementById('dlClose');
+    const dlDeskBtn = document.getElementById('dlDeskBtn');
+    if (dlBtn && dlModal) {
+      dlBtn.onclick = () => dlModal.classList.add('open');
+      dlClose.onclick = () => dlModal.classList.remove('open');
+      dlModal.onclick = (e) => { if (e.target === dlModal) dlModal.classList.remove('open'); };
+      dlModal.querySelectorAll('.dl-tab').forEach((t) => {
+        t.onclick = () => {
+          dlModal.querySelectorAll('.dl-tab').forEach((x) => x.classList.remove('on'));
+          dlModal.querySelectorAll('.dl-pane').forEach((x) => x.classList.remove('on'));
+          t.classList.add('on');
+          document.getElementById('dl-' + t.dataset.dl).classList.add('on');
+        };
+      });
+    }
+    if (dlDeskBtn) {
+      dlDeskBtn.onclick = async () => {
+        if (typeof deferredPrompt !== 'undefined' && deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+        } else {
+          alert('In Chrome or Edge, click the Install icon (⊕) in the address bar or menu → Install Vexel.');
+        }
+      };
+    }
+
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050508;
+      --card: #0c0c12;
+      --card-2: #101019;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-hi: rgba(167, 139, 250, 0.34);
+      --fg: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #8b5cf6;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --max: 1120px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--fg);
+      background:
+        radial-gradient(ellipse 75% 42% at 50% -6%, rgba(124, 58, 237, 0.24), transparent 64%),
+        radial-gradient(ellipse 40% 34% at 86% 14%, rgba(56, 189, 248, 0.1), transparent 62%),
+        var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+
+    /* Solid sticky navbar */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: #050508;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 17px; letter-spacing: -0.025em; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6 60%, #38bdf8);
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.42);
+    }
+    .links { display: flex; gap: 28px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+    .links a:hover { color: var(--fg); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 99px; font-size: 13.5px; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; transition: transform .15s, background .15s, border-color .15s;
+    }
+    .btn-white { background: #fff; color: #09090b; }
+    .btn-white:hover { transform: translateY(-1px); background: #e4e4e7; }
+    .btn-primary {
+      background: linear-gradient(95deg, #6366f1, #8b5cf6 58%, #38bdf8);
+      color: #fff; box-shadow: 0 8px 30px rgba(124, 58, 237, 0.35);
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-ghost { background: rgba(255,255,255,.04); border-color: var(--line); color: var(--fg); }
+    .btn-ghost:hover { border-color: var(--line-hi); background: rgba(139,92,246,.08); }
+    .burger { display: none; width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font-size: 18px; cursor: pointer; }
+    .drawer { display: none; flex-direction: column; gap: 12px; padding: 12px 22px 18px; border-top: 1px solid var(--line); background: #050508; }
+    .drawer.open { display: flex; }
+    .drawer a { font-size: 15px; color: var(--muted); }
+
+    /* Hero */
+    .hero { padding: 64px 0 40px; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; align-items: center; gap: 48px; }
+    .eyebrow-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px;
+      font-size: 12px; font-weight: 600; color: #e4e4e7; background: var(--card); border: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    h1 {
+      margin: 0 0 18px; font-size: clamp(36px, 5.6vw, 60px);
+      font-weight: 800; line-height: 1.04; letter-spacing: -0.04em;
+    }
+    h1 span {
+      background: linear-gradient(95deg, #c4b5fd 10%, #7dd3fc 90%);
+      -webkit-background-clip: text; color: transparent;
+    }
+    .lead { margin: 0 0 28px; font-size: 16.5px; color: var(--muted); max-width: 500px; line-height: 1.65; }
+    .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* Specular glass orb */
+    .orb-frame {
+      position: relative; aspect-ratio: 1 / 1; max-width: 390px; width: 100%; margin: 0 auto;
+      border-radius: 30px; display: grid; place-items: center;
+      background:
+        radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, rgba(124,58,237,0.22), #0a0a11 70%);
+      background-size: 20px 20px, 100% 100%;
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.09), 0 30px 70px rgba(0,0,0,0.55);
+    }
+    .ring {
+      position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,0.09);
+      animation: orbit 22s linear infinite;
+    }
+    .ring-a { width: 76%; height: 76%; border-top-color: rgba(125,211,252,0.7); }
+    .ring-b { width: 88%; height: 40%; border-right-color: rgba(196,181,253,0.72); animation-duration: 30s; animation-direction: reverse; }
+    .orb {
+      width: 50%; height: 50%; border-radius: 50%; position: relative; display: grid; place-items: center;
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255,255,255,0.92), rgba(196,181,253,0.38) 24%, rgba(76,29,149,0.92) 60%, #090612 100%);
+      box-shadow: 0 0 64px rgba(139,92,246,0.42), 0 0 28px rgba(56,189,248,0.25), inset 0 -16px 32px rgba(0,0,0,0.6), inset 0 0 22px rgba(125,211,252,0.3);
+    }
+    .orb-tag {
+      position: absolute; z-index: 3; padding: 5px 11px; border-radius: 99px;
+      font-size: 11.5px; font-weight: 600; background: #0d0d16; border: 1px solid var(--line);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    }
+    .t1 { top: 12%; left: 7%; color: #e4e4e7; }
+    .t2 { bottom: 13%; right: 7%; color: #bae6fd; border-color: rgba(56,189,248,0.35); }
+    @keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* Trust strip */
+    .trust {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      margin: 42px 0 18px; padding: 16px 18px; border-radius: 14px;
+      border: 1px solid var(--line); background: var(--card);
+      text-align: center; font-size: 13px; font-weight: 500; color: #d4d4d8;
+    }
+    .trust b { color: var(--green); font-weight: 700; margin-right: 4px; }
+
+    /* Sections */
+    section.sec { padding: 62px 0; }
+    .sec-head { max-width: 580px; margin-bottom: 34px; }
+    .sec-head.center { margin: 0 auto 34px; text-align: center; }
+    .kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #a78bfa; margin-bottom: 8px; }
+    h2 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+    .sec-head p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+    /* Interactive App Window */
+    .window {
+      border: 1px solid var(--line); border-radius: 20px; background: var(--card);
+      overflow: hidden; box-shadow: 0 28px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07);
+    }
+    .win-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px; border-bottom: 1px solid var(--line); background: #09090f; flex-wrap: wrap;
+    }
+    .dots { display: flex; gap: 7px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.14); }
+    .tabs { display: flex; gap: 4px; padding: 3px; border-radius: 99px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); }
+    .tab {
+      padding: 5px 14px; border: none; border-radius: 99px; font-size: 12.5px; font-weight: 600;
+      background: transparent; color: var(--muted); cursor: pointer;
+    }
+    .tab.on { background: #fff; color: #09090b; }
+    .win-body { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 16px; padding: 20px; }
+    .pane { background: #07070b; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+    .pane-h { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .msg { padding: 11px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.55; margin-bottom: 10px; }
+    .msg-u { background: rgba(139,92,246,0.16); border: 1px solid rgba(167,139,250,0.28); margin-left: 12%; }
+    .msg-a { background: rgba(255,255,255,0.035); border: 1px solid var(--line); margin-right: 6%; color: #e4e4e7; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip { font-size: 11.5px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+    pre.code { margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.65; color: #c4b5fd; overflow-x: auto; }
+    .copy-btn {
+      font-size: 11.5px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04); color: var(--fg); cursor: pointer;
+    }
+
+    /* Asymmetric Bento Grid */
+    .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .tile {
+      background: linear-gradient(170deg, var(--card-2), var(--card));
+      border: 1px solid var(--line); border-radius: 18px; padding: 24px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+      transition: transform .15s, border-color .15s;
+    }
+    .tile:hover { transform: translateY(-2px); border-color: var(--line-hi); }
+    .tile.wide { grid-column: span 2; }
+    .ti {
+      width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+      margin-bottom: 16px; border: 1px solid var(--line); background: rgba(139,92,246,0.12); color: #c4b5fd;
+    }
+    .tile h3 { margin: 0 0 6px; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
+    .tile p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .step-n { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #a78bfa; font-weight: 600; margin-bottom: 10px; display: block; }
+
+    /* Table */
+    .tbl-box { border: 1px solid var(--line); border-radius: 18px; background: var(--card); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
+    th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); background: #09090f; }
+    tr:last-child td { border-bottom: none; }
+    .yes { color: var(--green); font-weight: 600; }
+
+    /* FAQ */
+    .faq { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0 18px; }
+    summary {
+      list-style: none; cursor: pointer; padding: 16px 0; font-weight: 600; font-size: 15px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; color: var(--muted); font-size: 20px; }
+    details[open] summary::after { content: '−'; color: var(--fg); }
+    details p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+
+    /* CTA Band */
+    .cta-box {
+      padding: 46px 26px; text-align: center; border-radius: 24px;
+      background: radial-gradient(circle at 50% 0%, rgba(139,92,246,0.32), #0c0c14 70%);
+      border: 1px solid var(--line-hi);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+    .cta-box p { color: var(--muted); max-width: 460px; margin: 0 auto 24px; font-size: 15.5px; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--line); padding: 28px 0 38px; margin-top: 40px; font-size: 13px; color: var(--muted); }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    .flinks { display: flex; flex-wrap: wrap; gap: 22px; }
+    .flinks a:hover { color: var(--fg); }
+
+    @media (max-width: 860px) {
+      .links, .nav > .btn-white { display: none; }
+      .burger { display: inline-grid; place-items: center; }
+      .hero { padding-top: 38px; }
+      .hero-grid, .win-body, .bento, .steps { grid-template-columns: 1fr; }
+      .tile.wide { grid-column: auto; }
+      .trust { grid-template-columns: repeat(2, 1fr); }
+      .orb-frame { max-width: 300px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ring { animation: none; }
+      html { scroll-behavior: auto; }
+    }
+  
+    #dlModal { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.78); display: none; align-items: center; justify-content: center; padding: 18px; }
+    #dlModal.open { display: flex; }
+    .dl-card { width: 100%; max-width: 420px; background: #0c0c14; border: 1px solid rgba(167,139,250,.32); border-radius: 22px; padding: 20px; box-shadow: 0 24px 70px rgba(0,0,0,.7); }
+    .dl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .dl-head h3 { margin: 0; font-size: 18px; font-weight: 800; }
+    .dl-x { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #fff; font-size: 18px; cursor: pointer; }
+    .dl-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 99px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); margin-bottom: 16px; }
+    .dl-tab { padding: 7px 6px; border: none; border-radius: 99px; font-size: 12.5px; font-weight: 600; background: transparent; color: #a1a1aa; cursor: pointer; }
+    .dl-tab.on { background: #fff; color: #09090b; }
+    .dl-pane { display: none; text-align: center; }
+    .dl-pane.on { display: block; }
+    .dl-pane p { color: #a1a1aa; font-size: 13.5px; margin: 0 0 16px; }
+    .dl-sub { font-size: 11.5px; color: #71717a; margin-top: 10px; }
+
+  
+    .plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .plan {
+      position: relative; display: flex; flex-direction: column;
+      background: linear-gradient(170deg, #101019, #0c0c12);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 22px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .plan.live { border-color: rgba(52,211,153,0.42); }
+    .plan.pop { border-color: rgba(167,139,250,0.46); background: linear-gradient(170deg, rgba(76,29,149,0.22), #0c0c12); }
+    .p-badge {
+      display: inline-block; width: fit-content; font-size: 10.5px; font-weight: 700;
+      letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px;
+      margin-bottom: 12px; color: #c4b5fd; background: rgba(139,92,246,0.14); border: 1px solid rgba(167,139,250,0.3);
+    }
+    .plan.live .p-badge { color: #6ee7b7; background: rgba(16,185,129,0.14); border-color: rgba(52,211,153,0.38); }
+    .plan h3 { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
+    .p-price { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 12px; }
+    .p-price small { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .p-list { list-style: none; padding: 0; margin: 0 0 18px; font-size: 13px; color: var(--muted); flex: 1; }
+    .p-list li { padding: 4px 0; }
+    .p-list li::before { content: '✓ '; color: #a78bfa; font-weight: 700; }
+    .plan.live .p-list li::before { color: #34d399; }
+    .p-soon {
+      width: 100%; padding: 10px; border-radius: 99px; font-size: 13px; font-weight: 600;
+      text-align: center; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); color: #a1a1aa;
+    }
+    @media (max-width: 960px) { .plans { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .plans { grid-template-columns: 1fr; } }
+
+  </style>
+<style id="vx-mobile-polish">
+  @media (max-width: 600px) {
+    .hero .cta,
+    .cta {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px !important;
+      width: 100% !important;
+      margin-top: 18px !important;
+    }
+    .hero .cta > *:first-child,
+    .cta > *:first-child {
+      grid-column: 1 / -1 !important;
+      width: 100% !important;
+      justify-content: center !important;
+    }
+    .hero .cta > *:not(:first-child),
+    .cta > *:not(:first-child) {
+      width: 100% !important;
+      justify-content: center !important;
+      text-align: center !important;
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+      white-space: nowrap !important;
+    }
+    .hero {
+      gap: 24px !important;
+      padding-bottom: 24px !important;
+    }
+    .trust {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px 14px !important;
+      padding: 16px 14px !important;
+      align-items: center !important;
+    }
+    .trust > * {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 7px !important;
+      text-align: left !important;
+      font-size: 13px !important;
+      padding: 2px 4px !important;
+      white-space: nowrap !important;
+    }
+  }
+</style>
+<style id="vx-orb-polish">
+  .orb-frame {
+    position: relative !important;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(99,102,241,0.16), transparent 62%),
+      radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+      #07070d !important;
+    background-size: 100% 100%, 22px 22px, 100% 100% !important;
+    border: 1px solid rgba(139,92,246,0.18) !important;
+    overflow: hidden !important;
+  }
+  .orb-frame .ring-a,
+  .orb-frame .ring-b,
+  .orb-frame .orb {
+    display: none !important;
+  }
+  #vxGlobeCanvas {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    max-width: 310px;
+    max-height: 310px;
+    display: block;
+    margin: 0 auto;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  #vxGlobeCanvas:active { cursor: grabbing; }
+  .orb-tag { z-index: 4 !important; }
+  .orb-tag.t1 { top: 16px !important; left: 16px !important; }
+  .orb-tag.t2 { bottom: 16px !important; right: 16px !important; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="/">
+        <span class="brand-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>
+        </span>
+        <span>Vexel</span>
+      </a>
+      <nav class="links" aria-label="Primary">
+        <a href="#preview">Preview</a>
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#plans">Plans</a>
+        <a href="#faq">FAQ</a>
+        <a href="/privacy.html">Privacy</a>
+      </nav>
+      <a class="btn btn-white" href="/chat.html">Start Chatting</a>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+    <div class="drawer" id="drawer">
+      <a href="#preview">Preview</a>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a href="/privacy.html">Privacy</a>
+      <a class="btn btn-primary" href="/chat.html" style="margin-top:4px">Start Chatting</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow-pill"><span class="dot"></span> Built by Aayuxd</div>
+            <h1>Your AI, designed for the way <span>you think.</span></h1>
+            <p class="lead">Chat, create, code, and talk with one fast assistant built to help you move from idea to done — free to start right in your browser.</p>
+            <div class="ctas">
+              <a class="btn btn-primary" href="/chat.html">Start Chatting →</a>
+              <a class="btn btn-ghost" href="#preview">Explore Vexel</a>
+              <button class="btn btn-ghost" id="installBtn" type="button" style="border-color:rgba(56,189,248,.38);color:#bae6fd">↓ Install App</button>
+            </div>
+          </div>
+          <div class="orb-frame" aria-hidden="true">
+            <span class="orb-tag t1">✦ Chat &amp; Code</span>
+            <span class="orb-tag t2">● Voice Ready</span>
+            <div class="ring ring-a"></div>
+            <div class="ring ring-b"></div>
+            <div class="orb">
+              <svg viewBox="0 0 64 64" width="54%" height="54%" fill="none" style="filter:drop-shadow(0 0 18px rgba(240,171,252,.72))">
+                <path d="M32 6l6.2 19.8L58 32l-19.8 6.2L32 58l-6.2-19.8L6 32l19.8-6.2L32 6z" fill="url(#sg)"/>
+                <defs><linearGradient id="sg" x1="10" y1="10" x2="54" y2="54"><stop stop-color="#fff"/><stop offset=".5" stop-color="#d8b4fe"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="trust">
+          <span><b>✓</b> Free to start</span>
+          <span><b>✓</b> Private by design</span>
+          <span><b>✓</b> Built for creators</span>
+          <span><b>✓</b> No card required</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="preview">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="kicker">Product preview</div>
+          <h2>One focused space for every workflow</h2>
+          <p>Switch effortlessly between chat, clean code, and natural voice.</p>
+        </div>
+        <div class="window">
+          <div class="win-top">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <div class="tabs" role="tablist">
+              <button class="tab on" data-mode="chat">Chat</button>
+              <button class="tab" data-mode="code">Code</button>
+              <button class="tab" data-mode="voice">Voice</button>
+            </div>
+            <span style="font-size:12px;color:var(--muted)">Vexel Flash Lite</span>
+          </div>
+          <div class="win-body">
+            <div class="pane">
+              <div class="pane-h"><span>Conversation</span><span style="color:var(--green)">● Ready</span></div>
+              <div class="msg msg-u" id="pvUser">Explain recursion like I'm 16 with a real-life example.</div>
+              <div class="msg msg-a" id="pvAi">It's when a function solves a big problem by calling itself on a smaller version — like opening nested boxes until you hit the smallest one (your base case).</div>
+              <div class="chips">
+                <span class="chip">Step by step</span>
+                <span class="chip">Export PDF</span>
+                <span class="chip">Try Hinglish</span>
+              </div>
+            </div>
+            <div class="pane">
+              <div class="pane-h"><span>Live snippet</span><button class="copy-btn" id="copyBtn">Copy</button></div>
+              <pre class="code" id="pvCode">function countdown(n) {
+  if (n &lt;= 0) return 'Done';
+  console.log(n);
+  return countdown(n - 1);
+}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="features">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="kicker">Features</div>
+          <h2>Built for speed, clarity, and daily use</h2>
+        </div>
+        <div class="bento">
+          <article class="tile wide">
+            <div class="ti"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+            <h3>Intelligent chat in your style</h3>
+            <p>Ask anything, study step by step, summarize long notes, or switch naturally between English, Hinglish, and 18 languages.</p>
+          </article>
+          <article class="tile">
+            <div class="ti" style="color:#7dd3fc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></div>
+            <h3>Code assistance</h3>
+            <p>Write, explain, and debug HTML, JS, and Python with clean copy-ready blocks.</p>
+          </article>
+          <article class="tile">
+            <div class="ti" style="color:#f0abfc"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4 17l5-5 4 4 3-3 4 4"/></svg></div>
+            <h3>Creative generation</h3>
+            <p>Create images, clean PDF exports, study packs, and sharper writing drafts.</p>
+          </article>
+          <article class="tile">
+            <div class="ti" style="color:#6ee7b7"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4"/></svg></div>
+            <h3>Live voice mode</h3>
+            <p>Speak hands-free and hear quick spoken responses right in your browser.</p>
+          </article>
+          <article class="tile">
+            <div class="ti" style="color:#fcd34d"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 3v6c0 5-3 8.5-7 10-4-1.5-7-5-7-10V5l7-3z"/></svg></div>
+            <h3>Local-first privacy</h3>
+            <p>Preferences, tone, and offline Vault notes stay saved directly on your device.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="how">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="kicker">How it works</div>
+          <h2>From idea to done in three steps</h2>
+        </div>
+        <div class="steps">
+          <div class="tile"><span class="step-n">01</span><h3>Ask anything</h3><p>Type or speak a prompt, attach a document or photo, and pick your tone.</p></div>
+          <div class="tile"><span class="step-n">02</span><h3>Create &amp; collaborate</h3><p>Iterate on code, visuals, PDFs, or study material without leaving the chat.</p></div>
+          <div class="tile"><span class="step-n">03</span><h3>Move faster</h3><p>Copy clean outputs, save Vault notes offline, and reopen anytime on mobile or desktop.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap">
+        <div class="tbl-box">
+          <table>
+            <thead><tr><th>What matters</th><th>Vexel</th><th>Typical paid-only tools</th></tr></thead>
+            <tbody>
+              <tr><td>Free to start, no card required</td><td class="yes">✓ Included</td><td>Often gated upfront</td></tr>
+              <tr><td>Chat, code, images &amp; voice together</td><td class="yes">✓ All in one</td><td>Split across plans</td></tr>
+              <tr><td>Mobile-first installable PWA</td><td class="yes">✓ Works instantly</td><td>Varies by device</td></tr>
+              <tr><td>On-device preferences &amp; Vault</td><td class="yes">✓ Local-first</td><td>Cloud-only defaults</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="sec" id="plans">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="kicker">Plans</div>
+          <h2>Free today. More power soon.</h2>
+          <p>Vexel is currently 100% free while we grow. Future optional tiers are previewed below.</p>
+        </div>
+        <div class="plans">
+          <article class="plan live">
+            <span class="p-badge">Active Now</span>
+            <h3>Free</h3>
+            <div class="p-price">₹0 <small>/ mo</small></div>
+            <ul class="p-list">
+              <li>Daily chat &amp; Hinglish</li>
+              <li>Code help &amp; PDF export</li>
+              <li>Image generation (capped)</li>
+              <li>Voice &amp; Playground</li>
+            </ul>
+            <a class="btn btn-primary" href="/chat.html" style="width:100%">Start Chatting →</a>
+          </article>
+          <article class="plan">
+            <span class="p-badge">Coming Soon</span>
+            <h3>Plus</h3>
+            <div class="p-price">₹199 <small>/ mo</small></div>
+            <ul class="p-list">
+              <li>Higher daily Gemini Flash cap</li>
+              <li>More Flux image generations</li>
+              <li>Faster priority responses</li>
+              <li>Saved workspace sync</li>
+            </ul>
+            <div class="p-soon">Coming Soon</div>
+          </article>
+          <article class="plan pop">
+            <span class="p-badge">Coming Soon</span>
+            <h3>Pro</h3>
+            <div class="p-price">₹499 <small>/ mo</small></div>
+            <ul class="p-list">
+              <li>Gemini Pro / Claude Sonnet</li>
+              <li>Deep coding &amp; long docs</li>
+              <li>Fast Whisper voice mode</li>
+              <li>Expanded creative limits</li>
+            </ul>
+            <div class="p-soon">Coming Soon</div>
+          </article>
+          <article class="plan">
+            <span class="p-badge">Coming Soon</span>
+            <h3>Ultra</h3>
+            <div class="p-price">₹1,499 <small>/ mo</small></div>
+            <ul class="p-list">
+              <li>Flagship reasoning models</li>
+              <li>Highest monthly token budget</li>
+              <li>Early access to new features</li>
+              <li>Priority support</li>
+            </ul>
+            <div class="p-soon">Coming Soon</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="faq">
+      <div class="wrap">
+        <div class="sec-head center">
+          <div class="kicker">FAQ</div>
+          <h2>Quick answers</h2>
+        </div>
+        <div class="faq">
+          <details><summary>Is Vexel really free to start?</summary><p>Yes — open Vexel directly in your browser with no credit card required.</p></details>
+          <details><summary>Can I install it like an app on Android?</summary><p>Yes. Open it in Chrome on Android and tap Add to Home Screen.</p></details>
+          <details><summary>Where are my preferences and Vault notes stored?</summary><p>Locally in your browser on your device. Read the full <a href="/privacy.html" style="color:#c4b5fd;text-decoration:underline">Privacy Policy</a>.</p></details>
+          <details><summary>Who built Vexel?</summary><p>Vexel is independently built and maintained by Aayuxd.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" style="padding-top:20px">
+      <div class="wrap">
+        <div class="cta-box">
+          <h2>Ready to think faster?</h2>
+          <p>Start chatting, coding, and creating with Vexel right now — free in your browser.</p>
+          <a class="btn btn-primary" href="/chat.html" style="padding:13px 28px;font-size:15px">Start Chatting →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div><strong style="color:#fff">Vexel</strong> — Fast AI assistant for chat, code, creation &amp; voice.</div>
+      <div class="flinks">
+        <a href="/chat.html">Start Chatting</a>
+        <a href="#features">Features</a>
+        <a href="#faq">FAQ</a>
+        <a href="/privacy.html">Privacy</a>
+        <span style="color:#c4b5fd;font-weight:600">Built by Aayuxd</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const burger = document.getElementById('burger');
+    const drawer = document.getElementById('drawer');
+    burger.onclick = () => {
+      const o = drawer.classList.toggle('open');
+      burger.setAttribute('aria-expanded', String(o));
+    };
+    drawer.querySelectorAll('a').forEach((a) => a.onclick = () => { drawer.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); });
+
+    const data = {
+      chat: {
+        u: "Explain recursion like I'm 16 with a real-life example.",
+        a: "It's when a function solves a big problem by calling itself on a smaller version — like opening nested boxes until you hit the smallest one (your base case).",
+        c: "function countdown(n) {\n  if (n <= 0) return 'Done';\n  console.log(n);\n  return countdown(n - 1);\n}"
+      },
+      code: {
+        u: "Write a clean zero-dependency JS timer.",
+        a: "Here's a minimal timer helper that ticks once per second and returns a cancel function.",
+        c: "function startTimer(sec, onTick) {\n  const id = setInterval(() => {\n    onTick(sec);\n    if (--sec < 0) clearInterval(id);\n  }, 1000);\n  return () => clearInterval(id);\n}"
+      },
+      voice: {
+        u: "“Hey Vexel, quiz me on Newton's first law.”",
+        a: "Question 1: What keeps a moving object in motion unless a net external force acts on it?",
+        c: "// Voice mode active\ninput:  'quiz me on Newton\\'s first law'\nreply:  'spoken in real time'"
+      }
+    };
+    document.querySelectorAll('.tab').forEach((t) => t.onclick = () => {
+      document.querySelectorAll('.tab').forEach((x) => x.classList.remove('on'));
+      t.classList.add('on');
+      const d = data[t.dataset.mode];
+      document.getElementById('pvUser').textContent = d.u;
+      document.getElementById('pvAi').textContent = d.a;
+      document.getElementById('pvCode').textContent = d.c;
+    });
+
+    const copyBtn = document.getElementById('copyBtn');
+    copyBtn.onclick = async () => {
+      try { await navigator.clipboard.writeText(document.getElementById('pvCode').textContent); copyBtn.textContent = 'Copied ✓'; setTimeout(() => copyBtn.textContent = 'Copy', 1500); } catch {}
+    };
+  </script>
+
+  <div id="dlModal" role="dialog" aria-modal="true" aria-label="Get Vexel">
+    <div class="dl-card">
+      <div class="dl-head"><h3>Get Vexel</h3><button class="dl-x" id="dlClose" aria-label="Close">×</button></div>
+      <div class="dl-tabs">
+        <button class="dl-tab on" data-dl="android">Android</button>
+        <button class="dl-tab" data-dl="desktop">Windows / Mac</button>
+        <button class="dl-tab" data-dl="ios">iPhone</button>
+      </div>
+      <div class="dl-pane on" id="dl-android">
+        <p>Direct 1-tap APK download straight to your phone's Files &amp; Downloads folder.</p>
+        <a class="btn btn-primary" href="https://github.com/itsAayuuxD/nova-ai/releases/latest/download/Vexel.apk" style="width:100%;padding:13px 18px;font-size:14.5px">↓ Download Vexel.apk (3.2 MB)</a>
+        <div class="dl-sub">Uninstall any old Aether app first if Android asks.</div>
+      </div>
+      <div class="dl-pane" id="dl-desktop">
+        <p>Install Vexel as a fast desktop app using Chrome or Microsoft Edge.</p>
+        <button class="btn btn-primary" id="dlDeskBtn" type="button" style="width:100%;padding:13px 18px;font-size:14.5px">↓ Install Desktop App</button>
+        <div class="dl-sub">Or click the Install icon in your browser's address bar.</div>
+      </div>
+      <div class="dl-pane" id="dl-ios">
+        <p>On iPhone, open <strong>nova-ai-6c4s.onrender.com</strong> in <strong>Safari</strong>, tap the <strong>Share</strong> button, then choose <strong>Add to Home Screen</strong>.</p>
+        <a class="btn btn-ghost" href="/chat.html" style="width:100%;padding:12px 18px">Open Vexel Web App →</a>
+      </div>
+    </div>
+  </div>
+
+<script id="vx-globe-script">
+(() => {
+  const frame = document.querySelector('.orb-frame');
+  if (!frame || document.getElementById('vxGlobeCanvas')) return;
+
+  const canvas = document.createElement('canvas');
+  canvas.id = 'vxGlobeCanvas';
+  canvas.setAttribute('aria-label', 'Interactive 3D Vexel Globe');
+  frame.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  let W = 300, H = 300, R = 108;
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    W = Math.max(220, Math.round(rect.width || 300));
+    H = Math.max(220, Math.round(rect.height || 300));
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    R = Math.min(W, H) * 0.39;
+  }
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+
+  // Fibonacci sphere dots (460 evenly distributed points)
+  const N = 460;
+  const dots = [];
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = golden * i;
+    dots.push({
+      x: Math.cos(theta) * r,
+      y,
+      z: Math.sin(theta) * r,
+      size: 1.0 + ((i * 7) % 5) * 0.16,
+      cyan: i % 9 === 0
+    });
+  }
+
+  // Highlight hub nodes & connecting arcs
+  const hubs = [
+    { lat: 19.07, lon: 72.87 },  // Mumbai / Thane
+    { lat: 51.50, lon: -0.12 },  // London
+    { lat: 40.71, lon: -74.0 },  // New York
+    { lat: 35.67, lon: 139.65 }, // Tokyo
+    { lat: 37.77, lon: -122.4 }, // SF
+    { lat: -33.86, lon: 151.2 }  // Sydney
+  ].map(h => {
+    const phi = (90 - h.lat) * Math.PI / 180;
+    const th = (h.lon + 180) * Math.PI / 180;
+    return {
+      x: -Math.sin(phi) * Math.cos(th),
+      y: Math.cos(phi),
+      z: Math.sin(phi) * Math.sin(th)
+    };
+  });
+
+  const arcs = [[0,1],[0,3],[1,2],[2,4],[3,5],[4,0]];
+
+  let rotY = 1.4;
+  let rotX = 0.24;
+  let velY = 0.0042;
+  let dragging = false;
+  let lastX = 0;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    lastX = e.clientX;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    lastX = e.clientX;
+    rotY += dx * 0.008;
+    velY = dx * 0.0008;
+  });
+  window.addEventListener('pointerup', () => { dragging = false; });
+
+  function project(x, y, z) {
+    // Rotate Y
+    const cy = Math.cos(rotY), sy = Math.sin(rotY);
+    const x1 = x * cy - z * sy;
+    const z1 = x * sy + z * cy;
+    // Rotate X
+    const cx = Math.cos(rotX), sx = Math.sin(rotX);
+    const y2 = y * cx - z1 * sx;
+    const z2 = y * sx + z1 * cx;
+    const scale = 1 / (1 - z2 * 0.22);
+    return {
+      sx: W / 2 + x1 * R * scale,
+      sy: H / 2 - y2 * R * scale,
+      z: z2,
+      scale
+    };
+  }
+
+  let t = 0;
+  function draw() {
+    if (!document.hidden) {
+      t += 0.016;
+      if (!dragging) {
+        rotY += velY;
+        velY += (0.0042 - velY) * 0.03;
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2;
+
+      // Outer atmospheric halo
+      const halo = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.24);
+      halo.addColorStop(0, 'rgba(99,102,241,0.20)');
+      halo.addColorStop(0.55, 'rgba(56,189,248,0.08)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.24, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Deep dark sphere body
+      const body = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.32, R * 0.1, cx, cy, R);
+      body.addColorStop(0, 'rgba(40,36,88,0.65)');
+      body.addColorStop(0.62, 'rgba(11,11,26,0.92)');
+      body.addColorStop(1, 'rgba(5,5,12,0.98)');
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rim border
+      ctx.strokeStyle = 'rgba(129,140,248,0.34)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Back + Front dots
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        const p = project(d.x, d.y, d.z);
+        const depth = (p.z + 1) * 0.5;
+        const alpha = 0.08 + depth * 0.85;
+        ctx.fillStyle = d.cyan
+          ? `rgba(56,189,248,${alpha.toFixed(2)})`
+          : `rgba(196,181,253,${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, d.size * (0.55 + depth * 0.72), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Animated curved signal arcs
+      arcs.forEach(([a, b], idx) => {
+        const A = hubs[a], B = hubs[b];
+        const pa = project(A.x, A.y, A.z);
+        const pb = project(B.x, B.y, B.z);
+        if (pa.z < -0.25 && pb.z < -0.25) return;
+
+        // Elevated midpoint
+        const mx = (A.x + B.x) * 0.5;
+        const my = (A.y + B.y) * 0.5;
+        const mz = (A.z + B.z) * 0.5;
+        const ml = Math.hypot(mx, my, mz) || 1;
+        const lift = 1.38;
+        const pm = project((mx / ml) * lift, (my / ml) * lift, (mz / ml) * lift);
+
+        ctx.strokeStyle = 'rgba(167,139,250,0.34)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(pa.sx, pa.sy);
+        ctx.quadraticCurveTo(pm.sx, pm.sy, pb.sx, pb.sy);
+        ctx.stroke();
+
+        // Moving pulse dot along arc
+        const u = (t * 0.42 + idx * 0.27) % 1;
+        const ix = (1-u)*(1-u)*pa.sx + 2*(1-u)*u*pm.sx + u*u*pb.sx;
+        const iy = (1-u)*(1-u)*pa.sy + 2*(1-u)*u*pm.sy + u*u*pb.sy;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(ix, iy, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Hub nodes
+      hubs.forEach(h => {
+        const p = project(h.x, h.y, h.z);
+        if (p.z < -0.1) return;
+        const pulse = 0.5 + 0.5 * Math.sin(t * 3 + h.x * 4);
+        ctx.fillStyle = `rgba(56,189,248,${(0.18 + pulse * 0.25).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, 5 + pulse * 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
