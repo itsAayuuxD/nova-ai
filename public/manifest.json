@@ -6,8 +6,8 @@
   "start_url": "/chat.html",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#05070e",
-  "theme_color": "#05070e",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "/vexel-logo.png?v=4",
