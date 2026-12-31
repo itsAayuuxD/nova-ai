@@ -841,6 +841,93 @@
     }
   }
 </style>
+<style id="vx-perf-60fps">
+  /* 1) Kill background-attachment:fixed repaint lag; use lightweight GPU backdrop */
+  body {
+    background: #060612 !important;
+    background-attachment: scroll !important;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    transform: translateZ(0);
+    background:
+      radial-gradient(ellipse 68% 46% at 16% 12%, rgba(37,99,235,0.26), transparent 62%),
+      radial-gradient(ellipse 64% 44% at 86% 16%, rgba(192,38,211,0.22), transparent 60%),
+      radial-gradient(ellipse 56% 40% at 50% 46%, rgba(124,58,237,0.14), transparent 65%),
+      radial-gradient(ellipse 60% 45% at 14% 80%, rgba(56,189,248,0.12), transparent 62%),
+      radial-gradient(ellipse 60% 45% at 86% 84%, rgba(168,85,247,0.16), transparent 62%),
+      linear-gradient(180deg, #070716 0%, #050510 55%, #070616 100%);
+  }
+
+  /* 2) Replace heavy live backdrop-filter blurs on scrolling cards with crisp glossy midnight surfaces */
+  header, nav {
+    background: rgba(6,6,18,0.92) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  section .card,
+  section article,
+  .step,
+  details,
+  .trust,
+  table,
+  .btn-ghost,
+  a.btn-ghost,
+  button.btn-ghost,
+  #installBtn {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  section .card,
+  section article,
+  .step,
+  details,
+  .trust,
+  table {
+    background: linear-gradient(180deg, rgba(20,22,44,0.82) 0%, rgba(11,12,26,0.88) 100%) !important;
+  }
+
+  /* 3) Replace expensive animated blur() + double drop-shadow on globe with pure GPU opacity/transform */
+  .orb-frame::before {
+    filter: none !important;
+    background:
+      radial-gradient(circle at 36% 48%, rgba(56,189,248,0.28), transparent 55%),
+      radial-gradient(circle at 66% 52%, rgba(217,70,239,0.26), transparent 55%) !important;
+    will-change: transform, opacity;
+  }
+  .orb-frame .orb {
+    will-change: transform;
+  }
+  .orb-frame .orb img {
+    filter: none !important;
+    will-change: transform;
+  }
+
+  /* 4) Clean crisp 60fps scroll reveals */
+  .vx-rev {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+    transition: opacity 0.45s cubic-bezier(0.22,1,0.36,1), transform 0.45s cubic-bezier(0.22,1,0.36,1) !important;
+  }
+  .vx-rev.in {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  .btn-primary::after,
+  .vx-plan-pro::after {
+    will-change: transform;
+  }
+
+  /* Keep lightweight starfield ultra-smooth */
+  #vxStars {
+    transform: translateZ(0);
+    will-change: transform;
+  }
+</style>
 </head>
 <body>
   <header>
