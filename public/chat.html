@@ -310,16 +310,46 @@
     overflow-x: hidden !important;
     box-sizing: border-box !important;
   }
+  /* Keep every message row strictly inside screen width */
   .message,
-  .bubble,
   [class*="msg-row"],
-  [class*="message-row"],
-  [class*="bubble"] {
+  [class*="message-row"] {
+    display: flex !important;
     max-width: 100% !important;
+    width: 100% !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
-    overflow-wrap: anywhere !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 10px !important;
+  }
+  /* Avatar stays fixed width */
+  .message > .avatar,
+  .message > [class*="avatar"],
+  [class*="msg-row"] > [class*="avatar"] {
+    flex: 0 0 auto !important;
+  }
+  /* Bubble takes ONLY the remaining space next to the avatar (never overflows right edge!) */
+  .message .bubble,
+  .message .message-body,
+  .message .content,
+  .message > div:last-child,
+  [class*="msg-row"] > div:last-child,
+  [class*="message-row"] > div:last-child {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: calc(100% - 46px) !important;
+    box-sizing: border-box !important;
+    overflow-wrap: break-word !important;
     word-break: break-word !important;
+    white-space: normal !important;
+    padding: 12px 14px !important;
+  }
+  .message.user .bubble,
+  .message.user > div:last-child {
+    flex: 0 1 auto !important;
+    max-width: 84% !important;
   }
   pre {
     max-width: 100% !important;
