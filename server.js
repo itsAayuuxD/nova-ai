@@ -754,6 +754,58 @@ app.post('/api/upload-image', async (req, res) => {
   }
 });
 
+
+// === Vexel Welcome Email (Brevo Free API) ===
+const _vxWelcomeSent = new Set();
+app.post('/api/send-welcome', async (req, res) => {
+  try {
+    const key = process.env.BREVO_API_KEY;
+    if (!key) return res.status(503).json({ error: 'Email service not configured' });
+
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const name = String(req.body?.name || 'there').trim().slice(0, 60);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'Valid email required' });
+    }
+    if (_vxWelcomeSent.has(email) && !req.body?.force) {
+      return res.json({ ok: true, skipped: true });
+    }
+
+    const fsMod = await import('node:fs');
+    const pathMod = await import('node:path');
+    const tplPath = pathMod.join(process.cwd(), 'vexel-welcome-email.html');
+    let html = fsMod.readFileSync(tplPath, 'utf8');
+    html = html.replace(/\{\{UNSUBSCRIBE_URL\}\}/g, 'mailto:tryvexel+support@gmail.com?subject=Unsubscribe');
+
+    const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'accept': 'application/json',
+        'content-type': 'application/json',
+        'api-key': key
+      },
+      body: JSON.stringify({
+        sender: { name: 'Vexel', email: 'tryvexel@gmail.com' },
+        replyTo: { name: 'Vexel Support', email: 'tryvexel+support@gmail.com' },
+        to: [{ email, name }],
+        subject: 'Welcome to Vexel — tap a chat to start',
+        htmlContent: html
+      })
+    });
+
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      console.error('Brevo error:', r.status, data);
+      return res.status(502).json({ error: data.message || 'Brevo send failed', status: r.status });
+    }
+    _vxWelcomeSent.add(email);
+    res.json({ ok: true, messageId: data.messageId || null });
+  } catch (err) {
+    console.error('send-welcome error:', err);
+    res.status(500).json({ error: 'Failed to send welcome email' });
+  }
+});
+
 app.listen(PORT, () => {
     console.log(`\n  Vexel is running at http://localhost:${PORT}`);
 mountVexelLiveWS(_vxServer);
