@@ -1,3 +1,22 @@
+
+/* vx-welcome-auto */
+function _vxSendWelcomeOnce(u) {
+  try {
+    var email = (u && u.email ? String(u.email) : '').trim().toLowerCase();
+    if (!email) return;
+    var flag = 'vexel_welcome_sent_' + email;
+    if (localStorage.getItem(flag)) return;
+    localStorage.setItem(flag, '1');
+    fetch('/api/send-welcome', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, name: (u.displayName || u.name || '').trim() })
+    }).catch(function () {
+      try { localStorage.removeItem(flag); } catch (e) {}
+    });
+  } catch (e) {}
+}
+
 /* Vexel Firebase Auth v1 — Clean Google Sign-In (₹0, zero bundler needed) */
 (function () {
   if (window.__vxAuthLoaded) return;
@@ -105,7 +124,7 @@
         currentUser = user || null;
         try {
           if (user) {
-            localStorage.setItem('vexel_auth_user', JSON.stringify({ name: user.displayName || '', email: user.email || '', photo: user.photoURL || '' }));
+            localStorage.setItem('vexel_auth_user', JSON.stringify({ name: user.displayName || '', email: user.email || '', photo: user.photoURL || '' })); try { _vxSendWelcomeOnce(JSON.parse(localStorage.getItem('vexel_auth_user') || 'null')); } catch (e) {}
           } else {
             localStorage.removeItem('vexel_auth_user');
           }
