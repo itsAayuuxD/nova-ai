@@ -102,6 +102,9 @@
       }
       .ahl-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; cursor: pointer; }
       .ahl-meta { padding: 7px 9px; font-size: 11px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ahl-card { position: relative; }
+      .ahl-del { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border: none; border-radius: 50%; background: rgba(0,0,0,0.72); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; z-index: 2; display: flex; align-items: center; justify-content: center; }
+      .ahl-del:active { background: #ef4444; transform: scale(0.92); }
       .ahl-empty { grid-column: 1 / -1; text-align: center; opacity: .68; font-size: 14px; padding: 60px 16px; line-height: 1.5; }
     `;
     document.head.appendChild(st);
@@ -119,7 +122,7 @@
       ov.id = 'ahLibOverlay';
       ov.innerHTML = `
         <div class="ahl-head">
-          <h3>🖼️ Aether Library</h3>
+          <h3>🖼️ Vexel Library</h3>
           <button type="button" class="ahl-close">&times;</button>
         </div>
         <div class="ahl-grid" id="ahlGrid"></div>
@@ -128,26 +131,65 @@
       document.body.appendChild(ov);
     }
     const grid = ov.querySelector('#ahlGrid');
-    const lib = loadLib();
-    grid.innerHTML = '';
-    if (!lib.length) {
-      grid.innerHTML = '<div class="ahl-empty">No generated images yet.<br>Ask Aether to generate an image and it will automatically appear here!</div>';
-    } else {
-      lib.forEach((item) => {
-        const card = document.createElement('div');
-        card.className = 'ahl-card';
-        const img = document.createElement('img');
-        img.src = item.src;
-        img.alt = item.prompt || 'Aether image';
-        img.addEventListener('click', () => window.open(item.src, '_blank'));
-        const meta = document.createElement('div');
-        meta.className = 'ahl-meta';
-        meta.textContent = item.prompt || 'Aether Image';
-        card.appendChild(img);
-        card.appendChild(meta);
-        grid.appendChild(card);
+    const rawLib = loadLib();
+  let deleted = [];
+  try { deleted = JSON.parse(localStorage.getItem('vexel_lib_deleted') || '[]'); } catch {}
+  const deletedSet = new Set(deleted);
+  const seen = new Set();
+  const lib = [];
+  rawLib.forEach((item) => {
+    const src = String(item && item.src || '').trim();
+    if (!src || deletedSet.has(src) || seen.has(src)) return;
+    seen.add(src);
+    lib.push({ ...item, src });
+  });
+  if (lib.length !== rawLib.length) {
+    const updated = lib;
+    saveLib(updated);
+  }
+  const countEl = document.getElementById('ahLibCount');
+  if (countEl) countEl.textContent = String(lib.length);
+  grid.innerHTML = '';
+  if (!lib.length) {
+    grid.innerHTML = '<div class="ahl-empty">No generated images yet.<br>Ask Vexel to generate an image and it will automatically appear here!</div>';
+  } else {
+    lib.forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'ahl-card';
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'ahl-del';
+      delBtn.title = 'Delete from Library';
+      delBtn.innerHTML = '&times;';
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cur = loadLib().filter((x) => String(x && x.src || '').trim() !== item.src);
+        const updated = cur;
+        saveLib(updated);
+        let delList = [];
+        try { delList = JSON.parse(localStorage.getItem('vexel_lib_deleted') || '[]'); } catch {}
+        if (!delList.includes(item.src)) delList.push(item.src);
+        try { localStorage.setItem('vexel_lib_deleted', JSON.stringify(delList)); } catch {}
+        card.remove();
+        const badge = document.getElementById('ahLibCount');
+        if (badge) badge.textContent = String(grid.querySelectorAll('.ahl-card').length);
+        if (!grid.querySelector('.ahl-card')) {
+          grid.innerHTML = '<div class="ahl-empty">No generated images yet.<br>Ask Vexel to generate an image and it will automatically appear here!</div>';
+        }
       });
-    }
+      const img = document.createElement('img');
+      img.src = item.src;
+      img.alt = item.prompt || 'Vexel image';
+      img.addEventListener('click', () => window.open(item.src, '_blank'));
+      const meta = document.createElement('div');
+      meta.className = 'ahl-meta';
+      meta.textContent = item.prompt || 'Vexel Image';
+      card.appendChild(delBtn);
+      card.appendChild(img);
+      card.appendChild(meta);
+      grid.appendChild(card);
+    });
+  }
     ov.classList.add('open');
   }
 
