@@ -690,7 +690,21 @@ function extractImagePrompt(text) {
   if (/^\/img\s+/i.test(t)) return t.replace(/^\/img\s+/i, '').trim();
   // Pattern A: "generate/make/create/draw (me) (an) image/picture/photo/wallpaper (of) X"
   let m = t.match(/^(?:please\s+)?(?:can you\s+|could you\s+)?(?:generate|create|make|draw|paint|render)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|photo|art|illustration|drawing|wallpaper)\s+(?:of\s+)?(.+)$/i);
-  if (m && m[1]) return m[1].trim();
+
+  // Pattern C: Vexel smart image intent (casual English + extra nouns + Hinglish)
+  if (!m) {
+    const cleanT = t.replace(/^(?:hey|hi|bro|yo|vexel|please|pls|plz|can u|can you|could u|could you|just|ok|okay)[,\s]+/i, '').trim();
+    const imgNouns = '(?:image|img|picture|pic|pics|photo|wallpaper|logo|poster|banner|avatar|pfp|dp|icon|thumbnail|art|artwork|illustration|drawing|sketch|portrait|sticker)';
+    m = cleanT.match(new RegExp('^(?:generate|create|make|draw|paint|render|design|sketch|imagine|show me|give me|gimme)\\s+(?:me\\s+)?(?:an?\\s+|some\\s+)?' + imgNouns + '(?:\\s+(?:of|for|about|showing))?\\s+(.+)$', 'i'));
+    if (!m) {
+      m = cleanT.match(new RegExp('^(?:generate|create|make|draw|paint|render|design|sketch|imagine)\\s+(?:me\\s+)?(?:an?\\s+)?(.+?)\\s+' + imgNouns + '(?:\\s+(.*))?$', 'i'));
+    }
+    if (!m) {
+      // Hinglish: "ek sports car ki photo bana do" / "neon logo banao"
+      const h = cleanT.match(new RegExp('(.+?)\\s+' + imgNouns + '\\s*(?:bana\\s*do|banao|bana|dikha\\s*do|dikhao|create\\s*karo|generate\\s*karo)', 'i'));
+      if (h) m = [h[0], h[1]];
+    }
+  }  if (m && m[1]) return m[1].trim();
   // Pattern B: "make/create/generate X image/picture/photo/wallpaper ..."
   m = t.match(/^(?:please\s+)?(?:can you\s+|could you\s+)?(?:generate|create|make|draw|paint|render)\s+(?:me\s+)?(.+?)\s+(?:image|picture|photo|art|illustration|drawing|wallpaper)(?:\s+(.*))?$/i);
   if (m && m[1]) return (m[1] + (m[2] ? ' ' + m[2] : '')).trim();
