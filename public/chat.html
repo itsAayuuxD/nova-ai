@@ -913,5 +913,30 @@ document.addEventListener('click', (e) => {
 }, true);
 </script>
 <script src="/vexel-cloud-sync.js?v=2"></script>
+
+<script id="vx-q-prefill">
+(function () {
+  try {
+    var q = new URLSearchParams(window.location.search).get('q');
+    if (!q || !q.trim()) return;
+    var tries = 0;
+    var timer = setInterval(function () {
+      var input = document.querySelector('#messageInput, #promptInput, #chatInput, textarea');
+      if (input) {
+        input.value = q.trim();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+        try {
+          var cleanUrl = window.location.pathname + window.location.hash;
+          window.history.replaceState({}, '', cleanUrl);
+        } catch (e) {}
+        clearInterval(timer);
+      } else if (++tries > 20) {
+        clearInterval(timer);
+      }
+    }, 150);
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
