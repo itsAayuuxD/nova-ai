@@ -799,6 +799,21 @@ app.post('/api/send-welcome', async (req, res) => {
       return res.status(502).json({ error: data.message || 'Brevo send failed', status: r.status });
     }
     _vxWelcomeSent.add(email);
+    // Auto-add/update user in Brevo Contacts for automated email series
+    fetch('https://api.brevo.com/v3/contacts', {
+      method: 'POST',
+      headers: {
+        'accept': 'application/json',
+        'content-type': 'application/json',
+        'api-key': key
+      },
+      body: JSON.stringify({
+        email,
+        attributes: { FIRSTNAME: name },
+        listIds: [Number(process.env.BREVO_LIST_ID) || 2],
+        updateEnabled: true
+      })
+    }).catch((e) => console.error('Brevo contact sync error:', e.message));
     res.json({ ok: true, messageId: data.messageId || null });
   } catch (err) {
     console.error('send-welcome error:', err);
