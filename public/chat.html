@@ -296,6 +296,7 @@
 </style>
 <style id="vx-overflow-fix">
   html, body {
+    width: 100% !important;
     max-width: 100vw !important;
     overflow-x: hidden !important;
   }
@@ -303,60 +304,68 @@
   .main-area,
   #chatViewport,
   .chat-viewport,
-  #messages,
-  .messages {
-    max-width: 100% !important;
-    min-width: 0 !important;
-    overflow-x: hidden !important;
-    box-sizing: border-box !important;
-  }
-  /* Keep every message row strictly inside screen width */
-  .message,
-  [class*="msg-row"],
-  [class*="message-row"] {
-    display: flex !important;
-    max-width: 100% !important;
+  #messagesList,
+  .messages-list {
     width: 100% !important;
+    max-width: 100% !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+  #messagesList,
+  .messages-list {
     padding-left: 10px !important;
     padding-right: 10px !important;
-    gap: 10px !important;
   }
-  /* Avatar stays fixed width */
-  .message > .avatar,
-  .message > [class*="avatar"],
-  [class*="msg-row"] > [class*="avatar"] {
-    flex: 0 0 auto !important;
+  .message-row {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    gap: 8px !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
-  /* Bubble takes ONLY the remaining space next to the avatar (never overflows right edge!) */
-  .message .bubble,
-  .message .message-body,
-  .message .content,
-  .message > div:last-child,
-  [class*="msg-row"] > div:last-child,
-  [class*="message-row"] > div:last-child {
+  .message-avatar {
+    flex: 0 0 32px !important;
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .message-row.model .message-bubble {
     flex: 1 1 0% !important;
     min-width: 0 !important;
-    width: auto !important;
-    max-width: calc(100% - 46px) !important;
+    width: 0 !important;
+    max-width: 100% !important;
     box-sizing: border-box !important;
     overflow-wrap: break-word !important;
     word-break: break-word !important;
-    white-space: normal !important;
     padding: 12px 14px !important;
   }
-  .message.user .bubble,
-  .message.user > div:last-child {
-    flex: 0 1 auto !important;
-    max-width: 84% !important;
+  .message-row.user {
+    justify-content: flex-end !important;
   }
-  pre {
+  .message-row.user .message-bubble {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: 85% !important;
+    box-sizing: border-box !important;
+    overflow-wrap: break-word !important;
+    word-break: break-word !important;
+    padding: 11px 14px !important;
+  }
+  .message-bubble pre,
+  .message-bubble .code-block,
+  .message-bubble [class*="code"] {
     max-width: 100% !important;
-    width: 100% !important;
+    min-width: 0 !important;
     box-sizing: border-box !important;
     overflow-x: auto !important;
-    white-space: pre !important;
+  }
+  .message-bubble img,
+  .message-images img {
+    max-width: 100% !important;
+    height: auto !important;
   }
   #vxJumpBottom {
     bottom: 142px !important;
