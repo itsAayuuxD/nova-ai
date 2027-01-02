@@ -2323,3 +2323,46 @@ main, .main-panel, .main-content, .chat-main, .chat-area, .main-area {
   padding: 4px 8px !important;
   font-size: 12px !important;
 }
+
+/* vx-gemini-minimal */
+.message-row.model .message-bubble {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 4px 6px 2px !important;
+}
+.message-actions {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 2px !important;
+  margin-top: 8px !important;
+  padding: 0 !important;
+}
+.msg-action-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: #cbd5e1 !important;
+  border-radius: 999px !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  overflow: hidden !important;
+  cursor: pointer !important;
+}
+.msg-action-btn:active {
+  background: rgba(255,255,255,0.08) !important;
+}
+.msg-action-btn svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex-shrink: 0 !important;
+}
+.msg-action-btn.vx-icon-right {
+  margin-left: auto !important;
+}

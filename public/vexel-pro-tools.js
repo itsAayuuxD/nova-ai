@@ -302,4 +302,29 @@
       }
     }, 350);
   }
+
+  // 6. Clean Gemini-style icon-only action bar
+  var _I = {
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    listen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+    regen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+  };
+  function vxIconifyActions() {
+    document.querySelectorAll('#messagesList .message-row.model .msg-action-btn').forEach(function (btn) {
+      if (btn.dataset.vxIconDone) return;
+      var txt = (btn.textContent || btn.getAttribute('aria-label') || btn.title || '').toLowerCase();
+      var svg = null;
+      if (txt.includes('copy')) { svg = _I.copy; btn.title = 'Copy'; }
+      else if (txt.includes('listen') || txt.includes('speak') || txt.includes('read')) { svg = _I.listen; btn.title = 'Listen'; btn.classList.add('vx-icon-right'); }
+      else if (txt.includes('regen') || txt.includes('retry')) { svg = _I.regen; btn.title = 'Regenerate'; }
+      else if (txt.includes('check') || btn.classList.contains('vx-check-btn')) { svg = _I.check; btn.title = 'Reality Check'; }
+      if (svg) {
+        btn.innerHTML = svg;
+        btn.dataset.vxIconDone = '1';
+      }
+    });
+  }
+  setInterval(vxIconifyActions, 1000);
+  vxIconifyActions();
 })();
