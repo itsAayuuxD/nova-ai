@@ -820,77 +820,78 @@
 })();
 </script>
 <script id="vx-notify-js">
-(() => {
-  if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
+(function () {
+  if (window.__vxNotifyUpgraded || !('Notification' in window) || !('serviceWorker' in navigator)) return;
+  window.__vxNotifyUpgraded = true;
 
-  let activeReq = false;
-  let askedOnce = false;
+  var ICON = '/vexel-logo.png?v=4';
+  var TAG = 'vexel-task';
+  var active = false;
 
-  async function showNotif(title, body, silent) {
-    if (Notification.permission !== 'granted') return;
+  async function show(title, body, opts) {
     try {
-      const reg = await navigator.serviceWorker.ready;
-      if (reg && reg.showNotification) {
-        await reg.showNotification(title, {
-          body,
-          icon: '/vexel-logo.png?v=4',
-          badge: '/vexel-logo.png?v=4',
-          tag: 'vexel-task',
-          renotify: !silent,
-          silent: !!silent,
-          data: { url: '/chat.html' }
-        });
-      }
-    } catch (_) {}
+      if (Notification.permission !== 'granted') return;
+      var reg = await navigator.serviceWorker.ready;
+      if (!reg || !reg.showNotification) return;
+      await reg.showNotification(title, Object.assign({
+        body: body,
+        icon: ICON,
+        badge: ICON,
+        tag: TAG,
+        data: { url: '/chat.html' }
+      }, opts || {}));
+    } catch (e) {}
   }
 
-  async function clearNotif() {
+  async function clearTaskNote() {
     try {
-      const reg = await navigator.serviceWorker.ready;
-      const list = await reg.getNotifications({ tag: 'vexel-task' });
-      list.forEach(n => n.close());
-    } catch (_) {}
+      var reg = await navigator.serviceWorker.ready;
+      if (!reg || !reg.getNotifications) return;
+      var notes = await reg.getNotifications({ tag: TAG });
+      notes.forEach(function (n) { n.close(); });
+    } catch (e) {}
   }
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && activeReq) {
-      showNotif('Your task is in progress', 'Vexel is working on your request', true);
-    } else if (!document.hidden) {
-      clearNotif();
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') {
+      clearTaskNote();
+    } else if (active) {
+      show('Your task is in progress', 'Vexel is working on your request', { silent: true, renotify: false });
     }
   });
 
-  // Wrap fetch cleanly only for /api/chat
-  const origFetch = window.fetch.bind(window);
-  window.fetch = async (input, init) => {
-    const url = typeof input === 'string' ? input : (input && input.url) || '';
-    const isChat = url.includes('/api/chat');
+  var origFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    var isChat = url.indexOf('/api/chat') !== -1;
     if (!isChat) return origFetch(input, init);
 
-    if (!askedOnce && Notification.permission === 'default') {
-      askedOnce = true;
-      try { Notification.requestPermission(); } catch (_) {}
+    if (Notification.permission === 'default') {
+      try { Notification.requestPermission(); } catch (e) {}
     }
 
-    activeReq = true;
-    if (document.hidden) {
-      showNotif('Your task is in progress', 'Vexel is working on your request', true);
+    active = true;
+    if (document.visibilityState !== 'visible') {
+      show('Your task is in progress', 'Vexel is working on your request', { silent: true, renotify: false });
     }
 
-    try {
-      const res = await origFetch(input, init);
-      activeReq = false;
-      if (document.hidden) {
-        showNotif('Response ready', 'Vexel finished your request — tap to view', false);
+    return origFetch(input, init).then(function (res) {
+      active = false;
+      if (document.visibilityState !== 'visible') {
+        show('Vexel reply ready', 'Tap View to read your response.', {
+          silent: false,
+          renotify: true,
+          actions: [{ action: 'view', title: 'View' }]
+        });
+      } else {
+        clearTaskNote();
       }
       return res;
-    } catch (err) {
-      activeReq = false;
-      if (document.hidden) {
-        showNotif('Request stopped', 'Tap to return to Vexel and retry', false);
-      }
+    }).catch(function (err) {
+      active = false;
+      clearTaskNote();
       throw err;
-    }
+    });
   };
 })();
 </script>
