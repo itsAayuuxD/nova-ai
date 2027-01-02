@@ -264,4 +264,40 @@
     });
     document.body.appendChild(sbBtn);
   }
+
+  // 5. Soft ASMR pop when a new reply row arrives (respects vx_tap_sfx mute toggle)
+  if (!window.__vxReplyPop) {
+    window.__vxReplyPop = true;
+    var lastModelCount = document.querySelectorAll('#messagesList .message-row.model').length;
+    setInterval(function () {
+      var count = document.querySelectorAll('#messagesList .message-row.model').length;
+      if (count > lastModelCount) {
+        lastModelCount = count;
+        try {
+          if (localStorage.getItem('vx_tap_sfx') !== 'off') {
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) {
+              var c = window.__vxPopCtx || (window.__vxPopCtx = new Ctx());
+              if (c.state === 'suspended') c.resume();
+              var now = c.currentTime;
+              var osc = c.createOscillator();
+              var g = c.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(290, now);
+              osc.frequency.exponentialRampToValueAtTime(165, now + 0.085);
+              g.gain.setValueAtTime(0.03, now);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+              osc.connect(g);
+              g.connect(c.destination);
+              osc.start(now);
+              osc.stop(now + 0.095);
+            }
+            if (navigator.vibrate) navigator.vibrate(5);
+          }
+        } catch (e) {}
+      } else if (count < lastModelCount) {
+        lastModelCount = count;
+      }
+    }, 350);
+  }
 })();

@@ -2281,3 +2281,30 @@ main, .main-panel, .main-content, .chat-main, .chat-area, .main-area {
   width: 100% !important;
   flex: 1 1 100% !important;
 }
+
+/* vx-smooth-asmr */
+@keyframes vxUserIn {
+  0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes vxModelIn {
+  0% { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.99); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.message-row.user {
+  animation: vxUserIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.message-row.model {
+  animation: vxModelIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#chatViewport {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+.message-row, .message-bubble {
+  contain: layout style;
+}
+@media (prefers-reduced-motion: reduce) {
+  .message-row.user, .message-row.model { animation: none; }
+  #chatViewport { scroll-behavior: auto; }
+}
