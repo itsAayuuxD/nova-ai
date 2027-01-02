@@ -1,0 +1,20 @@
+name: Vexel Email Drip
+
+on:
+  schedule:
+    - cron: '30 4 * * *' # Runs daily at 10:00 AM IST
+  workflow_dispatch:
+
+jobs:
+  send-drip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run Vexel email drip
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_LIST_ID: '2'
+        run: node send-drip.mjs
