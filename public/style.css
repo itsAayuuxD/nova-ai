@@ -2308,3 +2308,18 @@ main, .main-panel, .main-content, .chat-main, .chat-area, .main-area {
   .message-row.user, .message-row.model { animation: none; }
   #chatViewport { scroll-behavior: auto; }
 }
+
+/* vx-action-nowrap */
+.message-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px 10px !important;
+}
+.msg-action-btn {
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  padding: 4px 8px !important;
+  font-size: 12px !important;
+}

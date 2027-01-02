@@ -255,7 +255,9 @@
     sbBtn.id = 'vxSfxToggle';
     sbBtn.title = 'Toggle ASMR tap sounds & haptics';
     sbBtn.style.cssText = 'position:fixed;left:12px;bottom:142px;z-index:900;width:36px;height:36px;border-radius:999px;border:1px solid #262952;background:rgba(13,14,31,0.9);color:#e2e8f0;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;';
-    function syncIcon() { sbBtn.textContent = sfxEnabled() ? '🔊' : '🔇'; }
+    var ICON_ON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+    var ICON_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+    function syncIcon() { sbBtn.innerHTML = sfxEnabled() ? ICON_ON : ICON_OFF; }
     syncIcon();
     sbBtn.addEventListener('click', function () {
       try { localStorage.setItem('vx_tap_sfx', sfxEnabled() ? 'off' : 'on'); } catch (e) {}
