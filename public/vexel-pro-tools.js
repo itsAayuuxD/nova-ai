@@ -195,4 +195,73 @@
   function scanAll() { decorateCodeBlocks(); decorateRealityCheck(); }
   setInterval(scanAll, 2000);
   scanAll();
+
+  // 4. ASMR soft tapping sounds + haptic feedback (Web Audio API, zero files)
+  if (!window.__vxTapSfx) {
+    window.__vxTapSfx = true;
+    var actx = null;
+    function getAC() {
+      if (!actx) {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) actx = new Ctx();
+      }
+      if (actx && actx.state === 'suspended') {
+        try { actx.resume(); } catch (e) {}
+      }
+      return actx;
+    }
+    function sfxEnabled() {
+      try { return localStorage.getItem('vx_tap_sfx') !== 'off'; } catch (e) { return true; }
+    }
+    function playTap(freq, dur, vol) {
+      if (!sfxEnabled()) return;
+      try {
+        var c = getAC();
+        if (!c) return;
+        var now = c.currentTime;
+        var osc = c.createOscillator();
+        var gain = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.42, now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+      } catch (e) {}
+    }
+    function haptic(ms) {
+      if (!sfxEnabled()) return;
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+    }
+
+    document.addEventListener('pointerdown', function (e) {
+      var btn = e.target && e.target.closest('button, a, .history-item, .ah-row, .ahl-del');
+      if (!btn) return;
+      if (btn.id === 'sendBtn' || btn.classList.contains('send-btn')) {
+        playTap(520, 0.055, 0.075);
+        haptic(14);
+      } else {
+        playTap(340, 0.032, 0.05);
+        haptic(7);
+      }
+    }, true);
+
+    // Subtle floating mute/unmute button (small & out of the way)
+    var sbBtn = document.createElement('button');
+    sbBtn.type = 'button';
+    sbBtn.id = 'vxSfxToggle';
+    sbBtn.title = 'Toggle ASMR tap sounds & haptics';
+    sbBtn.style.cssText = 'position:fixed;left:12px;bottom:142px;z-index:900;width:36px;height:36px;border-radius:999px;border:1px solid #262952;background:rgba(13,14,31,0.9);color:#e2e8f0;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;';
+    function syncIcon() { sbBtn.textContent = sfxEnabled() ? '🔊' : '🔇'; }
+    syncIcon();
+    sbBtn.addEventListener('click', function () {
+      try { localStorage.setItem('vx_tap_sfx', sfxEnabled() ? 'off' : 'on'); } catch (e) {}
+      syncIcon();
+      if (sfxEnabled()) { playTap(460, 0.045, 0.07); haptic(10); }
+    });
+    document.body.appendChild(sbBtn);
+  }
 })();
