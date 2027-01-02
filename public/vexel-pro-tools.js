@@ -327,4 +327,28 @@
   }
   setInterval(vxIconifyActions, 1000);
   vxIconifyActions();
+
+  // 7. Render textbook LaTeX math (KaTeX) inside AI replies
+  function vxRenderMath() {
+    if (typeof window.renderMathInElement !== 'function') return;
+    document.querySelectorAll('#messagesList .message-row.model .message-bubble').forEach(function (el) {
+      var len = (el.textContent || '').length;
+      if (el.dataset.vxMathLen === String(len)) return;
+      if (!/[\\$]/.test(el.textContent || '')) return;
+      try {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false,
+          ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        });
+        el.dataset.vxMathLen = String((el.textContent || '').length);
+      } catch (e) {}
+    });
+  }
+  setInterval(vxRenderMath, 1000);
 })();
