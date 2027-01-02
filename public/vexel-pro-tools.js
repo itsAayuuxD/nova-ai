@@ -169,6 +169,30 @@
   }
 
   // Lightweight periodic scan (no heavy MutationObserver overhead)
-  setInterval(decorateCodeBlocks, 2000);
-  decorateCodeBlocks();
+  function decorateRealityCheck() {
+    var bars = document.querySelectorAll('#messagesList .message-row.model .message-actions');
+    bars.forEach(function (bar) {
+      if (bar.querySelector('.vx-check-btn')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'msg-action-btn vx-check-btn';
+      btn.textContent = '✓ Check';
+      btn.title = 'Reality Check this answer';
+      btn.addEventListener('click', function () {
+        var row = bar.closest('.message-row.model');
+        var bubble = row ? row.querySelector('.message-bubble') : null;
+        var snippet = bubble ? (bubble.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 180) : '';
+        var input = document.querySelector('#messageInput, #promptInput, #chatInput, textarea');
+        if (!input) return;
+        input.value = 'Reality check your previous answer' + (snippet ? ' ("' + snippet + (snippet.length >= 180 ? '…' : '') + '")' : '') + ': point out any factual errors, weak assumptions, missing steps, or bugs in the code, and give a short corrected version.';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+      });
+      bar.appendChild(btn);
+    });
+  }
+
+  function scanAll() { decorateCodeBlocks(); decorateRealityCheck(); }
+  setInterval(scanAll, 2000);
+  scanAll();
 })();
