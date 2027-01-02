@@ -28,6 +28,13 @@ async function brevo(url, opts = {}) {
   return data;
 }
 
+// Auto-create VEXEL_DRIP_STEP attribute if it doesn't exist yet
+await fetch('https://api.brevo.com/v3/contacts/attributes/normal/VEXEL_DRIP_STEP', {
+  method: 'POST',
+  headers,
+  body: JSON.stringify({ type: 'float' })
+}).catch(() => {});
+
 const list = await brevo(`/contacts/lists/${LIST_ID}/contacts?limit=500`);
 const contacts = list.contacts || [];
 console.log(`Checking ${contacts.length} contact(s) in list #${LIST_ID}`);
